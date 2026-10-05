@@ -146,6 +146,254 @@ html[data-theme="dark"] {
   }
 }
 
+/* ------------------------------------------------------------------ *
+ * Landing page design system
+ *
+ * Follows the app palette: blue-600 primary, slate neutrals and a cyan
+ * accent. Tokens are scoped to `.landing-page`; dark mode follows the
+ * app-wide `data-theme="dark"`. Every text/background pairing below is
+ * >= 4.5:1 (WCAG 2.2 AA); borders, rings and icons are >= 3:1.
+ * Token names: `blue` = primary family, `cyan` = accent family.
+ * ------------------------------------------------------------------ */
+.landing-page {
+  --lp-bg: #f8fafc; /* app background (slate-50) */
+  --lp-bg-alt: #eff6ff; /* primary-50 */
+  --lp-surface: rgba(255, 255, 255, 0.72);
+  --lp-surface-solid: #ffffff;
+  --lp-ink: #1e293b; /* text-primary */
+  --lp-muted: #475569; /* secondary-600 */
+  --lp-line: rgba(30, 41, 59, 0.1);
+  --lp-line-strong: rgba(30, 41, 59, 0.28);
+  --lp-blue: #3b82f6; /* primary-500, decorative fills */
+  --lp-blue-soft: #dbeafe; /* primary-100 */
+  --lp-blue-text: #1d4ed8; /* primary-700 */
+  --lp-cyan: #06b6d4; /* accent-500, decorative fills */
+  --lp-cyan-soft: #cffafe; /* accent-100 */
+  --lp-cyan-text: #0e7490; /* accent-700 */
+  --lp-btn-bg: #2563eb; /* primary */
+  --lp-btn-fg: #ffffff;
+  --lp-btn-hover: #1d4ed8;
+  --lp-ring: #1d4ed8;
+  --lp-shadow-sm: 0 1px 2px rgba(30, 41, 59, 0.05),
+    0 12px 32px -16px rgba(30, 41, 59, 0.18);
+  --lp-shadow-lg: 0 2px 4px rgba(30, 41, 59, 0.04),
+    0 40px 90px -30px rgba(30, 58, 138, 0.35);
+
+  /* Solid header bar: app primary blue in light mode. */
+  --lp-header-bg: #2563eb;
+  --lp-header-fg: #ffffff;
+  --lp-header-muted: #eff6ff;
+  --lp-header-hover: #1d4ed8;
+  --lp-header-ring: #ffffff;
+  --lp-header-btn-bg: #ffffff;
+  --lp-header-btn-fg: #1d4ed8;
+  --lp-header-btn-hover: #eff6ff;
+
+  /* Closing panel keeps the same deep blue (primary-800/900) in both modes. */
+  --lp-panel-from: #1e40af;
+  --lp-panel-to: #1e3a8a;
+  --lp-panel-text: #dbeafe;
+  --lp-panel-cyan: #67e8f9;
+  --lp-cta-bg: #ffffff;
+  --lp-cta-fg: #1e3a8a;
+  --lp-cta-hover: #eff6ff;
+
+  /* Re-point shared app tokens so reused controls (e.g. the language
+     select) blend into the landing palette. */
+  --color-surface: var(--lp-surface-solid);
+  --color-text-primary: var(--lp-ink);
+  --color-text-secondary: var(--lp-muted);
+  --color-border-medium: var(--lp-line-strong);
+  --color-primary: var(--lp-ring);
+}
+
+[data-theme="dark"] .landing-page {
+  --lp-bg: #0f172a; /* app dark background */
+  --lp-bg-alt: #131c31;
+  --lp-surface: rgba(255, 255, 255, 0.05);
+  --lp-surface-solid: #1e293b; /* app dark surface */
+  --lp-ink: #f1f5f9;
+  --lp-muted: #94a3b8;
+  --lp-line: rgba(241, 245, 249, 0.12);
+  --lp-line-strong: rgba(241, 245, 249, 0.34);
+  --lp-blue: #60a5fa;
+  --lp-blue-soft: rgba(37, 99, 235, 0.18);
+  --lp-blue-text: #93c5fd;
+  --lp-cyan: #22d3ee;
+  --lp-cyan-soft: rgba(8, 145, 178, 0.18);
+  --lp-cyan-text: #67e8f9;
+  --lp-btn-bg: #60a5fa;
+  --lp-btn-fg: #0f172a;
+  --lp-btn-hover: #93c5fd;
+  --lp-ring: #67e8f9;
+  --lp-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3),
+    0 12px 32px -16px rgba(0, 0, 0, 0.6);
+  --lp-shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.3),
+    0 40px 90px -30px rgba(0, 0, 0, 0.8);
+  --lp-panel-from: #1e3a8a;
+  --lp-panel-to: #172554;
+  --lp-header-bg: #1e293b;
+  --lp-header-fg: #f1f5f9;
+  --lp-header-muted: #94a3b8;
+  --lp-header-hover: rgba(255, 255, 255, 0.08);
+  --lp-header-ring: #67e8f9;
+  --lp-header-btn-bg: #60a5fa;
+  --lp-header-btn-fg: #0f172a;
+  --lp-header-btn-hover: #93c5fd;
+}
+
+@theme inline {
+  --color-lp-bg: var(--lp-bg);
+  --color-lp-bg-alt: var(--lp-bg-alt);
+  --color-lp-surface: var(--lp-surface);
+  --color-lp-surface-solid: var(--lp-surface-solid);
+  --color-lp-ink: var(--lp-ink);
+  --color-lp-muted: var(--lp-muted);
+  --color-lp-line: var(--lp-line);
+  --color-lp-line-strong: var(--lp-line-strong);
+  --color-lp-blue: var(--lp-blue);
+  --color-lp-blue-soft: var(--lp-blue-soft);
+  --color-lp-blue-text: var(--lp-blue-text);
+  --color-lp-cyan: var(--lp-cyan);
+  --color-lp-cyan-soft: var(--lp-cyan-soft);
+  --color-lp-cyan-text: var(--lp-cyan-text);
+  --color-lp-btn-bg: var(--lp-btn-bg);
+  --color-lp-btn-fg: var(--lp-btn-fg);
+  --color-lp-btn-hover: var(--lp-btn-hover);
+  --color-lp-header-bg: var(--lp-header-bg);
+  --color-lp-header-fg: var(--lp-header-fg);
+  --color-lp-header-muted: var(--lp-header-muted);
+  --color-lp-header-hover: var(--lp-header-hover);
+  --color-lp-header-btn-bg: var(--lp-header-btn-bg);
+  --color-lp-header-btn-fg: var(--lp-header-btn-fg);
+  --color-lp-header-btn-hover: var(--lp-header-btn-hover);
+  --color-lp-panel-text: var(--lp-panel-text);
+  --color-lp-panel-cyan: var(--lp-panel-cyan);
+  --color-lp-cta-bg: var(--lp-cta-bg);
+  --color-lp-cta-fg: var(--lp-cta-fg);
+  --color-lp-cta-hover: var(--lp-cta-hover);
+  --font-lp-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    "SF Pro Text", "Segoe UI", sans-serif;
+  --font-lp-serif: var(--font-newsreader), "Iowan Old Style", "Palatino Linotype",
+    Georgia, serif;
+}
+
+@layer components {
+  /* Frosted surface; falls back to a solid fill when blur is unavailable
+     or the user asked for reduced transparency. */
+  .landing-page .lp-glass {
+    background: var(--lp-surface);
+    border: 1px solid var(--lp-line);
+    box-shadow: var(--lp-shadow-sm);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+  }
+  .landing-page .lp-card {
+    background: var(--lp-surface-solid);
+    border: 1px solid var(--lp-line);
+    border-radius: 1.75rem;
+    box-shadow: var(--lp-shadow-sm);
+    transition:
+      border-color 200ms ease-out,
+      box-shadow 200ms ease-out;
+  }
+  .landing-page .lp-card:hover {
+    border-color: var(--lp-line-strong);
+    box-shadow: var(--lp-shadow-lg);
+  }
+  /* Opaque header bar (no glass); remaps focus ring for the blue bar. */
+  .landing-page .lp-header {
+    --lp-ring: var(--lp-header-ring);
+    background: var(--lp-header-bg);
+    box-shadow: var(--lp-shadow-sm);
+  }
+  .landing-page .lp-panel {
+    --lp-ring: var(--lp-panel-cyan);
+    background: linear-gradient(
+      145deg,
+      var(--lp-panel-from),
+      var(--lp-panel-to)
+    );
+    box-shadow: var(--lp-shadow-lg);
+  }
+  /* Soft ambient glow without `filter: blur` (much cheaper to paint).
+     Set --glow (colour) and optionally --glow-a (strength) per element. */
+  .landing-page .lp-glow {
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--glow) var(--glow-a, 30%), transparent),
+      transparent
+    );
+  }
+  .landing-page .lp-dots {
+    background-image: radial-gradient(
+      circle,
+      var(--lp-ink) 1px,
+      transparent 1.5px
+    );
+    background-size: 28px 28px;
+    opacity: 0.07;
+    -webkit-mask-image: radial-gradient(
+      ellipse 70% 60% at 50% 30%,
+      #000 30%,
+      transparent 75%
+    );
+    mask-image: radial-gradient(
+      ellipse 70% 60% at 50% 30%,
+      #000 30%,
+      transparent 75%
+    );
+  }
+  .landing-page .lp-cyan-rule {
+    height: 1px;
+    width: 3rem;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--lp-cyan),
+      transparent
+    );
+  }
+  .landing-page .lp-show-dark {
+    display: none;
+  }
+  [data-theme="dark"] .landing-page .lp-show-dark {
+    display: block;
+  }
+  [data-theme="dark"] .landing-page .lp-show-light {
+    display: none;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .landing-page .lp-glass {
+    background: var(--lp-surface-solid);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .landing-page .lp-glass {
+    background: var(--lp-surface-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Visible, high-contrast keyboard focus (WCAG 2.4.7 / 2.4.11 / 2.4.13). */
+.landing-page
+  :where(a, button, select, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 3px solid var(--lp-ring);
+  outline-offset: 3px;
+}
+/* Anchor jumps must clear the sticky header (WCAG 2.4.11). */
+html:has(.landing-page) {
+  scroll-padding-top: 6.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing-page) {
+    scroll-behavior: smooth;
+  }
+}
+
 /* Landing page entrance motion */
 @keyframes landing-fade-up {
   from {

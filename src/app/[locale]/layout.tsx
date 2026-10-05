@@ -46,6 +46,13 @@ export async function generateMetadata({
   return {
     title: t("metadata.title"),
     description: t("metadata.description"),
+    openGraph: {
+      title: t("metadata.title"),
+      description: t("metadata.description"),
+      type: "website",
+      locale: locale === "pt" ? "pt_PT" : "en_GB",
+      siteName: "CondoAI",
+    },
   };
 }
 

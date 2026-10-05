@@ -2,7 +2,7 @@
   "brand": "CondoAI",
   "metadata": {
     "title": "CondoAI — Condominium management",
-    "description": "Professional software to manage condominiums, owners, quotas, and maintenance in one place."
+    "description": "Professional software to manage condominiums, owners, quotas, assemblies, and maintenance in one place."
   },
   "nav": {
     "dashboard": "Dashboard",

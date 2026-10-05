@@ -7,15 +7,21 @@
     "signup": "Começar",
     "goToDashboard": "Ir para o painel",
     "enterPlayground": "Experimentar a aplicação",
-    "enteringPlayground": "A abrir a demonstração…"
+    "enteringPlayground": "A abrir a demonstração…",
+    "skipToContent": "Saltar para o conteúdo principal",
+    "mainNav": "Navegação principal",
+    "menuOpen": "Abrir menu",
+    "menuClose": "Fechar menu",
+    "themeToggle": "Modo escuro"
   },
   "hero": {
     "headline": "Gestão de condomínios, organizada com clareza",
-    "subtitle": "Não é um CRM imobiliário genérico—um espaço moldado à finança de condomínio, assembleias, convocatórias, seguros e certificados.",
-    "ctaPrimary": "Começar grátis",
-    "ctaSecondary": "Entrar",
+    "subtitle": "Quotas, assembleias, seguros e certificados num único espaço feito para administradores de condomínios — não um CRM imobiliário genérico.",
+    "ctaPrimary": "Começar",
     "ctaDashboard": "Abrir painel",
-    "ctaPlayground": "Experimentar a aplicação"
+    "ctaPlayground": "Experimentar a aplicação",
+    "badge": "Para administradores de condomínios",
+    "ctaLearn": "Ver como funciona"
   },
   "preview": {
     "navDashboard": "Painel",
@@ -27,7 +33,7 @@
     "propertiesValue": "12",
     "outstanding": "Em atraso",
     "outstandingValue": "€2.840",
-    "upcomingTitle": "Quotas próximas",
+    "upcomingTitle": "Próximas quotas",
     "row1Unit": "Frac. 4B · Residencial Aurora",
     "row1Amount": "€185",
     "row1Due": "Vence em 3 dias",
@@ -36,7 +42,8 @@
     "row2Due": "Vence em 5 dias",
     "row3Unit": "Loja 1 · Centro Plaza",
     "row3Amount": "€420",
-    "row3Due": "Vence em 8 dias"
+    "row3Due": "Vence em 8 dias",
+    "sampleData": "Dados de exemplo"
   },
   "features": {
     "title": "Tudo o que a sua administração precisa",
@@ -51,7 +58,7 @@
     },
     "payments": {
       "title": "Finança de condomínio",
-      "description": "Quotas sozinhas não chegam—associe cobranças a despesas, saldo bancário e orçamento anual, do rascunho à aprovação."
+      "description": "Associe a cobrança de quotas a despesas, saldo bancário e orçamento anual, do rascunho à aprovação."
     },
     "occurrences": {
       "title": "Manutenção e incidentes",
@@ -59,11 +66,23 @@
     },
     "compliance": {
       "title": "Seguros e certificados",
-      "description": "Renovações e validades que precisam de atenção—registos de primeira classe, não notas improvisadas."
+      "description": "Renovações e validades que precisam de atenção, geridas como registos próprios e não como notas soltas."
     },
     "reports": {
-      "title": "Relatórios e clareza",
+      "title": "Relatórios e indicadores",
       "description": "Veja a saúde das cobranças e tendências do portefólio sem procurar em ficheiros."
+    },
+    "assemblies": {
+      "title": "Assembleias e atas",
+      "description": "Envie convocatórias, registe presenças, vote por permilagem e produza as atas."
+    },
+    "portal": {
+      "title": "Portal de proprietários",
+      "description": "Os proprietários consultam a conta corrente, os documentos e os avisos, e reportam ocorrências, sem ligar ao escritório."
+    },
+    "documents": {
+      "title": "Arquivo de documentos",
+      "description": "Uma biblioteca por edifício: título constitutivo, regulamento, atas, seguros, contratos e orçamentos."
     }
   },
   "howItWorks": {
@@ -71,42 +90,43 @@
     "subtitle": "Um caminho simples desde a configuração até ao controlo do dia a dia.",
     "step1": {
       "title": "Crie a sua conta",
-      "description": "Registe-se e configure o espaço de administração em minutos."
+      "description": "Registe-se e configure o espaço de administração."
     },
     "step2": {
       "title": "Adicione condomínios e proprietários",
       "description": "Importe ou introduza edifícios, frações e os responsáveis por cada uma."
     },
     "step3": {
-      "title": "Gira finança e o dia a dia",
-      "description": "Cobre quotas, registe despesas, acompanhe a conta bancária e faça o orçamento anual avançar de rascunho a aprovado."
+      "title": "Faça a gestão das suas finanças e do dia a dia",
+      "description": "Cobre quotas, registe despesas e faça o orçamento anual avançar de rascunho a aprovado."
     }
   },
   "trust": {
     "title": "Feito para administração profissional",
     "secure": {
       "title": "Segurança desde a base",
-      "description": "Os seus dados operacionais ficam num espaço dedicado, com acesso autenticado."
+      "description": "Cada administração trabalha num espaço dedicado, e o acesso exige autenticação."
     },
     "clarity": {
       "title": "Clareza sem ruído",
-      "description": "Painéis e listas mostram o que precisa de atenção—sem dashboards confusos."
+      "description": "Painéis e listas destacam o que precisa de atenção, sem ruído."
     },
     "local": {
-      "title": "Nativo de condomínios, não um CRM genérico",
-      "description": "Assembleias, renovações de seguro e certificados fazem parte do modelo—o produto fala a sua linguagem, não a do imobiliário genérico."
+      "title": "Nativo de condomínios desde o início",
+      "description": "Assembleias, renovações de seguro e certificados fazem parte do próprio produto, por isso fala a linguagem do seu trabalho e não a do imobiliário genérico."
     }
   },
   "cta": {
     "title": "Reúna os seus condomínios num só lugar",
-    "subtitle": "Comece com edifícios, proprietários e a finança completa do condomínio—mais assembleias, seguros e certificados que a administração realmente precisa.",
-    "button": "Criar conta",
+    "subtitle": "Comece pelos condomínios e proprietários, e depois junte a finança, as assembleias e o portal de proprietários.",
+    "button": "Começar",
     "playground": "Experimentar a aplicação",
     "login": "Entrar",
     "dashboard": "Continuar para o painel"
   },
   "footer": {
     "tagline": "Software profissional de gestão de condomínios.",
-    "copyright": "© {year} CondoAI. Todos os direitos reservados."
+    "copyright": "© {year} CondoAI. Todos os direitos reservados.",
+    "help": "Ajuda"
   }
 }

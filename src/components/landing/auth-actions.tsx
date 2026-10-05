@@ -3,24 +3,27 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
-import Icon from "@/components/icon";
+import { ArrowRight, LayoutDashboard } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { usePlayground } from "@/lib/playground";
 
-type Variant = "nav" | "hero" | "cta" | "footer";
+type Variant = "nav" | "menu" | "hero" | "cta" | "footer";
 
-const primaryBtn =
-  "inline-flex items-center justify-center gap-2 rounded-lg bg-primary font-medium text-white transition-smooth hover:bg-primary-700";
-const secondaryBtn =
-  "inline-flex items-center justify-center rounded-lg border border-border-medium bg-surface font-medium text-text-primary transition-smooth hover:bg-secondary-50";
-const ghostBtn =
-  "inline-flex items-center rounded-lg font-medium text-text-primary transition-smooth hover:bg-secondary-100";
-const ctaPrimaryBtn =
-  "inline-flex items-center gap-2 rounded-lg bg-white font-medium text-primary-900 transition-smooth hover:bg-primary-50";
-const ctaSecondaryBtn =
-  "inline-flex items-center rounded-lg border border-white/30 font-medium text-white transition-smooth hover:bg-white/10";
+// All interactive targets are >= 44px tall (WCAG 2.5.8 / touch comfort).
+const btnBase =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold whitespace-nowrap transition-colors duration-200 disabled:cursor-wait disabled:opacity-60";
+const primaryBtn = `${btnBase} bg-lp-btn-bg text-lp-btn-fg shadow-[0_8px_20px_-8px_rgba(37,99,235,0.55)] hover:bg-lp-btn-hover`;
+const secondaryBtn = `${btnBase} border border-lp-line-strong bg-lp-surface text-lp-ink backdrop-blur hover:bg-lp-blue-soft`;
+const ghostBtn = `${btnBase} text-lp-ink hover:bg-lp-blue-soft`;
+const ctaPrimaryBtn = `${btnBase} bg-lp-cta-bg text-lp-cta-fg hover:bg-lp-cta-hover`;
+const ctaSecondaryBtn = `${btnBase} border border-lp-cta-bg/40 text-lp-cta-bg hover:bg-lp-cta-bg/10`;
+// Buttons that sit on the solid header bar (blue in light, slate in dark).
+const headerPrimaryBtn = `${btnBase} bg-lp-header-btn-bg text-lp-header-btn-fg hover:bg-lp-header-btn-hover`;
+const headerGhostBtn = `${btnBase} text-lp-header-fg hover:bg-lp-header-hover`;
 const footerLink =
-  "text-xs font-medium text-text-primary transition-smooth hover:text-primary";
+  "inline-flex min-h-11 items-center text-sm font-medium text-lp-muted underline-offset-4 transition-colors hover:text-lp-ink hover:underline";
+
+const large = "min-h-12 w-full px-7 text-base sm:w-auto";
 
 function EnterPlaygroundButton({
   className,
@@ -52,10 +55,11 @@ function EnterPlaygroundButton({
       type="button"
       onClick={() => void onClick()}
       disabled={busy}
-      className={`${className} disabled:opacity-60`}
+      aria-busy={busy}
+      className={className}
     >
       {busy ? t("nav.enteringPlayground") : label}
-      {icon && !busy ? <Icon name="ArrowRight" size={18} /> : null}
+      {icon && !busy ? <ArrowRight aria-hidden size={18} /> : null}
     </button>
   );
 }
@@ -71,47 +75,53 @@ export default function AuthActions({
   const t = useTranslations("home");
   const playground = usePlayground();
 
-  if (variant === "nav") {
+  if (variant === "nav" || variant === "menu") {
+    // `menu` is the stacked, full-width layout used in the mobile drawer,
+    // which sits on a normal surface; `nav` sits on the solid header bar.
+    const stacked = variant === "menu";
+    const size = stacked ? "min-h-12 w-full text-base" : "";
+    const primary = stacked ? primaryBtn : headerPrimaryBtn;
+    const login = stacked ? secondaryBtn : headerGhostBtn;
+    const wrap = (children: React.ReactNode) =>
+      stacked ? <div className="flex flex-col gap-2">{children}</div> : children;
+
     if (showDashboard) {
-      return (
-        <Link href="/dashboard" className={`${primaryBtn} px-3.5 py-2 text-sm`}>
+      return wrap(
+        <Link href="/dashboard" className={`${primary} ${size}`}>
           {t("nav.goToDashboard")}
-        </Link>
+        </Link>,
       );
     }
     if (playground) {
-      return (
+      return wrap(
         <>
-          <Link href="/login" className={`${ghostBtn} px-3 py-2 text-sm`}>
+          <Link href="/login" className={`${login} ${size}`}>
             {t("nav.login")}
           </Link>
           <EnterPlaygroundButton
-            className={`${primaryBtn} px-3.5 py-2 text-sm`}
+            className={`${primary} ${size}`}
             label={t("nav.enterPlayground")}
           />
-        </>
+        </>,
       );
     }
-    return (
+    return wrap(
       <>
-        <Link href="/login" className={`${ghostBtn} px-3 py-2 text-sm`}>
+        <Link href="/login" className={`${login} ${size}`}>
           {t("nav.login")}
         </Link>
-        <Link href="/signup" className={`${primaryBtn} px-3.5 py-2 text-sm`}>
+        <Link href="/signup" className={`${primary} ${size}`}>
           {t("nav.signup")}
         </Link>
-      </>
+      </>,
     );
   }
 
   if (variant === "hero") {
     if (showDashboard) {
       return (
-        <Link
-          href="/dashboard"
-          className={`${primaryBtn} w-full px-6 py-3 text-base sm:w-auto`}
-        >
-          <Icon name="LayoutDashboard" size={18} />
+        <Link href="/dashboard" className={`${primaryBtn} ${large}`}>
+          <LayoutDashboard aria-hidden size={18} />
           {t("hero.ctaDashboard")}
         </Link>
       );
@@ -120,44 +130,36 @@ export default function AuthActions({
       return (
         <>
           <EnterPlaygroundButton
-            className={`${primaryBtn} w-full px-6 py-3 text-base sm:w-auto`}
+            className={`${primaryBtn} ${large}`}
             label={t("hero.ctaPlayground")}
             icon
           />
-          <Link
-            href="/login"
-            className={`${secondaryBtn} w-full px-6 py-3 text-base sm:w-auto`}
-          >
-            {t("hero.ctaSecondary")}
-          </Link>
+          <a href="#how-it-works" className={`${secondaryBtn} ${large}`}>
+            {t("hero.ctaLearn")}
+          </a>
         </>
       );
     }
     return (
       <>
-        <Link
-          href="/signup"
-          className={`${primaryBtn} w-full px-6 py-3 text-base sm:w-auto`}
-        >
+        <Link href="/signup" className={`${primaryBtn} ${large}`}>
           {t("hero.ctaPrimary")}
-          <Icon name="ArrowRight" size={18} />
+          <ArrowRight aria-hidden size={18} />
         </Link>
-        <Link
-          href="/login"
-          className={`${secondaryBtn} w-full px-6 py-3 text-base sm:w-auto`}
-        >
-          {t("hero.ctaSecondary")}
-        </Link>
+        <a href="#how-it-works" className={`${secondaryBtn} ${large}`}>
+          {t("hero.ctaLearn")}
+        </a>
       </>
     );
   }
 
   if (variant === "cta") {
+    const ctaLarge = "min-h-12 w-full px-7 text-base sm:w-auto";
     if (showDashboard) {
       return (
-        <Link href="/dashboard" className={`${ctaPrimaryBtn} px-6 py-3 text-base`}>
+        <Link href="/dashboard" className={`${ctaPrimaryBtn} ${ctaLarge}`}>
           {t("cta.dashboard")}
-          <Icon name="ArrowRight" size={18} />
+          <ArrowRight aria-hidden size={18} />
         </Link>
       );
     }
@@ -165,11 +167,11 @@ export default function AuthActions({
       return (
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
           <EnterPlaygroundButton
-            className={`${ctaPrimaryBtn} px-6 py-3 text-base`}
+            className={`${ctaPrimaryBtn} ${ctaLarge}`}
             label={t("cta.playground")}
             icon
           />
-          <Link href="/login" className={`${ctaSecondaryBtn} px-6 py-3 text-base`}>
+          <Link href="/login" className={`${ctaSecondaryBtn} ${ctaLarge}`}>
             {t("cta.login")}
           </Link>
         </div>
@@ -177,11 +179,11 @@ export default function AuthActions({
     }
     return (
       <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-        <Link href="/signup" className={`${ctaPrimaryBtn} px-6 py-3 text-base`}>
+        <Link href="/signup" className={`${ctaPrimaryBtn} ${ctaLarge}`}>
           {t("cta.button")}
-          <Icon name="ArrowRight" size={18} />
+          <ArrowRight aria-hidden size={18} />
         </Link>
-        <Link href="/login" className={`${ctaSecondaryBtn} px-6 py-3 text-base`}>
+        <Link href="/login" className={`${ctaSecondaryBtn} ${ctaLarge}`}>
           {t("cta.login")}
         </Link>
       </div>
@@ -198,7 +200,7 @@ export default function AuthActions({
 
   if (playground) {
     return (
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-5">
         <Link href="/login" className={footerLink}>
           {t("nav.login")}
         </Link>
@@ -211,7 +213,7 @@ export default function AuthActions({
   }
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-5">
       <Link href="/login" className={footerLink}>
         {t("nav.login")}
       </Link>

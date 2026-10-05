@@ -6,16 +6,22 @@
     "login": "Log in",
     "signup": "Get started",
     "goToDashboard": "Go to dashboard",
-    "enterPlayground": "Enter playground",
-    "enteringPlayground": "Opening playground…"
+    "enterPlayground": "Try the demo",
+    "enteringPlayground": "Opening demo…",
+    "skipToContent": "Skip to main content",
+    "mainNav": "Main navigation",
+    "menuOpen": "Open menu",
+    "menuClose": "Close menu",
+    "themeToggle": "Dark mode"
   },
   "hero": {
     "headline": "Condominium management, clearly organized",
-    "subtitle": "Not a generic property CRM—a workspace shaped around condo finance, assemblies, summons, insurance, and certificates.",
-    "ctaPrimary": "Start free",
-    "ctaSecondary": "Log in",
+    "subtitle": "Quotas, assemblies, insurance and certificates in one workspace built for condominium administrators—not a generic property CRM.",
+    "ctaPrimary": "Get started",
     "ctaDashboard": "Open dashboard",
-    "ctaPlayground": "Enter playground"
+    "ctaPlayground": "Try the demo",
+    "badge": "For condominium administrators",
+    "ctaLearn": "See how it works"
   },
   "preview": {
     "navDashboard": "Dashboard",
@@ -34,16 +40,17 @@
     "row2Unit": "Apt 12 · Torre Mar",
     "row2Amount": "€210",
     "row2Due": "Due in 5 days",
-    "row3Unit": "Loja 1 · Centro Plaza",
+    "row3Unit": "Shop 1 · Centro Plaza",
     "row3Amount": "€420",
-    "row3Due": "Due in 8 days"
+    "row3Due": "Due in 8 days",
+    "sampleData": "Sample data"
   },
   "features": {
     "title": "Everything your administration needs",
     "subtitle": "Replace scattered spreadsheets with one system built for how condominium administration actually works.",
     "properties": {
       "title": "Properties & units",
-      "description": "Keep buildings, fractions, and contact details structured and easy to find."
+      "description": "Keep buildings, units, and contact details structured and easy to find."
     },
     "owners": {
       "title": "Owner records",
@@ -51,7 +58,7 @@
     },
     "payments": {
       "title": "Condo finance",
-      "description": "Quotas alone are incomplete—pair collections with expenses, bank balance, and annual budgets from draft to approved."
+      "description": "Pair quota collection with expenses, bank balance, and annual budgets, from draft to approved."
     },
     "occurrences": {
       "title": "Maintenance & incidents",
@@ -59,11 +66,23 @@
     },
     "compliance": {
       "title": "Insurance & certificates",
-      "description": "Renewals and validity dates that need attention—first-class records, not bolted-on notes."
+      "description": "Renewals and expiry dates that need attention, tracked as proper records rather than loose notes."
     },
     "reports": {
-      "title": "Reports & clarity",
+      "title": "Reports & insights",
       "description": "See collection health and portfolio trends without digging through files."
+    },
+    "assemblies": {
+      "title": "Assemblies & minutes",
+      "description": "Send meeting notices, take attendance, vote by permillage, and produce the minutes."
+    },
+    "portal": {
+      "title": "Owner portal",
+      "description": "Owners check their account, documents, and notices, and report issues, without calling the office."
+    },
+    "documents": {
+      "title": "Document archive",
+      "description": "One library per building: deeds, regulations, minutes, insurance, contracts, and quotes."
     }
   },
   "howItWorks": {
@@ -71,7 +90,7 @@
     "subtitle": "A simple path from setup to day-to-day control.",
     "step1": {
       "title": "Create your account",
-      "description": "Sign up and set up your administration workspace in minutes."
+      "description": "Sign up and set up your administration workspace."
     },
     "step2": {
       "title": "Add properties & owners",
@@ -79,34 +98,35 @@
     },
     "step3": {
       "title": "Run finance & day-to-day",
-      "description": "Collect quotas, record expenses, watch the bank account, and keep the annual budget moving from draft to approved."
+      "description": "Collect quotas, record expenses, and keep the annual budget moving from draft to approved."
     }
   },
   "trust": {
     "title": "Built for professional administration",
     "secure": {
       "title": "Secure by design",
-      "description": "Your operational data stays in a dedicated workspace with signed-in access."
+      "description": "Each administration works in its own dedicated workspace, and access requires signing in."
     },
     "clarity": {
       "title": "Clarity over clutter",
-      "description": "Dashboards and lists surface what needs attention—without noisy dashboards."
+      "description": "Lists and dashboards surface what needs attention, without the noise."
     },
     "local": {
-      "title": "Condo-native, not a property CRM",
-      "description": "Assemblies, insurance renewals, and certificates live in the domain model—so the product speaks your work, not generic real estate."
+      "title": "Condo-native from day one",
+      "description": "Assemblies, insurance renewals, and certificates are part of the product itself, so it speaks your work, not generic real estate."
     }
   },
   "cta": {
     "title": "Bring your condominiums into one place",
-    "subtitle": "Start with properties, owners, and full condo finance—plus assemblies, insurance, and certificates administrators actually need.",
-    "button": "Create your account",
-    "playground": "Enter playground",
+    "subtitle": "Start with properties and owners, then bring in finance, assemblies, and the owner portal.",
+    "button": "Get started",
+    "playground": "Try the demo",
     "login": "Log in",
     "dashboard": "Continue to dashboard"
   },
   "footer": {
     "tagline": "Professional condominium management software.",
-    "copyright": "© {year} CondoAI. All rights reserved."
+    "copyright": "© {year} CondoAI. All rights reserved.",
+    "help": "Help"
   }
 }

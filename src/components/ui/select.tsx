@@ -1,7 +1,7 @@
 "use client";
 
 import React, { forwardRef, SelectHTMLAttributes } from "react";
-import Icon from "../icon";
+import { ChevronDown } from "lucide-react";
 
 type SelectSize = "sm" | "md";
 
@@ -53,8 +53,8 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
         >
           {children}
         </select>
-        <Icon
-          name="ChevronDown"
+        <ChevronDown
+          aria-hidden
           size={iconPixelSize[selectSize]}
           className={`absolute ${iconPosition[selectSize]} top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none ${
             disabled ? "opacity-60" : ""

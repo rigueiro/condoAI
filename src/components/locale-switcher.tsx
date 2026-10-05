@@ -5,7 +5,12 @@ import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import Select from "@/components/ui/select";
 
-export default function LocaleSwitcher() {
+export default function LocaleSwitcher({
+  id = "locale-switcher",
+}: {
+  /** Override when the switcher is rendered more than once on a page. */
+  id?: string;
+}) {
   const t = useTranslations("common.locale");
   const locale = useLocale();
   const router = useRouter();
@@ -17,11 +22,11 @@ export default function LocaleSwitcher() {
 
   return (
     <div className="flex items-center gap-2">
-      <label htmlFor="locale-switcher" className="sr-only">
+      <label htmlFor={id} className="sr-only">
         {t("label")}
       </label>
       <Select
-        id="locale-switcher"
+        id={id}
         value={locale}
         onChange={(e) => handleChange(e.target.value as Locale)}
         selectSize="sm"
