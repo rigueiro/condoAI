@@ -32,6 +32,7 @@ function PropertyTable({
   onDelete,
 }: PropertyTableProps) {
   const t = useTranslations("propertiesManagement.table");
+  const tCommonTable = useTranslations("common.table");
   const tModal = useTranslations("propertiesManagement.modal");
   const { formatCurrency, formatPriceString } = useFormatCurrency();
 
@@ -69,6 +70,7 @@ function PropertyTable({
               <th className="px-6 py-4 text-left">
                 <input
                   type="checkbox"
+                  aria-label={tCommonTable("selectAll")}
                   checked={
                     selectedProperties.length === rows.length && rows.length > 0
                   }
@@ -131,6 +133,7 @@ function PropertyTable({
                   <td className="px-6 py-4">
                     <input
                       type="checkbox"
+                      aria-label={tCommonTable("selectRow", { name: condo.name })}
                       checked={selectedProperties.includes(condo.id)}
                       onChange={() => onSelectProperty(condo.id)}
                       className="w-4 h-4 text-primary border-secondary-300 rounded focus:ring-primary focus:ring-2"
@@ -231,6 +234,7 @@ function PropertyTable({
                 <div className="flex items-start space-x-3">
                   <input
                     type="checkbox"
+                    aria-label={tCommonTable("selectRow", { name: condo.name })}
                     checked={selectedProperties.includes(condo.id)}
                     onChange={() => onSelectProperty(condo.id)}
                     className="w-4 h-4 text-primary border-secondary-300 rounded focus:ring-primary focus:ring-2 mt-1"

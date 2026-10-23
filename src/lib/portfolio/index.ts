@@ -23,6 +23,7 @@ export {
   collectionSummaryForCondo,
   condoStats,
   condoStatsFromOwners,
+  condoStatsResolver,
   ownersByCondoId,
   ownersForCondo,
   ownerDisplay,

@@ -193,7 +193,7 @@ function DocumentsPage() {
         <Breadcrumb />
 
         <div className="mb-8">
-          <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
+          <h1 className="text-3xl font-semibold tracking-tight text-text-primary">
             {t("title")}
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-text-secondary sm:text-base">
@@ -245,6 +245,7 @@ function DocumentsPage() {
           </div>
           <select
             value={condoFilter}
+            aria-label={t("filters.allProperties")}
             onChange={(e) => setCondoFilter(e.target.value)}
             className="rounded-lg border border-border-medium bg-surface px-3 py-2 text-sm text-text-primary focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary sm:w-56"
           >

@@ -78,6 +78,7 @@ function PropertyFilters({
           {/* Location Filter */}
           <Select
             value={locationFilter}
+            aria-label={locationOptions[0]?.label}
             onChange={(e) => onLocationChange(e.target.value)}
           >
             {locationOptions.map((option) => (
@@ -90,6 +91,7 @@ function PropertyFilters({
           {/* Unit Range Filter */}
           <Select
             value={unitRangeFilter}
+            aria-label={unitRangeOptions[0]?.label}
             onChange={(e) => onUnitRangeChange(e.target.value)}
           >
             {unitRangeOptions.map((option) => (

@@ -175,6 +175,40 @@ export function condoStatsFromOwners(
   };
 }
 
+/**
+ * Indexes owners, occupied units and quotas once so stats for every condo in
+ * a portfolio cost O(units + quotas) total instead of per condo.
+ */
+export function condoStatsResolver(
+  portfolio: Portfolio,
+  quotas: QuotaPayment[] = [],
+): (condo: Condominium) => CondoStats {
+  const ownersByCondo = ownersByCondoId(portfolio);
+  const occupiedByCondo = new Map<string, number>();
+  for (const unit of portfolio.units) {
+    if ((unit.occupancies ?? []).length === 0) continue;
+    occupiedByCondo.set(
+      unit.condominiumId,
+      (occupiedByCondo.get(unit.condominiumId) ?? 0) + 1,
+    );
+  }
+  const quotasByOwner = new Map<string, QuotaPayment[]>();
+  for (const quota of quotas) {
+    const list = quotasByOwner.get(quota.ownerId);
+    if (list) list.push(quota);
+    else quotasByOwner.set(quota.ownerId, [quota]);
+  }
+  return (condo) => {
+    const owners = ownersByCondo.get(condo.id) ?? [];
+    return condoStatsFromOwners(
+      condo,
+      owners,
+      owners.flatMap((owner) => quotasByOwner.get(owner.id) ?? []),
+      occupiedByCondo.get(condo.id) ?? 0,
+    );
+  };
+}
+
 export function condoStats(
   condo: Condominium,
   portfolio: Portfolio,
@@ -252,9 +286,10 @@ export function buildCollectionFromPortfolio(
   portfolio: Portfolio,
   quotas: QuotaPayment[] = [],
 ): CollectionSummaryData {
+  const statsFor = condoStatsResolver(portfolio, quotas);
   return summarizeCollection(
     portfolio.condominiums.map((condo) =>
-      breakdownFromStats(condo, condoStats(condo, portfolio, quotas)),
+      breakdownFromStats(condo, statsFor(condo)),
     ),
   );
 }

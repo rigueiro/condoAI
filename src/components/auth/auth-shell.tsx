@@ -1,10 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import Icon from "@/components/icon";
 import LocaleSwitcher from "@/components/locale-switcher";
-
-const PATTERN_BG = `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23000000' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`;
+import BrandMark from "@/components/ui/brand-mark";
+import { Link } from "@/i18n/navigation";
 
 interface AuthShellProps {
   children: ReactNode;
@@ -17,24 +18,36 @@ interface AuthShellProps {
  * Shared chrome for unauthenticated auth screens (login, forgot, reset).
  */
 export function AuthShell({ children, footer, wide = false }: AuthShellProps) {
+  const tCommon = useTranslations("common");
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary-50 to-accent-50 flex items-center justify-center px-4 py-8">
-      <div className="absolute top-4 right-4 z-10">
+    <div className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-24 sm:py-16">
+      {/* Ambient glows, same language as the landing hero */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-48 -left-40 -z-10 size-[44rem] bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-primary)_18%,transparent),transparent)]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-40 -bottom-48 -z-10 size-[40rem] bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-accent-500)_18%,transparent),transparent)]"
+      />
+
+      <div className="absolute top-4 right-4 left-4 z-10 flex items-center justify-between gap-4 sm:top-6 sm:right-6 sm:left-6">
+        <Link
+          href="/"
+          className="rounded-xl transition-smooth hover:opacity-80"
+        >
+          <BrandMark label={tCommon("brand")} />
+        </Link>
         <LocaleSwitcher />
       </div>
-      <div className="absolute inset-0 opacity-5">
-        <div
-          className="absolute inset-0 bg-repeat"
-          style={{ backgroundImage: PATTERN_BG }}
-        />
-      </div>
 
-      <div className={`relative w-full ${wide ? "max-w-xl" : "max-w-md"}`}>
-        <div className="bg-surface rounded-2xl shadow-modal border border-border-light p-8">
+      <main className={`relative w-full ${wide ? "max-w-xl" : "max-w-md"}`}>
+        <div className="rounded-3xl border border-border-light bg-surface p-8 shadow-modal sm:p-10">
           {children}
         </div>
         {footer}
-      </div>
+      </main>
     </div>
   );
 }
@@ -54,10 +67,12 @@ export function AuthCardHeader({
 }: AuthCardHeaderProps) {
   return (
     <div className={className}>
-      <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
-        <Icon name={icon} size={32} color="white" />
+      <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-2xl bg-primary shadow-sm">
+        <Icon name={icon} size={28} color="white" />
       </div>
-      <h1 className="text-2xl font-bold text-text-primary mb-2">{title}</h1>
+      <h1 className="mb-2 text-3xl font-semibold tracking-tight text-text-primary">
+        {title}
+      </h1>
       {subtitle ? (
         <p className="text-text-secondary">{subtitle}</p>
       ) : null}

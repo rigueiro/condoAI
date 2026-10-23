@@ -13,6 +13,7 @@ import {
 import { useUser } from "@/lib/auth";
 import { usePortfolio } from "@/lib/portfolio";
 import { apiFetch, ApiError } from "@/lib/api/client";
+import { useDemand, useDemandGate } from "@/lib/demand";
 import type { OwnerRow } from "@/app/[locale]/owners-management/components/types";
 import type { QuotaPayment } from "@/types";
 import { OWNER_AVATARS } from "@/fixtures/views";
@@ -67,6 +68,7 @@ type AgreementMutationResult =
   | { ok: false; code: string };
 
 interface CollectionsContextValue {
+  demand: () => void;
   isReady: boolean;
   quotas: QuotaPayment[];
   charges: AccountCharge[];
@@ -136,6 +138,7 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [refreshNonce, setRefreshNonce] = useState(0);
   const inFlightRef = useRef<string | null>(null);
+  const { demanded, demand } = useDemandGate();
 
   const ownerIdsKey = portfolio.owners.map((o) => o.id).join(",");
   const desiredKey =
@@ -151,7 +154,7 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    if (!desiredKey || !email) return;
+    if (!desiredKey || !email || !demanded) return;
     if (loadedKey === desiredKey) return;
     if (inFlightRef.current === desiredKey) return;
     inFlightRef.current = desiredKey;
@@ -190,7 +193,7 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [desiredKey, email, loadedKey]);
+  }, [desiredKey, email, loadedKey, demanded]);
 
   const refresh = useCallback(() => {
     if (!email) {
@@ -199,8 +202,9 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
       setDigestSentToday(false);
       return;
     }
+    demand();
     setRefreshNonce((n) => n + 1);
-  }, [email]);
+  }, [email, demand]);
 
   const ownersWithBalances = useMemo(
     () =>
@@ -555,6 +559,7 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<CollectionsContextValue>(
     () => ({
+      demand,
       isReady,
       quotas: state.quotas,
       charges: state.charges,
@@ -584,6 +589,7 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
       refresh,
     }),
     [
+      demand,
       isReady,
       state.quotas,
       state.charges,
@@ -623,8 +629,18 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
 
 export function useCollections(): CollectionsContextValue {
   const ctx = useContext(CollectionsContext);
+  useDemand(ctx?.demand);
   if (!ctx) {
     throw new Error("useCollections must be used within CollectionsProvider");
   }
   return ctx;
+}
+
+/** Invalidate collections (and demand a fetch if not loaded yet). */
+export function useCollectionsRefresh(): () => void {
+  const ctx = useContext(CollectionsContext);
+  if (!ctx) {
+    throw new Error("useCollectionsRefresh must be used within CollectionsProvider");
+  }
+  return ctx.refresh;
 }

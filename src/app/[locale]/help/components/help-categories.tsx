@@ -44,7 +44,7 @@ function HelpCategories({ categories, onSelect }: HelpCategoriesProps) {
           key={category.id}
           type="button"
           onClick={() => onSelect?.(category)}
-          className="group text-left p-5 rounded-lg border border-border-light bg-surface hover:border-primary hover:shadow-card transition-smooth"
+          className="group text-left p-5 rounded-2xl border border-border-light bg-surface hover:border-primary hover:shadow-card transition-smooth"
         >
           <div
             className={`w-11 h-11 rounded-lg flex items-center justify-center mb-4 ${ACCENT_STYLES[category.accent]}`}

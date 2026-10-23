@@ -7,14 +7,19 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* `inline` keeps these as element-scoped lookups: the next/font variables
+     are defined on <body>, not :root, so they must resolve where used. */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-newsreader), "Iowan Old Style",
+    "Palatino Linotype", Palatino, Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 @theme {
   /* Primary Colors */
   --color-primary: #2563EB; /* Deep blue (primary) - blue-600 */
   --color-primary-50: #EFF6FF; /* Very light blue (50-level shade) - blue-50 */
-  --color-primary-100: #DBEAFE; /* Light blue (100-level shade) - blue-100 */
+  --color-primary-100: #ECF3FF; /* Tint tuned so --color-primary text keeps 4.5:1 on it */
   --color-primary-500: #3B82F6; /* Medium blue (500-level shade) - blue-500 */
   --color-primary-700: #1D4ED8; /* Dark blue (700-level shade) - blue-700 */
   --color-primary-900: #1E3A8A; /* Very dark blue (900-level shade) - blue-900 */
@@ -28,7 +33,7 @@
   --color-secondary-700: #334155; /* Dark slate (700-level shade) - slate-700 */
   --color-secondary-800: #1E293B; /* Very dark slate (800-level shade) - slate-800 **/
   /* Accent Colors */
-  --color-accent: #0891B2; /* Vibrant cyan (accent) - cyan-600 */
+  --color-accent: #0E7490; /* Cyan (accent) - cyan-700, AA as text and as a fill under white text */
   --color-accent-50: #ECFEFF; /* Very light cyan (50-level shade) - cyan-50 */
   --color-accent-100: #CFFAFE; /* Light cyan (100-level shade) - cyan-100 */
   --color-accent-500: #06B6D4; /* Medium cyan (500-level shade) - cyan-500 */
@@ -37,17 +42,17 @@
   --color-surface: #FFFFFF; /* Card / panel surface */
   /* Text Colors */
   --color-text-primary: #1E293B; /* Rich charcoal text - slate-800 */
-  --color-text-secondary: #64748B; /* Muted gray text - slate-500 */
+  --color-text-secondary: #5A6B80; /* Muted text, 4.5:1+ on white and slate-100 */
   /* Status Colors */
-  --color-success: #059669; /* Forest green success - emerald-600 */
+  --color-success: #047857; /* Forest green success - emerald-700 */
   --color-success-50: #ECFDF5; /* Very light green (50-level shade) - emerald-50 */
   --color-success-100: #D1FAE5; /* Light green (100-level shade) - emerald-100 */
   --color-success-500: #10B981; /* Medium green (500-level shade) - emerald-500 */
-  --color-warning: #D97706; /* Warm amber warning - amber-600 */
+  --color-warning: #B45309; /* Warm amber warning - amber-700 */
   --color-warning-50: #FFFBEB; /* Very light amber (50-level shade) - amber-50 */
   --color-warning-100: #FEF3C7; /* Light amber (100-level shade) - amber-100 */
   --color-warning-500: #F59E0B; /* Medium amber (500-level shade) - amber-500 */
-  --color-error: #DC2626; /* Clear red error - red-600 */
+  --color-error: #B91C1C; /* Clear red error - red-700 */
   --color-error-50: #FEF2F2; /* Very light red (50-level shade) - red-50 */
   --color-error-100: #FEE2E2; /* Light red (100-level shade) - red-100 */
   --color-error-500: #EF4444; /* Medium red (500-level shade) - red-500 */
@@ -55,9 +60,23 @@
   --color-border-light: #E2E8F0; /* Light border - slate-200 */
   --color-border-medium: #CBD5E1; /* Medium border - slate-300 */
   /* Shadow Colors */
-  --shadow-light: 0 1px 3px rgba(0, 0, 0, 0.1);
-  --shadow-medium: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --shadow-heavy: 0 10px 25px rgba(0, 0, 0, 0.15);
+  /* Soft, navy-tinted shadows (match the landing page) */
+  --shadow-light: 0 1px 2px rgba(15, 23, 42, 0.04),
+    0 4px 16px -6px rgba(15, 23, 42, 0.1);
+  --shadow-medium: 0 2px 4px rgba(15, 23, 42, 0.04),
+    0 10px 24px -8px rgba(15, 23, 42, 0.14);
+  --shadow-heavy: 0 4px 8px rgba(15, 23, 42, 0.05),
+    0 24px 48px -12px rgba(15, 23, 42, 0.22);
+}
+
+/* Slightly rounder corner scale than Tailwind's default so app surfaces match
+   the landing page's soft cards. Unlayered on purpose: it must beat the
+   `@layer theme` defaults. `.landing-page` restores the stock scale below. */
+:root {
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
 }
 
 /* Dark theme overrides. Activated by <html data-theme="dark"> set by the
@@ -82,6 +101,12 @@
   --color-secondary-800: #E2E8F0;
   /* Status tints become translucent so the underlying surface shows
      through and we keep contrast against the dark background. */
+  /* Light-surface status colours were darkened for AA; dark surfaces keep
+     the original, brighter values. */
+  --color-accent: #0891B2;
+  --color-success: #059669;
+  --color-warning: #D97706;
+  --color-error: #DC2626;
   --color-primary-50: rgba(37, 99, 235, 0.15);
   --color-primary-100: rgba(37, 99, 235, 0.25);
   --color-accent-50: rgba(8, 145, 178, 0.15);
@@ -105,6 +130,36 @@
   background-color: var(--color-surface);
 }
 
+/* The status/primary tokens double as button fills (white text) and as text
+   colours. On dark surfaces the fill values are too dim for text, so only the
+   *text* utilities get lighter AA-checked values (>= 4.5:1 on the dark surface
+   and on the translucent tints). Unlayered on purpose, like the rule above. */
+[data-theme="dark"] .text-primary {
+  color: #78b3fb;
+}
+[data-theme="dark"] .hover\:text-primary:hover,
+[data-theme="dark"] .group:hover .group-hover\:text-primary {
+  color: #78b3fb;
+}
+[data-theme="dark"] .text-success {
+  color: #34d399;
+}
+[data-theme="dark"] .text-warning {
+  color: #fbbf24;
+}
+[data-theme="dark"] .text-error {
+  color: #fca5a5;
+}
+[data-theme="dark"] .text-primary-700 {
+  color: #93c5fd;
+}
+[data-theme="dark"] .text-accent-700 {
+  color: #67e8f9;
+}
+[data-theme="dark"] .text-accent {
+  color: #22d3ee;
+}
+
 html {
   color-scheme: light;
 }
@@ -114,15 +169,30 @@ html[data-theme="dark"] {
 
 @layer base {
   body {
-    font-family: var(--font-sans);
+    font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+      "Segoe UI", Roboto, sans-serif;
     background-color: var(--color-background);
     color: var(--color-text-primary);
   }
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-sans);
+    font-family: inherit;
+  }
+  /* Page titles use the editorial serif, everything else stays sans */
+  h1 {
+    font-family: var(--font-newsreader), "Iowan Old Style", "Palatino Linotype",
+      Palatino, Georgia, serif;
+    letter-spacing: -0.01em;
   }
   .font-mono {
-    font-family: var(--font-mono);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  /* Keyboard focus indicator for anything that doesn't define its own. Kept in
+     the base layer so component utilities (focus:ring-*, outline-*) can refine
+     it. */
+  :where(a, button, input, select, textarea, summary, [role="button"],
+    [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 }
 @layer components {
@@ -156,6 +226,11 @@ html[data-theme="dark"] {
  * Token names: `blue` = primary family, `cyan` = accent family.
  * ------------------------------------------------------------------ */
 .landing-page {
+  /* Stock Tailwind radius scale (the app scale in :root is rounder) */
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
   --lp-bg: #f8fafc; /* app background (slate-50) */
   --lp-bg-alt: #eff6ff; /* primary-50 */
   --lp-surface: rgba(255, 255, 255, 0.72);

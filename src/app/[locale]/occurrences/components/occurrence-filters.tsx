@@ -90,6 +90,7 @@ function OccurrenceFilters({
 
         <Select
           value={filters.category}
+          aria-label={t("allCategories")}
           onChange={(e) => handleFilterChange("category", e.target.value)}
           className="text-ellipsis"
         >
@@ -103,6 +104,7 @@ function OccurrenceFilters({
 
         <Select
           value={filters.priority}
+          aria-label={t("allPriorities")}
           onChange={(e) => handleFilterChange("priority", e.target.value)}
         >
           <option value="">{t("allPriorities")}</option>
@@ -115,6 +117,7 @@ function OccurrenceFilters({
 
         <Select
           value={filters.state}
+          aria-label={t("allStates")}
           onChange={(e) => handleFilterChange("state", e.target.value)}
           className="text-ellipsis"
         >

@@ -45,6 +45,8 @@ import {
 } from "@/lib/portfolio";
 import { mockCondoStats } from "@/fixtures/views";
 
+const NO_SELECTION: ReadonlySet<number> = new Set();
+
 function PropertyDetailPage() {
   return (
     <div className="min-h-screen bg-background">
@@ -444,7 +446,7 @@ function PropertyDetailContent() {
                 </h3>
                 <PaymentHistoryTable
                   payments={propertyPayments}
-                  selectedPayments={[]}
+                  selectedPayments={NO_SELECTION}
                   onPaymentSelect={() => {}}
                   onSelectAll={() => {}}
                   onViewReceipt={(payment) => {
@@ -695,7 +697,7 @@ function PropertyDetailHeader({
   return (
     <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
       <div>
-        <h1 className="text-3xl font-bold text-text-primary mb-2">
+        <h1 className="text-3xl font-semibold tracking-tight text-text-primary mb-2">
           {condo.name}
         </h1>
         <p className="text-text-secondary mb-3">{address}</p>

@@ -2,6 +2,7 @@ import Icon from "@/components/icon";
 import React, { useCallback, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
+import { monthYearFromDate } from "@/lib/collections/dates";
 import {
   LineChart,
   Line,
@@ -130,27 +131,53 @@ function CollectionAnalytics({
       return date.toISOString().split("T")[0];
     });
 
-    return last7Days.map((date) => {
-      const dayPayments =
-        paymentHistory?.filter((payment) => payment.date === date) || [];
-      const totalAmount = dayPayments.reduce(
-        (sum, payment) => sum + payment.amount,
-        0,
-      );
-      const paymentCount = dayPayments.length;
+    const byDay = new Map(
+      last7Days.map((date) => [date, { amount: 0, count: 0 }]),
+    );
+    for (const payment of paymentHistory ?? []) {
+      const day = byDay.get(payment.date);
+      if (!day) continue;
+      day.amount += payment.amount;
+      day.count += 1;
+    }
 
+    return last7Days.map((date) => {
+      const day = byDay.get(date)!;
       return {
         date: new Date(date).toLocaleDateString("en-US", { weekday: "short" }),
-        amount: totalAmount,
-        count: paymentCount,
+        amount: day.amount,
+        count: day.count,
       };
     });
+  }, [paymentHistory]);
+
+  const statusTotal = useMemo(
+    () => statusDistribution.reduce((sum, s) => sum + s.value, 0),
+    [statusDistribution],
+  );
+
+  const quickStats = useMemo(() => {
+    const payments = paymentHistory ?? [];
+    const monthPrefix = monthYearFromDate();
+    let sum = 0;
+    let highest = 0;
+    let thisMonth = 0;
+    for (const p of payments) {
+      sum += p.amount;
+      if (p.amount > highest) highest = p.amount;
+      if (p.date.startsWith(monthPrefix)) thisMonth += 1;
+    }
+    return {
+      average: payments.length > 0 ? sum / payments.length : 0,
+      highest,
+      thisMonth,
+    };
   }, [paymentHistory]);
 
   return (
     <div className="space-y-6">
       {/* Collection Trends */}
-      <div className="bg-surface rounded-lg p-6 shadow-card border border-border-light">
+      <div className="bg-surface rounded-2xl p-6 shadow-card border border-border-light">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold text-text-primary">
             {t("collectionTrends")}
@@ -158,7 +185,7 @@ function CollectionAnalytics({
           <Icon name="TrendingUp" size={20} className="text-success" />
         </div>
 
-        <div className="w-full h-64" aria-label={t("collectionTrendsAria")}>
+        <div className="w-full h-64" role="img" aria-label={t("collectionTrendsAria")}>
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={monthlyTrends}>
               <CartesianGrid
@@ -202,7 +229,7 @@ function CollectionAnalytics({
       </div>
 
       {/* Daily Activity */}
-      <div className="bg-surface rounded-lg p-6 shadow-card border border-border-light">
+      <div className="bg-surface rounded-2xl p-6 shadow-card border border-border-light">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold text-text-primary">
             {t("dailyActivity")}
@@ -210,7 +237,7 @@ function CollectionAnalytics({
           <Icon name="Calendar" size={20} className="text-accent" />
         </div>
 
-        <div className="w-full h-48" aria-label={t("dailyActivityAria")}>
+        <div className="w-full h-48" role="img" aria-label={t("dailyActivityAria")}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={dailyTrends}>
               <CartesianGrid
@@ -247,7 +274,7 @@ function CollectionAnalytics({
       </div>
 
       {/* Payment Methods */}
-      <div className="bg-surface rounded-lg p-6 shadow-card border border-border-light">
+      <div className="bg-surface rounded-2xl p-6 shadow-card border border-border-light">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold text-text-primary">
             {t("paymentMethods")}
@@ -255,7 +282,7 @@ function CollectionAnalytics({
           <Icon name="CreditCard" size={20} className="text-secondary" />
         </div>
 
-        <div className="w-full h-48" aria-label={t("paymentMethodsAria")}>
+        <div className="w-full h-48" role="img" aria-label={t("paymentMethodsAria")}>
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
@@ -304,7 +331,7 @@ function CollectionAnalytics({
       </div>
 
       {/* Payment Status */}
-      <div className="bg-surface rounded-lg p-6 shadow-card border border-border-light">
+      <div className="bg-surface rounded-2xl p-6 shadow-card border border-border-light">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold text-text-primary">
             {t("paymentStatus")}
@@ -314,12 +341,10 @@ function CollectionAnalytics({
 
         <div className="space-y-3">
           {statusDistribution.map((item, index) => {
-            const total = statusDistribution.reduce(
-              (sum, s) => sum + s.value,
-              0,
-            );
             const percentage =
-              total > 0 ? ((item.value / total) * 100).toFixed(1) : 0;
+              statusTotal > 0
+                ? ((item.value / statusTotal) * 100).toFixed(1)
+                : 0;
 
             return (
               <div key={index} className="flex items-center justify-between">
@@ -345,7 +370,7 @@ function CollectionAnalytics({
       </div>
 
       {/* Quick Stats */}
-      <div className="bg-surface rounded-lg p-6 shadow-card border border-border-light">
+      <div className="bg-surface rounded-2xl p-6 shadow-card border border-border-light">
         <h3 className="text-lg font-semibold text-text-primary mb-4">
           {t("quickStats")}
         </h3>
@@ -357,11 +382,7 @@ function CollectionAnalytics({
               <span className="text-sm text-text-secondary">{t("avgPayment")}</span>
             </div>
             <span className="text-sm font-medium text-text-primary">
-              {paymentHistory &&
-                formatCurrency(
-                  paymentHistory?.reduce((sum, p) => sum + p.amount, 0) /
-                    (paymentHistory?.length || 1) || 0,
-                )}
+              {paymentHistory && formatCurrency(quickStats.average)}
             </span>
           </div>
 
@@ -373,9 +394,7 @@ function CollectionAnalytics({
               </span>
             </div>
             <span className="text-sm font-medium text-text-primary">
-              {formatCurrency(
-                Math.max(...(paymentHistory?.map((p) => p.amount) || [0])),
-              )}
+              {formatCurrency(quickStats.highest)}
             </span>
           </div>
 
@@ -385,17 +404,7 @@ function CollectionAnalytics({
               <span className="text-sm text-text-secondary">{t("thisMonth")}</span>
             </div>
             <span className="text-sm font-medium text-text-primary">
-              {t("paymentsCount", {
-                count:
-                  paymentHistory?.filter((p) => {
-                    const paymentDate = new Date(p.date);
-                    const currentDate = new Date();
-                    return (
-                      paymentDate.getMonth() === currentDate.getMonth() &&
-                      paymentDate.getFullYear() === currentDate.getFullYear()
-                    );
-                  }).length || 0,
-              })}
+              {t("paymentsCount", { count: quickStats.thisMonth })}
             </span>
           </div>
         </div>
@@ -404,4 +413,4 @@ function CollectionAnalytics({
   );
 }
 
-export default CollectionAnalytics;
+export default React.memo(CollectionAnalytics);

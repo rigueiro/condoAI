@@ -24,6 +24,7 @@ export { EMPTY_COLLECTIONS } from "./types";
 export {
   CollectionsProvider,
   useCollections,
+  useCollectionsRefresh,
   type SendResult,
 } from "./collections-provider";
 export { useReminderCopy } from "./use-reminder-copy";

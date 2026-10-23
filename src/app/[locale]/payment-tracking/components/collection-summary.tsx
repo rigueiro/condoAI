@@ -50,7 +50,7 @@ function CollectionSummary({
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-surface rounded-lg p-6 shadow-card border border-border-light">
+        <div className="bg-surface rounded-2xl p-6 shadow-card border border-border-light">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-text-secondary text-sm font-medium">
@@ -77,7 +77,7 @@ function CollectionSummary({
           </div>
         </div>
 
-        <div className="bg-surface rounded-lg p-6 shadow-card border border-border-light">
+        <div className="bg-surface rounded-2xl p-6 shadow-card border border-border-light">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-text-secondary text-sm font-medium">
@@ -105,7 +105,7 @@ function CollectionSummary({
           </div>
         </div>
 
-        <div className="bg-surface rounded-lg p-6 shadow-card border border-border-light">
+        <div className="bg-surface rounded-2xl p-6 shadow-card border border-border-light">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-text-secondary text-sm font-medium">
@@ -129,7 +129,7 @@ function CollectionSummary({
           </div>
         </div>
 
-        <div className="bg-surface rounded-lg p-6 shadow-card border border-border-light">
+        <div className="bg-surface rounded-2xl p-6 shadow-card border border-border-light">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-text-secondary text-sm font-medium">
@@ -156,7 +156,7 @@ function CollectionSummary({
         </div>
       </div>
 
-      <div className="bg-surface rounded-lg p-6 shadow-card border border-border-light">
+      <div className="bg-surface rounded-2xl p-6 shadow-card border border-border-light">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-semibold text-text-primary">
             {t("progressTitle")}

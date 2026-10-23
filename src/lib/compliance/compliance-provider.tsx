@@ -13,6 +13,7 @@ import {
 import { useUser } from "@/lib/auth";
 import { usePortfolio } from "@/lib/portfolio";
 import { apiFetch } from "@/lib/api/client";
+import { useDemand, useDemandGate } from "@/lib/demand";
 import type { Certificate, InsurancePolicy, LegalProcess } from "@/types";
 import {
   sendDeadlineDigestMessage,
@@ -28,6 +29,7 @@ import {
 import { buildAttentionItems } from "./views";
 
 interface ComplianceContextValue {
+  demand: () => void;
   isReady: boolean;
   policies: InsurancePolicy[];
   certificates: Certificate[];
@@ -74,6 +76,7 @@ export function ComplianceProvider({ children }: { children: ReactNode }) {
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [refreshNonce, setRefreshNonce] = useState(0);
   const inFlightRef = useRef<string | null>(null);
+  const { demanded, demand } = useDemandGate();
 
   if (email === null && loadedKey !== null) {
     setLoadedKey(null);
@@ -84,7 +87,7 @@ export function ComplianceProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    if (!email) return;
+    if (!email || !demanded) return;
     const key = `${email}:${refreshNonce}`;
     if (loadedKey === key) return;
     if (inFlightRef.current === key) return;
@@ -118,7 +121,7 @@ export function ComplianceProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [email, loadedKey, refreshNonce]);
+  }, [email, loadedKey, refreshNonce, demanded]);
 
   const refresh = useCallback(() => {
     if (!email) {
@@ -224,6 +227,7 @@ export function ComplianceProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<ComplianceContextValue>(
     () => ({
+      demand,
       isReady,
       policies: state.policies,
       certificates: state.certificates,
@@ -255,6 +259,7 @@ export function ComplianceProvider({ children }: { children: ReactNode }) {
       refresh,
     }),
     [
+      demand,
       isReady,
       state.policies,
       state.certificates,
@@ -279,6 +284,7 @@ export function ComplianceProvider({ children }: { children: ReactNode }) {
 
 export function useCompliance(): ComplianceContextValue {
   const ctx = useContext(ComplianceContext);
+  useDemand(ctx?.demand);
   if (!ctx) {
     throw new Error("useCompliance must be used within ComplianceProvider");
   }

@@ -217,7 +217,7 @@ function OverdueCollections({
 
   return (
     <>
-      <div className="bg-surface rounded-lg p-6 shadow-card border border-border-light">
+      <div className="bg-surface rounded-2xl p-6 shadow-card border border-border-light">
         <div className="flex items-start justify-between gap-3 mb-2">
           <div>
             <h2 className="text-xl font-semibold text-text-primary">

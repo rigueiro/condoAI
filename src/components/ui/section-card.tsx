@@ -24,7 +24,7 @@ function SectionCard({
 
   return (
     <section
-      className={`bg-surface rounded-lg shadow-card border ${borderClass} overflow-hidden`}
+      className={`bg-surface rounded-2xl shadow-card border ${borderClass} overflow-hidden`}
     >
       <header className="px-6 pt-6 pb-4 flex items-start justify-between gap-4">
         <div>

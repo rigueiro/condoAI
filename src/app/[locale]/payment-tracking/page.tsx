@@ -1,13 +1,23 @@
 "use client";
 
 import React, { useCallback, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import CollectionSummary from "./components/collection-summary";
 import PaymentHistoryTable from "./components/payment-history-table";
 import PaymentFilters from "./components/payment-filters";
 import RecordPaymentModal from "./components/record-payment-modal";
 import BulkImportModal from "./components/bulk-import-modal";
-import CollectionAnalytics from "./components/collection-analytics";
+
+const CollectionAnalytics = dynamic(
+  () => import("./components/collection-analytics"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[1200px] rounded-2xl bg-surface border border-border-light animate-pulse" />
+    ),
+  },
+);
 import Header from "@/components/ui/header";
 import Breadcrumb from "@/components/ui/breadcrumb";
 import Button from "@/components/ui/button";
@@ -117,6 +127,35 @@ function PaymentTracking() {
     setIsBulkImportModalOpen(false);
   };
 
+  const filteredPayments = useMemo(() => {
+    const property = filters.property.toLowerCase();
+    const term = filters.searchTerm.toLowerCase();
+    const { start, end } = filters.dateRange;
+    const min = filters.amountRange.min ? parseFloat(filters.amountRange.min) : null;
+    const max = filters.amountRange.max ? parseFloat(filters.amountRange.max) : null;
+
+    return paymentHistory.filter((payment) => {
+      if (filters.status && payment.status !== filters.status) return false;
+      if (start && payment.date < start) return false;
+      if (end && payment.date > end) return false;
+      if (min !== null && payment.amount < min) return false;
+      if (max !== null && payment.amount > max) return false;
+      const paymentProperty = payment.property.toLowerCase();
+      if (property && !paymentProperty.includes(property)) return false;
+      return (
+        !term ||
+        payment.ownerName.toLowerCase().includes(term) ||
+        paymentProperty.includes(term) ||
+        payment.unit.toLowerCase().includes(term)
+      );
+    });
+  }, [paymentHistory, filters]);
+
+  const selectedPaymentIds = useMemo(
+    () => new Set(selectedPayments),
+    [selectedPayments],
+  );
+
   const handlePaymentSelect = (paymentId: number, isSelected: boolean) => {
     setSelectedPayments((prev) =>
       isSelected ? [...prev, paymentId] : prev.filter((id) => id !== paymentId),
@@ -152,35 +191,6 @@ function PaymentTracking() {
       tone: "success",
     });
   };
-
-  const filteredPayments = paymentHistory.filter((payment) => {
-    const matchesProperty =
-      !filters.property ||
-      payment.property.toLowerCase().includes(filters.property.toLowerCase());
-    const matchesStatus = !filters.status || payment.status === filters.status;
-    const term = filters.searchTerm.toLowerCase();
-    const matchesSearch =
-      !term ||
-      payment.ownerName.toLowerCase().includes(term) ||
-      payment.property.toLowerCase().includes(term) ||
-      payment.unit.toLowerCase().includes(term);
-    const matchesDateRange =
-      (!filters.dateRange.start || payment.date >= filters.dateRange.start) &&
-      (!filters.dateRange.end || payment.date <= filters.dateRange.end);
-    const matchesAmountRange =
-      (!filters.amountRange.min ||
-        payment.amount >= parseFloat(filters.amountRange.min)) &&
-      (!filters.amountRange.max ||
-        payment.amount <= parseFloat(filters.amountRange.max));
-
-    return (
-      matchesProperty &&
-      matchesStatus &&
-      matchesSearch &&
-      matchesDateRange &&
-      matchesAmountRange
-    );
-  });
 
   const handleIssueOrdinary = async (input: IssueOrdinaryInput) => {
     const result = await issueOrdinaryMonth(input);
@@ -218,7 +228,7 @@ function PaymentTracking() {
 
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-8">
             <div>
-              <h1 className="text-3xl font-bold text-text-primary mb-2">
+              <h1 className="text-3xl font-semibold tracking-tight text-text-primary mb-2">
                 {t("title")}
               </h1>
               <p className="text-text-secondary">{t("subtitle")}</p>
@@ -269,7 +279,7 @@ function PaymentTracking() {
 
               <PaymentHistoryTable
                 payments={filteredPayments}
-                selectedPayments={selectedPayments}
+                selectedPayments={selectedPaymentIds}
                 onPaymentSelect={handlePaymentSelect}
                 onSelectAll={handleSelectAll}
                 onViewReceipt={(payment) => {

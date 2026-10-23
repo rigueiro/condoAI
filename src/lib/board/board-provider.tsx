@@ -12,6 +12,7 @@ import {
 } from "react";
 import { useUser } from "@/lib/auth";
 import { ApiError, apiFetch } from "@/lib/api/client";
+import { useDemand, useDemandGate } from "@/lib/demand";
 import { useMemberships } from "@/lib/memberships";
 import { EMPTY_BOARD, type BoardState } from "./types";
 import type { RecordMandateInput, UpdateMandateInput } from "./types";
@@ -19,6 +20,7 @@ import type { RecordMandateInput, UpdateMandateInput } from "./types";
 type ActionResult = { ok: true } | { ok: false; code: string };
 
 interface BoardContextValue {
+  demand: () => void;
   isReady: boolean;
   mandates: BoardState["mandates"];
   recordMandate: (input: RecordMandateInput) => Promise<ActionResult>;
@@ -38,6 +40,7 @@ export function BoardProvider({ children }: { children: ReactNode }) {
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [refreshNonce, setRefreshNonce] = useState(0);
   const inFlightRef = useRef<string | null>(null);
+  const { demanded, demand } = useDemandGate();
 
   if (email === null && loadedKey !== null) {
     setLoadedKey(null);
@@ -45,7 +48,7 @@ export function BoardProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    if (!email || !accessReady) return;
+    if (!email || !accessReady || !demanded) return;
     const key = `${email}:${refreshNonce}`;
     if (loadedKey === key) return;
 
@@ -79,7 +82,7 @@ export function BoardProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [email, mode, accessReady, loadedKey, refreshNonce]);
+  }, [email, mode, accessReady, loadedKey, refreshNonce, demanded]);
 
   const refresh = useCallback(() => {
     if (!email) {
@@ -116,6 +119,7 @@ export function BoardProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<BoardContextValue>(
     () => ({
+      demand,
       isReady,
       mandates: state.mandates,
       recordMandate: (input) => runAction({ action: "record", ...input }),
@@ -123,7 +127,7 @@ export function BoardProvider({ children }: { children: ReactNode }) {
       removeMandate: (id) => runAction({ action: "remove", id }),
       refresh,
     }),
-    [isReady, state.mandates, runAction, refresh],
+    [demand, isReady, state.mandates, runAction, refresh],
   );
 
   return (
@@ -133,6 +137,7 @@ export function BoardProvider({ children }: { children: ReactNode }) {
 
 export function useBoard(): BoardContextValue {
   const ctx = useContext(BoardContext);
+  useDemand(ctx?.demand);
   if (!ctx) {
     throw new Error("useBoard must be used within BoardProvider");
   }

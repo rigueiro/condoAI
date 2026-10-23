@@ -343,7 +343,7 @@ function AssemblyDetailPage() {
               <Icon name="ArrowLeft" size={14} />
               {t("detail.back")}
             </Link>
-            <h1 className="text-2xl font-semibold text-text-primary">
+            <h1 className="text-3xl font-semibold tracking-tight text-text-primary">
               {assembly.title}
             </h1>
             <p className="mt-1 text-sm text-text-secondary">

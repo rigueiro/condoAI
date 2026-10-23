@@ -54,7 +54,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     // Base classes
     const baseClasses =
-      "inline-flex items-center justify-center transition-all duration-200 font-medium focus:ring-2 focus:outline-none";
+      "inline-flex items-center justify-center transition-all duration-200 font-medium focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none";
 
     // Size classes
     const sizeClasses = {
@@ -69,28 +69,28 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     // Shape classes
     const shapeClasses = {
-      rounded: "rounded",
+      rounded: "rounded-lg",
       square: "rounded-none",
       pill: "rounded-full",
       circle: "rounded-full aspect-square",
     };
 
-    // Variant classes
+    // Variant classes. Filled variants use white text on the AA-checked
+    // status/primary fills; neutral variants use the primary text token.
     const variantClasses = {
-      primary: "bg-primary text-primary-foreground hover:bg-primary/90",
-      secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-      success:
-        "bg-success text-white hover:bg-opacity-90 active:bg-opacity-100 disabled:opacity-50",
-      danger:
-        "bg-error text-white hover:bg-opacity-90 active:bg-opacity-100 disabled:opacity-50",
-      warning:
-        "bg-warning text-primary-foreground hover:bg-opacity-90 active:bg-opacity-100 disabled:opacity-50",
-      info: "bg-accent text-white hover:bg-opacity-90 active:bg-opacity-100 disabled:opacity-50",
+      primary: "bg-primary text-white shadow-sm hover:bg-primary-700",
+      secondary:
+        "bg-secondary-100 text-text-primary hover:bg-secondary-200 disabled:opacity-50",
+      success: "bg-success text-white shadow-sm hover:opacity-90 disabled:opacity-50",
+      danger: "bg-error text-white shadow-sm hover:opacity-90 disabled:opacity-50",
+      warning: "bg-warning text-white shadow-sm hover:opacity-90 disabled:opacity-50",
+      info: "bg-accent text-white shadow-sm hover:opacity-90 disabled:opacity-50",
       ghost:
-        "bg-transparent text-primary-foreground hover:bg-surface hover:bg-opacity-50 active:bg-surface active:bg-opacity-70",
-      link: "bg-transparent text-primary-foreground underline hover:text-primary-600 p-0",
-      outline: "bg-transparent border border-primary text-primary",
-      text: "bg-transparent text-primary-foreground hover:bg-surface hover:bg-opacity-50 active:bg-surface active:bg-opacity-70",
+        "bg-transparent text-text-primary hover:bg-secondary-100 active:bg-secondary-200",
+      link: "bg-transparent text-primary underline hover:text-primary-700 p-0",
+      outline:
+        "bg-transparent border border-primary text-primary hover:bg-primary-50",
+      text: "bg-transparent text-text-primary hover:bg-secondary-100 active:bg-secondary-200",
     };
 
     // Width classes

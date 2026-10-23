@@ -129,6 +129,7 @@ function PaymentFilters({
           <div className="lg:w-40">
             <Select
               value={localFilters.status}
+              aria-label={statusOptions[0]?.label}
               onChange={(e) => handleFilterChange("status", e.target.value)}
             >
               {statusOptions.map((option) => (

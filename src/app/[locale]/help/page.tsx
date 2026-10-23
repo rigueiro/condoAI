@@ -126,7 +126,7 @@ function HelpPage() {
             <div className="inline-flex w-14 h-14 rounded-2xl bg-primary text-white items-center justify-center mb-4">
               <Icon name="LifeBuoy" size={28} />
             </div>
-            <h1 className="text-3xl font-bold text-text-primary mb-2">
+            <h1 className="text-3xl font-semibold tracking-tight text-text-primary mb-2">
               {t("title")}
             </h1>
             <p className="text-text-secondary">{t("subtitle")}</p>
@@ -145,7 +145,7 @@ function HelpPage() {
           </div>
 
           {showEmptyState ? (
-            <div className="bg-surface rounded-lg shadow-card border border-border-light p-10 text-center max-w-2xl mx-auto">
+            <div className="bg-surface rounded-2xl shadow-card border border-border-light p-10 text-center max-w-2xl mx-auto">
               <div className="w-12 h-12 mx-auto rounded-full bg-secondary-100 flex items-center justify-center text-text-secondary">
                 <Icon name="SearchX" size={20} />
               </div>

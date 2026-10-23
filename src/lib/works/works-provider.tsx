@@ -12,8 +12,9 @@ import {
 } from "react";
 import { useUser } from "@/lib/auth";
 import { ApiError, apiFetch } from "@/lib/api/client";
-import { useCollections } from "@/lib/collections";
-import { useFinance } from "@/lib/finance";
+import { useDemand, useDemandGate } from "@/lib/demand";
+import { useCollectionsRefresh } from "@/lib/collections";
+import { useFinanceRefresh } from "@/lib/finance";
 import { EMPTY_WORKS, type WorksState } from "./types";
 import type {
   AddInterventionInput,
@@ -27,6 +28,7 @@ import type {
 type ActionResult = { ok: true } | { ok: false; code: string };
 
 interface WorksContextValue {
+  demand: () => void;
   isReady: boolean;
   projects: WorksState["projects"];
   interventions: WorksState["interventions"];
@@ -51,13 +53,14 @@ const WorksContext = createContext<WorksContextValue | undefined>(undefined);
 export function WorksProvider({ children }: { children: ReactNode }) {
   const user = useUser();
   const email = user?.email ?? null;
-  const { refresh: refreshFinance } = useFinance();
-  const { refresh: refreshCollections } = useCollections();
+  const refreshFinance = useFinanceRefresh();
+  const refreshCollections = useCollectionsRefresh();
 
   const [state, setState] = useState<WorksState>(EMPTY_WORKS);
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [refreshNonce, setRefreshNonce] = useState(0);
   const inFlightRef = useRef<string | null>(null);
+  const { demanded, demand } = useDemandGate();
 
   if (email === null && loadedKey !== null) {
     setLoadedKey(null);
@@ -65,7 +68,7 @@ export function WorksProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    if (!email) return;
+    if (!email || !demanded) return;
     const key = `${email}:${refreshNonce}`;
     if (loadedKey === key) return;
     if (inFlightRef.current === key) return;
@@ -91,7 +94,7 @@ export function WorksProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [email, loadedKey, refreshNonce]);
+  }, [email, loadedKey, refreshNonce, demanded]);
 
   const refresh = useCallback(() => {
     if (!email) {
@@ -130,6 +133,7 @@ export function WorksProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<WorksContextValue>(
     () => ({
+      demand,
       isReady,
       projects: state.projects,
       interventions: state.interventions,
@@ -155,6 +159,7 @@ export function WorksProvider({ children }: { children: ReactNode }) {
       refresh,
     }),
     [
+      demand,
       isReady,
       state.projects,
       state.interventions,
@@ -170,6 +175,7 @@ export function WorksProvider({ children }: { children: ReactNode }) {
 
 export function useWorks(): WorksContextValue {
   const ctx = useContext(WorksContext);
+  useDemand(ctx?.demand);
   if (!ctx) {
     throw new Error("useWorks must be used within WorksProvider");
   }

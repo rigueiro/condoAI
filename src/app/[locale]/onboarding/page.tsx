@@ -282,7 +282,7 @@ function OnboardingPage() {
       }
     >
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-text-primary text-center mb-6">
+        <h1 className="text-3xl font-semibold tracking-tight text-text-primary text-center mb-6">
           {t("title")}
         </h1>
         <div className="flex items-center justify-between gap-2">

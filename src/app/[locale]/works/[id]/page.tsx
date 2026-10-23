@@ -132,7 +132,7 @@ function WorksDetailPage() {
         <Header />
         <div className="mx-auto max-w-4xl px-6 py-8">
           <Breadcrumb />
-          <h1 className="text-2xl font-semibold text-text-primary">
+          <h1 className="text-3xl font-semibold tracking-tight text-text-primary">
             {t("detail.notFound")}
           </h1>
           <p className="mt-2 text-text-secondary">{t("detail.notFoundDesc")}</p>
@@ -154,7 +154,7 @@ function WorksDetailPage() {
             <p className="text-sm text-text-secondary">
               {project.number} · {condoName}
             </p>
-            <h1 className="mt-1 text-2xl font-semibold text-text-primary">
+            <h1 className="text-3xl font-semibold tracking-tight mt-1 text-text-primary">
               {project.title}
             </h1>
             <p className="mt-1 text-sm text-text-secondary">

@@ -9,7 +9,11 @@ export type {
 } from "./types";
 export type { BudgetSummary } from "./budget";
 export { EMPTY_FINANCE } from "./types";
-export { FinanceProvider, useFinance } from "./finance-provider";
+export {
+  FinanceProvider,
+  useFinance,
+  useFinanceRefresh,
+} from "./finance-provider";
 export {
   collectableBudgetTotal,
   normalizeAnnualBudget,

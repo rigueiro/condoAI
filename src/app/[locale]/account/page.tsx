@@ -170,7 +170,7 @@ function AccountPage() {
           <Breadcrumb />
 
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-text-primary mb-2">
+            <h1 className="text-3xl font-semibold tracking-tight text-text-primary mb-2">
               {t("title")}
             </h1>
             <p className="text-text-secondary">{t("subtitle")}</p>

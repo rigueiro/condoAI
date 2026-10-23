@@ -27,7 +27,7 @@ function MandateAttention() {
   if (!isReady || items.length === 0) return null;
 
   return (
-    <div className="rounded-lg border border-border-light bg-surface p-6 shadow-card">
+    <div className="rounded-2xl border border-border-light bg-surface p-6 shadow-card">
       <h2 className="mb-4 text-xl font-semibold text-text-primary">
         {t("title")}
       </h2>

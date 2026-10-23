@@ -7,7 +7,7 @@ import type { MockPayment } from "../__fixtures__/mock-payments";
 
 interface PaymentHistoryTableProps {
   payments: MockPayment[];
-  selectedPayments: number[];
+  selectedPayments: ReadonlySet<number>;
   onPaymentSelect: (paymentId: number, isSelected: boolean) => void;
   onSelectAll: (isSelected: boolean) => void;
   onViewReceipt: (payment: any) => void;
@@ -67,6 +67,7 @@ function PaymentHistoryTable({
   onMarkDisputed,
 }: PaymentHistoryTableProps) {
   const t = useTranslations("paymentTracking.paymentHistoryTable");
+  const tCommonTable = useTranslations("common.table");
   const tStatus = useTranslations("paymentTracking.status");
   const tMethods = useTranslations("paymentTracking.paymentMethods");
 
@@ -185,9 +186,9 @@ function PaymentHistoryTable({
   };
 
   const allSelected =
-    payments.length > 0 && selectedPayments.length === payments.length;
+    payments.length > 0 && selectedPayments.size === payments.length;
   const someSelected =
-    selectedPayments.length > 0 && selectedPayments.length < payments.length;
+    selectedPayments.size > 0 && selectedPayments.size < payments.length;
 
   return (
     <div className="bg-surface rounded-lg border border-border-light overflow-hidden">
@@ -196,10 +197,10 @@ function PaymentHistoryTable({
           <h2 className="text-lg font-semibold text-text-primary">
             {t("title")}
           </h2>
-          {selectedPayments.length > 0 && (
+          {selectedPayments.size > 0 && (
             <div className="flex items-center space-x-2">
               <span className="text-sm text-text-secondary">
-                {t("selected", { count: selectedPayments.length })}
+                {t("selected", { count: selectedPayments.size })}
               </span>
               <button className="text-sm text-primary hover:text-primary-600 font-medium">
                 {t("exportSelected")}
@@ -217,6 +218,7 @@ function PaymentHistoryTable({
               <th className="px-6 py-3 text-left">
                 <input
                   type="checkbox"
+                  aria-label={tCommonTable("selectAll")}
                   checked={allSelected}
                   ref={(input) => {
                     if (input) input.indeterminate = someSelected;
@@ -281,7 +283,8 @@ function PaymentHistoryTable({
                 <td className="px-6 py-4">
                   <input
                     type="checkbox"
-                    checked={selectedPayments.includes(payment.id)}
+                    aria-label={tCommonTable("selectRow", { name: payment.ownerName })}
+                    checked={selectedPayments.has(payment.id)}
                     onChange={(e) =>
                       onPaymentSelect(payment.id, e.target.checked)
                     }
@@ -370,7 +373,8 @@ function PaymentHistoryTable({
             <div className="flex items-start space-x-3">
               <input
                 type="checkbox"
-                checked={selectedPayments.includes(payment.id)}
+                aria-label={tCommonTable("selectRow", { name: payment.ownerName })}
+                checked={selectedPayments.has(payment.id)}
                 onChange={(e) => onPaymentSelect(payment.id, e.target.checked)}
                 className="mt-1 rounded border-border-medium text-primary focus:ring-primary"
               />

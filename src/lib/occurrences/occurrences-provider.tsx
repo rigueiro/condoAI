@@ -12,10 +12,12 @@ import {
 } from "react";
 import { useUser } from "@/lib/auth";
 import { apiFetch } from "@/lib/api/client";
+import { useDemand, useDemandGate } from "@/lib/demand";
 import type { Occurrence } from "@/types";
 import { EMPTY_OCCURRENCES, type OccurrencesState } from "./types";
 
 interface OccurrencesContextValue {
+  demand: () => void;
   isReady: boolean;
   occurrences: Occurrence[];
   upsertOccurrence: (occurrence: Occurrence) => void;
@@ -36,6 +38,7 @@ export function OccurrencesProvider({ children }: { children: ReactNode }) {
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [refreshNonce, setRefreshNonce] = useState(0);
   const inFlightRef = useRef<string | null>(null);
+  const { demanded, demand } = useDemandGate();
 
   if (email === null && loadedKey !== null) {
     setLoadedKey(null);
@@ -43,7 +46,7 @@ export function OccurrencesProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    if (!email) return;
+    if (!email || !demanded) return;
     const key = `${email}:${refreshNonce}`;
     if (loadedKey === key) return;
     if (inFlightRef.current === key) return;
@@ -71,7 +74,7 @@ export function OccurrencesProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [email, loadedKey, refreshNonce]);
+  }, [email, loadedKey, refreshNonce, demanded]);
 
   const refresh = useCallback(() => {
     if (!email) {
@@ -103,6 +106,7 @@ export function OccurrencesProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<OccurrencesContextValue>(
     () => ({
+      demand,
       isReady,
       occurrences: state.occurrences,
       upsertOccurrence: (occurrence) => {
@@ -116,7 +120,7 @@ export function OccurrencesProvider({ children }: { children: ReactNode }) {
       },
       refresh,
     }),
-    [isReady, state.occurrences, patchOccurrences, refresh],
+    [demand, isReady, state.occurrences, patchOccurrences, refresh],
   );
 
   return (
@@ -128,6 +132,7 @@ export function OccurrencesProvider({ children }: { children: ReactNode }) {
 
 export function useOccurrences(): OccurrencesContextValue {
   const ctx = useContext(OccurrencesContext);
+  useDemand(ctx?.demand);
   if (!ctx) {
     throw new Error("useOccurrences must be used within OccurrencesProvider");
   }

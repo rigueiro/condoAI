@@ -4,7 +4,7 @@ import type { ChangeEvent, ReactNode } from "react";
 import Icon from "@/components/icon";
 
 const INPUT_CLASS =
-  "w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-smooth disabled:opacity-60";
+  "w-full pl-10 pr-4 py-3 border rounded-xl bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-smooth disabled:opacity-60";
 
 interface AuthAlertProps {
   children: ReactNode;
@@ -12,7 +12,7 @@ interface AuthAlertProps {
 
 export function AuthAlert({ children }: AuthAlertProps) {
   return (
-    <div className="bg-error-50 border border-error-100 rounded-lg p-4 flex items-center space-x-3">
+    <div className="bg-error-50 border border-error-100 rounded-xl p-4 flex items-center space-x-3">
       <Icon name="AlertCircle" size={20} color="var(--color-error)" />
       <span className="text-error text-sm">{children}</span>
     </div>
@@ -94,7 +94,7 @@ export function AuthSubmitButton({
     <button
       type="submit"
       disabled={busy}
-      className="w-full bg-primary text-white py-3 px-4 rounded-lg font-medium hover:bg-primary-700 focus:ring-2 focus:ring-primary focus:ring-offset-2 transition-smooth disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2 cursor-pointer"
+      className="w-full bg-primary text-white py-3 px-4 rounded-full font-semibold shadow-sm hover:bg-primary-700 focus:ring-2 focus:ring-primary focus:ring-offset-2 transition-smooth disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2 cursor-pointer"
     >
       {busy ? (
         <>
@@ -155,7 +155,7 @@ export function AuthPrimaryLink({
   return (
     <a
       href={href}
-      className="w-full bg-primary text-white py-3 px-4 rounded-lg font-medium hover:bg-primary-700 transition-smooth flex items-center justify-center space-x-2"
+      className="w-full bg-primary text-white py-3 px-4 rounded-full font-semibold shadow-sm hover:bg-primary-700 transition-smooth flex items-center justify-center space-x-2"
     >
       {icon ? <Icon name={icon} size={20} /> : null}
       <span>{children}</span>
@@ -170,7 +170,7 @@ interface AuthNoticeProps {
 
 export function AuthNotice({ children, icon = "MailCheck" }: AuthNoticeProps) {
   return (
-    <div className="bg-primary-50 border border-primary-100 rounded-lg p-4 flex items-start space-x-3">
+    <div className="bg-primary-50 border border-primary-100 rounded-xl p-4 flex items-start space-x-3">
       <Icon
         name={icon}
         size={20}

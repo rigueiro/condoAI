@@ -44,7 +44,7 @@ function QuickActions() {
   ];
 
   return (
-    <div className="bg-surface rounded-lg p-6 shadow-card border border-border-light">
+    <div className="bg-surface rounded-2xl p-6 shadow-card border border-border-light">
       <h2 className="text-xl font-semibold text-text-primary mb-6">
         {t("title")}
       </h2>

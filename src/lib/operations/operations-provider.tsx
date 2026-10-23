@@ -13,6 +13,7 @@ import {
 import { useUser } from "@/lib/auth";
 import { usePortfolio } from "@/lib/portfolio";
 import { ApiError, apiFetch } from "@/lib/api/client";
+import { useDemand, useDemandGate } from "@/lib/demand";
 import type { Equipment, MaintenanceContract, Vendor } from "@/types";
 import {
   EMPTY_OPERATIONS,
@@ -22,6 +23,7 @@ import {
 import { buildContractAttentionItems } from "./views";
 
 interface OperationsContextValue {
+  demand: () => void;
   isReady: boolean;
   vendors: Vendor[];
   contracts: MaintenanceContract[];
@@ -49,6 +51,7 @@ export function OperationsProvider({ children }: { children: ReactNode }) {
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [refreshNonce, setRefreshNonce] = useState(0);
   const inFlightRef = useRef<string | null>(null);
+  const { demanded, demand } = useDemandGate();
 
   if (email === null && loadedKey !== null) {
     setLoadedKey(null);
@@ -56,7 +59,7 @@ export function OperationsProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    if (!email) return;
+    if (!email || !demanded) return;
     const key = `${email}:${refreshNonce}`;
     if (loadedKey === key) return;
     if (inFlightRef.current === key) return;
@@ -84,7 +87,7 @@ export function OperationsProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [email, loadedKey, refreshNonce]);
+  }, [email, loadedKey, refreshNonce, demanded]);
 
   const refresh = useCallback(() => {
     if (!email) {
@@ -117,6 +120,7 @@ export function OperationsProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<OperationsContextValue>(
     () => ({
+      demand,
       isReady,
       vendors: state.vendors,
       contracts: state.contracts,
@@ -161,6 +165,7 @@ export function OperationsProvider({ children }: { children: ReactNode }) {
       refresh,
     }),
     [
+      demand,
       isReady,
       state.vendors,
       state.contracts,
@@ -180,6 +185,7 @@ export function OperationsProvider({ children }: { children: ReactNode }) {
 
 export function useOperations(): OperationsContextValue {
   const ctx = useContext(OperationsContext);
+  useDemand(ctx?.demand);
   if (!ctx) {
     throw new Error("useOperations must be used within OperationsProvider");
   }

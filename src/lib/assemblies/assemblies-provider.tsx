@@ -12,6 +12,7 @@ import {
 } from "react";
 import { useUser } from "@/lib/auth";
 import { apiFetch, ApiError } from "@/lib/api/client";
+import { useDemand, useDemandGate } from "@/lib/demand";
 import { EMPTY_ASSEMBLIES, type Assembly, type AssembliesState } from "./types";
 import type {
   AttachProofInput,
@@ -24,6 +25,7 @@ import type {
 type ActionResult = { ok: true } | { ok: false; code: string };
 
 interface AssembliesContextValue {
+  demand: () => void;
   isReady: boolean;
   assemblies: Assembly[];
   upsertAssembly: (assembly: Assembly) => Promise<ActionResult>;
@@ -50,6 +52,7 @@ export function AssembliesProvider({ children }: { children: ReactNode }) {
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [refreshNonce, setRefreshNonce] = useState(0);
   const inFlightRef = useRef<string | null>(null);
+  const { demanded, demand } = useDemandGate();
 
   if (email === null && loadedKey !== null) {
     setLoadedKey(null);
@@ -57,7 +60,7 @@ export function AssembliesProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    if (!email) return;
+    if (!email || !demanded) return;
     const key = `${email}:${refreshNonce}`;
     if (loadedKey === key) return;
     if (inFlightRef.current === key) return;
@@ -85,7 +88,7 @@ export function AssembliesProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [email, loadedKey, refreshNonce]);
+  }, [email, loadedKey, refreshNonce, demanded]);
 
   const refresh = useCallback(() => {
     if (!email) {
@@ -120,6 +123,7 @@ export function AssembliesProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AssembliesContextValue>(
     () => ({
+      demand,
       isReady,
       assemblies: state.assemblies,
       upsertAssembly: (assembly) =>
@@ -135,7 +139,7 @@ export function AssembliesProvider({ children }: { children: ReactNode }) {
       closeSession: (id) => runAction({ action: "close", id }),
       refresh,
     }),
-    [isReady, state.assemblies, runAction, refresh],
+    [demand, isReady, state.assemblies, runAction, refresh],
   );
 
   return (
@@ -147,6 +151,7 @@ export function AssembliesProvider({ children }: { children: ReactNode }) {
 
 export function useAssemblies(): AssembliesContextValue {
   const ctx = useContext(AssembliesContext);
+  useDemand(ctx?.demand);
   if (!ctx) {
     throw new Error("useAssemblies must be used within AssembliesProvider");
   }

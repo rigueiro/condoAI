@@ -56,7 +56,7 @@ function RecentActivity({ activities }: { activities: Activity[] }) {
   };
 
   return (
-    <div className="bg-surface rounded-lg p-6 shadow-card border border-border-light">
+    <div className="bg-surface rounded-2xl p-6 shadow-card border border-border-light">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-semibold text-text-primary">
           {t("title")}

@@ -16,7 +16,6 @@ import {
   Wrench,
 } from "lucide-react";
 import AuthActions from "@/components/landing/auth-actions";
-import { inter, newsreader } from "@/components/landing/fonts";
 import LandingHeader from "@/components/landing/landing-header";
 import ProductPreview from "@/components/landing/product-preview";
 import { Link } from "@/i18n/navigation";
@@ -64,7 +63,7 @@ export default function HomePage() {
   return (
     <div
       id="top"
-      className={`landing-page ${inter.variable} ${newsreader.variable} font-lp-sans relative min-h-screen overflow-x-clip bg-lp-bg text-lp-ink antialiased`}
+      className="landing-page font-lp-sans relative min-h-screen overflow-x-clip bg-lp-bg text-lp-ink antialiased"
     >
       <a
         href="#main-content"

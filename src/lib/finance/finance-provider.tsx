@@ -13,8 +13,9 @@ import {
 import { useUser } from "@/lib/auth";
 import { usePortfolio } from "@/lib/portfolio";
 import { apiFetch, ApiError } from "@/lib/api/client";
+import { useDemand, useDemandGate } from "@/lib/demand";
 import type { AnnualBudget, BankAccount, Expense } from "@/types";
-import { useCollections } from "@/lib/collections";
+import { useCollectionsRefresh } from "@/lib/collections";
 import {
   EMPTY_FINANCE,
   type DraftBudgetItem,
@@ -25,6 +26,7 @@ import {
 import { buildDraftBudgetItems } from "./views";
 
 interface FinanceContextValue {
+  demand: () => void;
   isReady: boolean;
   budgets: AnnualBudget[];
   expenses: Expense[];
@@ -52,12 +54,13 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   const user = useUser();
   const email = user?.email ?? null;
   const { portfolio } = usePortfolio();
-  const { refresh: refreshCollections } = useCollections();
+  const refreshCollections = useCollectionsRefresh();
 
   const [state, setState] = useState<FinanceState>(EMPTY_FINANCE);
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [refreshNonce, setRefreshNonce] = useState(0);
   const inFlightRef = useRef<string | null>(null);
+  const { demanded, demand } = useDemandGate();
 
   if (email === null && loadedKey !== null) {
     setLoadedKey(null);
@@ -65,7 +68,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    if (!email) return;
+    if (!email || !demanded) return;
     const key = `${email}:${refreshNonce}`;
     if (loadedKey === key) return;
     if (inFlightRef.current === key) return;
@@ -91,15 +94,16 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [email, loadedKey, refreshNonce]);
+  }, [email, loadedKey, refreshNonce, demanded]);
 
   const refresh = useCallback(() => {
     if (!email) {
       setState(EMPTY_FINANCE);
       return;
     }
+    demand();
     setRefreshNonce((n) => n + 1);
-  }, [email]);
+  }, [email, demand]);
 
   const patchFinance = useCallback(async (body: Record<string, unknown>) => {
     try {
@@ -140,6 +144,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<FinanceContextValue>(
     () => ({
+      demand,
       isReady,
       budgets: state.budgets,
       expenses: state.expenses,
@@ -171,6 +176,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       refresh,
     }),
     [
+      demand,
       isReady,
       state.budgets,
       state.expenses,
@@ -190,8 +196,18 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
 
 export function useFinance(): FinanceContextValue {
   const ctx = useContext(FinanceContext);
+  useDemand(ctx?.demand);
   if (!ctx) {
     throw new Error("useFinance must be used within FinanceProvider");
   }
   return ctx;
+}
+
+/** Invalidate finance state (and demand a fetch if not loaded yet). */
+export function useFinanceRefresh(): () => void {
+  const ctx = useContext(FinanceContext);
+  if (!ctx) {
+    throw new Error("useFinanceRefresh must be used within FinanceProvider");
+  }
+  return ctx.refresh;
 }

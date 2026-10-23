@@ -4,8 +4,14 @@ import type {
   OwnerRow,
   PaymentStatus,
 } from "@/app/[locale]/owners-management/components/types";
+import type { Owner } from "@/types";
 import type { Portfolio } from "@/lib/portfolio/types";
-import { ownerDisplay, portfolioToOwnerRows } from "@/lib/portfolio/mappers";
+import {
+  ownerDisplay,
+  portfolioToOwnerRows,
+  type OwnerDisplay,
+} from "@/lib/portfolio/mappers";
+import { indexOccupanciesByOwnerId } from "@/lib/portfolio/occupancy";
 import type {
   AccountCharge,
   AccountReceipt,
@@ -55,10 +61,25 @@ function deriveStatus(
   return { paymentStatus, lastPayment };
 }
 
+/**
+ * Owner + display lookup memoized per owner. Many quotas share an owner, and
+ * resolving occupancies without the index scans every unit.
+ */
 function portfolioLookup(portfolio: Portfolio) {
+  const ownerById = new Map(portfolio.owners.map((o) => [o.id, o]));
+  const condoById = new Map(portfolio.condominiums.map((c) => [c.id, c]));
+  const linksByOwner = indexOccupanciesByOwnerId(portfolio.units);
+  const displayByOwner = new Map<string, OwnerDisplay>();
   return {
-    ownerById: new Map(portfolio.owners.map((o) => [o.id, o])),
-    condoById: new Map(portfolio.condominiums.map((c) => [c.id, c])),
+    ownerById,
+    displayFor(owner: Owner): OwnerDisplay {
+      let display = displayByOwner.get(owner.id);
+      if (!display) {
+        display = ownerDisplay(portfolio, owner, condoById, linksByOwner);
+        displayByOwner.set(owner.id, display);
+      }
+      return display;
+    },
   };
 }
 
@@ -67,13 +88,11 @@ export function quotasToPaymentRows(
   portfolio: Portfolio,
   details: Record<string, PaymentDetails>,
 ): PaymentRow[] {
-  const { ownerById, condoById } = portfolioLookup(portfolio);
+  const { ownerById, displayFor } = portfolioLookup(portfolio);
 
   return quotas.map((quota, index) => {
     const owner = ownerById.get(quota.ownerId);
-    const display = owner
-      ? ownerDisplay(portfolio, owner, condoById)
-      : undefined;
+    const display = owner ? displayFor(owner) : undefined;
     const date =
       quota.paymentDate != null
         ? String(quota.paymentDate).slice(0, 10)
@@ -105,16 +124,14 @@ export function quotasToOverdueItems(
   portfolio: Portfolio,
   agreements: PaymentAgreement[] = [],
 ): OverdueItem[] {
-  const { ownerById, condoById } = portfolioLookup(portfolio);
+  const { ownerById, displayFor } = portfolioLookup(portfolio);
   const covered = activeCoveredQuotaIds(agreements);
 
   return quotas
     .filter((q) => q.status === "overdue" && !covered.has(q.id))
     .map((q) => {
       const owner = ownerById.get(q.ownerId);
-      const display = owner
-        ? ownerDisplay(portfolio, owner, condoById)
-        : undefined;
+      const display = owner ? displayFor(owner) : undefined;
       return {
         id: q.id,
         ownerId: q.ownerId,

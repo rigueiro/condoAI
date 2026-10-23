@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import BrandMark from "./brand-mark";
 import Icon from "../icon";
 import NavItemLink from "./nav-item-link";
 import { useOverlayLock } from "@/hooks/use-overlay-lock";
@@ -43,14 +44,7 @@ function MobileNavigationDrawer({
       <div className="fixed top-0 left-0 z-1020 h-full w-80 max-w-[85vw] animate-slide-in bg-surface shadow-modal lg:hidden">
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between border-b border-border-light p-6">
-            <div className="flex items-center space-x-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-                <Icon name="Building2" size={20} color="white" />
-              </div>
-              <span className="text-xl font-semibold text-text-primary">
-                {t("brand")}
-              </span>
-            </div>
+            <BrandMark label={t("brand")} />
             <button
               onClick={onClose}
               className="rounded-lg p-2 text-text-secondary transition-smooth hover:bg-secondary-50 hover:text-text-primary"

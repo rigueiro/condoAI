@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import Icon from "../icon";
+import BrandMark from "./brand-mark";
 import UserProfileDropdown from "./user-profile-dropdown";
 import MobileNavigationDrawer from "./mobile-navigation-drawer";
 import CondominiumSwitcher from "./condominium-switcher";
@@ -48,7 +49,7 @@ function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-1000 border-b border-border-light bg-surface bg-secondary-50">
+      <header className="sticky top-0 z-1000 border-b border-border-light bg-surface shadow-card">
         <PlaygroundBanner />
         <div className="px-4 py-3 sm:px-6 sm:py-4">
           <div className="flex min-w-0 items-center justify-between gap-3">
@@ -56,12 +57,7 @@ function Header() {
               href={isPortal ? "/portal" : "/dashboard"}
               className="flex shrink-0 items-center gap-2 transition-smooth hover:opacity-80 sm:gap-3"
             >
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary">
-                <Icon name="Building2" size={20} color="white" />
-              </div>
-              <span className="truncate text-lg font-semibold text-text-primary sm:text-xl">
-                {t("brand")}
-              </span>
+              <BrandMark label={t("brand")} />
             </Link>
 
             <nav className="hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex">

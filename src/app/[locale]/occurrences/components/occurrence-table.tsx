@@ -130,6 +130,7 @@ function OccurrenceTable({
   onDeleteOccurrence,
 }: Props) {
   const t = useTranslations("occurrences.table");
+  const tCommonTable = useTranslations("common.table");
   const tState = useTranslations("occurrences.states");
   const tCategory = useTranslations("occurrences.categories");
   const tPriority = useTranslations("occurrences.priorities");
@@ -174,6 +175,7 @@ function OccurrenceTable({
               <th className="px-6 py-3 text-left">
                 <input
                   type="checkbox"
+                  aria-label={tCommonTable("selectAll")}
                   checked={allSelected}
                   ref={(input) => {
                     if (input) input.indeterminate = someSelected;
@@ -241,6 +243,7 @@ function OccurrenceTable({
                   <td className="px-6 py-4">
                     <input
                       type="checkbox"
+                      aria-label={tCommonTable("selectRow", { name: occurrence.title })}
                       checked={selectedOccurrences.includes(occurrence.id)}
                       onChange={(e) =>
                         onOccurrenceSelect(occurrence.id, e.target.checked)
@@ -326,6 +329,7 @@ function OccurrenceTable({
               <div className="flex items-start space-x-3">
                 <input
                   type="checkbox"
+                  aria-label={tCommonTable("selectRow", { name: occurrence.title })}
                   checked={selectedOccurrences.includes(occurrence.id)}
                   onChange={(e) =>
                     onOccurrenceSelect(occurrence.id, e.target.checked)

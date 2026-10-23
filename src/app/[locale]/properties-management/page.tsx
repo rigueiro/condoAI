@@ -15,7 +15,7 @@ import type { Condominium } from "@/types";
 import { downloadCsv } from "@/lib/export-csv";
 import { useCollections } from "@/lib/collections";
 import {
-  condoStats,
+  condoStatsResolver,
   formatPortugueseAddress,
   usePortfolio,
 } from "@/lib/portfolio";
@@ -31,16 +31,13 @@ function PropertiesManagement() {
   } = usePortfolio();
   const { quotas } = useCollections();
 
-  const rows = useMemo(
-    () =>
-      portfolio.condominiums.map((condo) => ({
-        condo,
-        stats: isDemo
-          ? mockCondoStats(condo)
-          : condoStats(condo, portfolio, quotas),
-      })),
-    [portfolio, isDemo, quotas],
-  );
+  const rows = useMemo(() => {
+    const statsFor = condoStatsResolver(portfolio, quotas);
+    return portfolio.condominiums.map((condo) => ({
+      condo,
+      stats: isDemo ? mockCondoStats(condo) : statsFor(condo),
+    }));
+  }, [portfolio, isDemo, quotas]);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [locationFilter, setLocationFilter] = useState("");
@@ -208,7 +205,7 @@ function PropertiesManagement() {
 
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-8">
             <div>
-              <h1 className="text-3xl font-bold text-text-primary mb-2">
+              <h1 className="text-3xl font-semibold tracking-tight text-text-primary mb-2">
                 {t("title")}
               </h1>
               <p className="text-text-secondary">{t("subtitle")}</p>

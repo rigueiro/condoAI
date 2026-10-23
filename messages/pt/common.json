@@ -89,6 +89,10 @@
     "en": "Inglês",
     "pt": "Português"
   },
+  "table": {
+    "selectAll": "Selecionar todas as linhas",
+    "selectRow": "Selecionar {name}"
+  },
   "actions": {
     "save": "Guardar",
     "cancel": "Cancelar",

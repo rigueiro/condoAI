@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
 import { useUser } from "@/lib/auth";
@@ -11,23 +12,21 @@ import { Link, useRouter } from "@/i18n/navigation";
 import Header from "@/components/ui/header";
 import Breadcrumb from "@/components/ui/breadcrumb";
 import Icon from "@/components/icon";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-} from "recharts";
 import RecentActivity from "./components/recent-activity";
 import QuickActions from "./components/quick-actions";
 import OverdueCollections from "./components/overdue-collections";
 import MandateAttention from "./components/mandate-attention";
 import { useCollections } from "@/lib/collections";
+
+const CollectionTrendsChart = dynamic(
+  () => import("./components/dashboard-charts").then((m) => m.CollectionTrendsChart),
+  { ssr: false },
+);
+const PropertyDistributionChart = dynamic(
+  () =>
+    import("./components/dashboard-charts").then((m) => m.PropertyDistributionChart),
+  { ssr: false },
+);
 
 function Dashboard() {
   const t = useTranslations("dashboard");
@@ -146,6 +145,10 @@ function Dashboard() {
       { name: t("distribution.small"), value: buckets.small, color: "#059669" },
     ];
   }, [isDemo, condominiums, t]);
+  const nonEmptyDistribution = useMemo(
+    () => propertyDistribution.filter((d) => d.value > 0),
+    [propertyDistribution],
+  );
 
   const recentActivities = useMemo(() => {
     if (isDemo) {
@@ -253,7 +256,7 @@ function Dashboard() {
           <Breadcrumb />
 
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-text-primary mb-2">
+            <h1 className="text-3xl font-semibold tracking-tight text-text-primary mb-2">
               {t("title")}
             </h1>
             <p className="text-text-secondary">
@@ -289,7 +292,7 @@ function Dashboard() {
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <div className="bg-surface rounded-lg p-6 shadow-card border border-border-light">
+            <div className="bg-surface rounded-2xl p-6 shadow-card border border-border-light">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-text-secondary text-sm font-medium">
@@ -319,7 +322,7 @@ function Dashboard() {
               </div>
             </div>
 
-            <div className="bg-surface rounded-lg p-6 shadow-card border border-border-light">
+            <div className="bg-surface rounded-2xl p-6 shadow-card border border-border-light">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-text-secondary text-sm font-medium">
@@ -345,7 +348,7 @@ function Dashboard() {
               </div>
             </div>
 
-            <div className="bg-surface rounded-lg p-6 shadow-card border border-border-light">
+            <div className="bg-surface rounded-2xl p-6 shadow-card border border-border-light">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-text-secondary text-sm font-medium">
@@ -371,7 +374,7 @@ function Dashboard() {
               </div>
             </div>
 
-            <div className="bg-surface rounded-lg p-6 shadow-card border border-border-light">
+            <div className="bg-surface rounded-2xl p-6 shadow-card border border-border-light">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-text-secondary text-sm font-medium">
@@ -400,7 +403,7 @@ function Dashboard() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-8 space-y-8">
-              <div className="bg-surface rounded-lg p-6 shadow-card border border-border-light">
+              <div className="bg-surface rounded-2xl p-6 shadow-card border border-border-light">
                 <div className="flex items-center justify-between mb-6">
                   <h2 className="text-xl font-semibold text-text-primary">
                     {t("charts.collectionTrends")}
@@ -422,88 +425,30 @@ function Dashboard() {
                 </div>
                 <div
                   className="w-full h-80"
+                  role="img"
                   aria-label={t("charts.collectionTrendsAria")}
                 >
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={collectionTrends}>
-                      <CartesianGrid
-                        strokeDasharray="3 3"
-                        stroke="var(--color-border-light)"
-                      />
-                      <XAxis
-                        dataKey="month"
-                        stroke="var(--color-text-secondary)"
-                      />
-                      <YAxis stroke="var(--color-text-secondary)" />
-                      <Tooltip
-                        formatter={(value) => [
-                          formatCurrency(value as number),
-                          "",
-                        ]}
-                        labelStyle={{ color: "var(--color-text-primary)" }}
-                        contentStyle={{
-                          backgroundColor: "var(--color-background)",
-                          border: "1px solid var(--color-border-light)",
-                          borderRadius: "8px",
-                        }}
-                      />
-                      <Bar
-                        dataKey="collected"
-                        fill="var(--color-primary)"
-                        radius={[4, 4, 0, 0]}
-                      />
-                      <Bar
-                        dataKey="target"
-                        fill="var(--color-secondary-300)"
-                        radius={[4, 4, 0, 0]}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
+                  <CollectionTrendsChart
+                    data={collectionTrends}
+                    formatCurrency={formatCurrency}
+                  />
                 </div>
               </div>
 
-              <div className="bg-surface rounded-lg p-6 shadow-card border border-border-light">
+              <div className="bg-surface rounded-2xl p-6 shadow-card border border-border-light">
                 <h2 className="text-xl font-semibold text-text-primary mb-6">
                   {t("charts.propertyDistribution")}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div
                     className="w-full h-64"
+                    role="img"
                     aria-label={t("charts.propertyDistributionAria")}
                   >
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie
-                          data={propertyDistribution.filter((d) => d.value > 0)}
-                          cx="50%"
-                          cy="50%"
-                          innerRadius={60}
-                          outerRadius={100}
-                          paddingAngle={5}
-                          dataKey="value"
-                        >
-                          {propertyDistribution
-                            .filter((d) => d.value > 0)
-                            .map((entry, index) => (
-                              <Cell
-                                key={`cell-${index}`}
-                                fill={entry.color}
-                              />
-                            ))}
-                        </Pie>
-                        <Tooltip
-                          formatter={(value) => [
-                            value,
-                            t("charts.propertiesTooltip"),
-                          ]}
-                          contentStyle={{
-                            backgroundColor: "var(--color-surface)",
-                            border: "1px solid var(--color-border-light)",
-                            borderRadius: "8px",
-                          }}
-                        />
-                      </PieChart>
-                    </ResponsiveContainer>
+                    <PropertyDistributionChart
+                      data={nonEmptyDistribution}
+                      tooltipLabel={t("charts.propertiesTooltip")}
+                    />
                   </div>
                   <div className="flex flex-col justify-center space-y-4">
                     {propertyDistribution.map((item, index) => (

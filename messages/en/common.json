@@ -89,6 +89,10 @@
     "en": "English",
     "pt": "Portuguese"
   },
+  "table": {
+    "selectAll": "Select all rows",
+    "selectRow": "Select {name}"
+  },
   "actions": {
     "save": "Save",
     "cancel": "Cancel",

@@ -83,6 +83,7 @@ function OwnerTable({
   onDeleteOwner,
 }: Props) {
   const t = useTranslations("ownersManagement.table");
+  const tCommonTable = useTranslations("common.table");
   const tStatus = useTranslations("ownersManagement.status");
   const { formatCurrency } = useFormatCurrency();
   const [sortConfig, setSortConfig] = useState<{
@@ -150,6 +151,7 @@ function OwnerTable({
               <th className="px-6 py-3 text-left">
                 <input
                   type="checkbox"
+                  aria-label={tCommonTable("selectAll")}
                   checked={allSelected}
                   ref={(input) => {
                     if (input) input.indeterminate = someSelected;
@@ -214,6 +216,7 @@ function OwnerTable({
                 <td className="px-6 py-4">
                   <input
                     type="checkbox"
+                    aria-label={tCommonTable("selectRow", { name: row.owner.fullName })}
                     checked={selectedOwners.includes(row.owner.id)}
                     onChange={(e) =>
                       onOwnerSelect(row.owner.id, e.target.checked)
@@ -311,6 +314,7 @@ function OwnerTable({
             <div className="flex items-start space-x-3">
               <input
                 type="checkbox"
+                aria-label={tCommonTable("selectRow", { name: row.owner.fullName })}
                 checked={selectedOwners.includes(row.owner.id)}
                 onChange={(e) =>
                   onOwnerSelect(row.owner.id, e.target.checked)

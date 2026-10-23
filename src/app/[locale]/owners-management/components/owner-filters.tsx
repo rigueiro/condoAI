@@ -89,6 +89,7 @@ function OwnerFilters({
 
         <Select
           value={filters.paymentStatus}
+          aria-label={t("allPaymentStatus")}
           onChange={(e) => handleFilterChange("paymentStatus", e.target.value)}
           className="text-ellipsis"
         >
@@ -101,6 +102,7 @@ function OwnerFilters({
 
         <Select
           value={filters.balanceRange}
+          aria-label={t("allBalances")}
           onChange={(e) => handleFilterChange("balanceRange", e.target.value)}
         >
           <option value="">{t("allBalances")}</option>
