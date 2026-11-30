@@ -7,6 +7,7 @@ import Image from "@/components/image";
 import { Link } from "@/i18n/navigation";
 import type { User } from "@/app/types";
 import { useUserRoleLabel } from "@/lib/auth/use-user-role-label";
+import { useMemberships } from "@/lib/memberships";
 
 interface UserProfileDropdownProps {
   currentUser: User | null;
@@ -27,6 +28,8 @@ function UserProfileDropdown({
 }: UserProfileDropdownProps) {
   const t = useTranslations("common.profile");
   const roleLabel = useUserRoleLabel();
+  const { mode, isReady } = useMemberships();
+  const showAccountSettings = !isReady || mode === "manager";
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -168,14 +171,16 @@ function UserProfileDropdown({
               <span>{t("profileSettings")}</span>
             </Link>
 
-            <Link
-              href="/account"
-              className="flex items-center space-x-3 px-4 py-2 text-sm text-text-secondary hover:text-text-primary hover:bg-secondary-50 transition-smooth"
-              onClick={handleClose}
-            >
-              <Icon name="Settings" size={16} />
-              <span>{t("accountSettings")}</span>
-            </Link>
+            {showAccountSettings ? (
+              <Link
+                href="/account"
+                className="flex items-center space-x-3 px-4 py-2 text-sm text-text-secondary hover:text-text-primary hover:bg-secondary-50 transition-smooth"
+                onClick={handleClose}
+              >
+                <Icon name="Settings" size={16} />
+                <span>{t("accountSettings")}</span>
+              </Link>
+            ) : null}
 
             <Link
               href="/help"

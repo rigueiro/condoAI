@@ -8,6 +8,15 @@ const MANAGER_LINKS: NavLinkDef[] = MANAGER_NAV.flatMap((entry) =>
   entry.type === "link" ? [entry.link] : entry.group.items,
 );
 
+/** Manager workspace routes that are not listed in the main nav (e.g. account settings). */
+const MANAGER_ONLY_ROUTES = ["/account"] as const;
+
+export function isManagerOnlyRoute(pathname: string): boolean {
+  return MANAGER_ONLY_ROUTES.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
+}
+
 /** The manager section a (locale-less) pathname belongs to, if any. */
 export function managerSectionFor(pathname: string): NavLinkDef | null {
   return (
@@ -27,6 +36,10 @@ export function resolveRouteAccess(
   mode: "manager" | "portal",
   teamRole: TeamRole | null,
 ): RouteAccess {
+  if (mode === "portal" && isManagerOnlyRoute(pathname)) {
+    return { allowed: false, redirectTo: "/portal" };
+  }
+
   const section = managerSectionFor(pathname);
   if (!section) return { allowed: true };
 

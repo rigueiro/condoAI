@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { managerSectionFor, resolveRouteAccess } from "./route-access";
+import {
+  isManagerOnlyRoute,
+  managerSectionFor,
+  resolveRouteAccess,
+} from "./route-access";
 
 describe("managerSectionFor", () => {
   it("matches a section and its nested routes", () => {
@@ -31,6 +35,17 @@ describe("resolveRouteAccess", () => {
   it("lets portal users use portal and shared pages", () => {
     expect(resolveRouteAccess("/portal/extract", "portal", null).allowed).toBe(true);
     expect(resolveRouteAccess("/profile", "portal", null).allowed).toBe(true);
+  });
+
+  it("keeps portal users off manager-only routes", () => {
+    expect(isManagerOnlyRoute("/account")).toBe(true);
+    expect(resolveRouteAccess("/account", "portal", null)).toEqual({
+      allowed: false,
+      redirectTo: "/portal",
+    });
+    expect(resolveRouteAccess("/account", "manager", "owner").allowed).toBe(
+      true,
+    );
   });
 
   it("lets every team role read manager pages", () => {

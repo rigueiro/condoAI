@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useMemberships } from "@/lib/memberships";
 import {
+  isManagerOnlyRoute,
   managerSectionFor,
   resolveRouteAccess,
 } from "@/lib/navigation/route-access";
@@ -20,7 +21,8 @@ export default function RouteAccessGuard({ children }: { children: ReactNode }) 
   const pathname = usePathname();
   const { mode, teamRole, isReady } = useMemberships();
 
-  const guarded = managerSectionFor(pathname) !== null;
+  const guarded =
+    managerSectionFor(pathname) !== null || isManagerOnlyRoute(pathname);
   const access = resolveRouteAccess(pathname, mode, teamRole);
   const redirectTo = access.allowed ? null : access.redirectTo;
 
