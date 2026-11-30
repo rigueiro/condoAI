@@ -8,7 +8,7 @@ import Icon from "@/components/icon";
 import SectionCard from "@/components/ui/section-card";
 import { useAuth } from "@/lib/auth";
 import { usePortfolio } from "@/lib/portfolio";
-import { apiFetch } from "@/lib/api/client";
+import { ApiError, apiFetch } from "@/lib/api/client";
 import { useRouter } from "@/i18n/navigation";
 
 import OrganizationForm from "./components/organization-form";
@@ -17,6 +17,8 @@ import AccountDangerZone from "./components/account-danger-zone";
 
 import type { Organization, TeamMember, TeamRole } from "./types";
 import { EMPTY_ORGANIZATION } from "./types";
+
+const TEAM_ERROR_CODES = new Set(["cannotInviteSelf", "teamMemberExists"]);
 
 type BannerKind = "success" | "error";
 type Banner = { type: BannerKind; message: string } | null;
@@ -87,8 +89,12 @@ function AccountPage() {
         await action();
         await refreshTeam();
         showBanner("success", t("saved"));
-      } catch {
-        showBanner("error", t("saveError"));
+      } catch (err) {
+        const code = err instanceof ApiError ? err.message : "";
+        showBanner(
+          "error",
+          TEAM_ERROR_CODES.has(code) ? t(`team.errors.${code}`) : t("saveError"),
+        );
       }
     },
     [refreshTeam, showBanner, t],

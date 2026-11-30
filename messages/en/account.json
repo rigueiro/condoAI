@@ -82,7 +82,11 @@
       }
     },
     "removeConfirm": "Remove {name} from your team?",
-    "actions": "Actions"
+    "actions": "Actions",
+    "errors": {
+      "cannotInviteSelf": "You cannot invite your own email.",
+      "teamMemberExists": "This email is already on the team."
+    }
   },
   "dangerZone": {
     "deleteAccount": "Delete organization",

@@ -170,6 +170,11 @@
       "buyerRequired": "Select a buyer.",
       "nameRequired": "Enter the buyer’s name.",
       "openingInvalid": "Opening balance must be zero or more."
+    },
+    "errors": {
+      "sameOwner": "The buyer cannot be the seller.",
+      "notOwnerOfUnit": "The seller does not own one of the selected units.",
+      "multipleCondominiums": "Units can only be transferred one condominium at a time."
     }
   },
   "agreement": {
@@ -233,7 +238,11 @@
       "invalidInstallments": "Choose between 2 and 24 installments.",
       "notActive": "This agreement is no longer active.",
       "hasPayments": "Cancel only works before the first installment is paid. Mark as defaulted instead.",
-      "requestFailed": "Could not save the agreement."
+      "requestFailed": "Could not save the agreement.",
+      "invalidMoraRate": "Enter a late-payment rate between 0 and 50%.",
+      "agreementNotFound": "Payment agreement not found.",
+      "installmentNotFound": "Installment not found.",
+      "installmentOutOfOrder": "Record the earlier installments first."
     }
   },
   "bulk": {

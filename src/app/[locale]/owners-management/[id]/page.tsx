@@ -34,6 +34,12 @@ import {
   visibleAgreementForOwner,
 } from "@/lib/collections";
 
+const TRANSFER_ERROR_CODES = new Set([
+  "sameOwner",
+  "notOwnerOfUnit",
+  "multipleCondominiums",
+]);
+
 function OwnerDetailPage() {
   const t = useTranslations("ownersManagement.detail");
   const tTransfer = useTranslations("ownersManagement.transfer");
@@ -119,7 +125,12 @@ function OwnerDetailPage() {
       });
       return true;
     }
-    setFlash({ message: tTransfer("failed"), tone: "warning" });
+    setFlash({
+      message: TRANSFER_ERROR_CODES.has(result.code)
+        ? tTransfer(`errors.${result.code}`)
+        : tTransfer("failed"),
+      tone: "warning",
+    });
     return false;
   };
 
@@ -204,7 +215,13 @@ function OwnerDetailPage() {
       setFlash({ message: tAgreement("installmentPaid"), tone: "success" });
       return true;
     }
-    setFlash({ message: tAgreement("payFailed"), tone: "warning" });
+    setFlash({
+      message:
+        result.code !== "requestFailed" && AGREEMENT_ERROR_CODES.has(result.code)
+          ? tAgreement(`errors.${result.code}`)
+          : tAgreement("payFailed"),
+      tone: "warning",
+    });
     return false;
   };
 

@@ -33,6 +33,7 @@ const ERROR_STATUS: Record<string, number> = {
   duplicateLabel: 409,
   notFound: 404,
   condominiumNotFound: 404,
+  condominiumIdTaken: 409,
   unitNotFound: 404,
   invalidAmount: 400,
   alreadyIssued: 409,

@@ -82,7 +82,11 @@
       }
     },
     "removeConfirm": "Remover {name} da sua equipa?",
-    "actions": "Ações"
+    "actions": "Ações",
+    "errors": {
+      "cannotInviteSelf": "Não pode convidar o seu próprio email.",
+      "teamMemberExists": "Este email já faz parte da equipa."
+    }
   },
   "dangerZone": {
     "deleteAccount": "Eliminar organização",

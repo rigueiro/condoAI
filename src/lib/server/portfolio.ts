@@ -6,6 +6,7 @@ import {
   type OnboardingStep,
   type Portfolio,
 } from "@/lib/portfolio/types";
+import { isCondominiumIdTaken } from "@/lib/portfolio/condominium-ids";
 import { migratePortfolioOccupancy } from "@/lib/portfolio/occupancy";
 import type { OccupancyLink } from "@/lib/portfolio/occupancy";
 import {
@@ -96,10 +97,27 @@ export function saveOrganization(
   }));
 }
 
+/**
+ * The portal resolves condominiums by id across all hosts, so an id may only
+ * belong to one workspace. Throws `condominiumIdTaken` otherwise.
+ */
+function assertCondominiumIdAvailable(email: string, condominiumId: string) {
+  const key = email.trim().toLowerCase();
+  const reserved = isDemoEmail(key)
+    ? new Set<string>()
+    : new Set(buildDemoPortfolio().condominiums.map((c) => c.id));
+  if (
+    isCondominiumIdTaken(readStore().portfolios, key, condominiumId, reserved)
+  ) {
+    throw new Error("condominiumIdTaken");
+  }
+}
+
 export function saveFirstCondominium(
   email: string,
   condominium: Condominium,
 ): Portfolio {
+  assertCondominiumIdAvailable(email, condominium.id);
   return mutatePortfolio(email, (current) => ({
     ...current,
     condominiums: [condominium],
@@ -148,6 +166,7 @@ export function upsertCondominium(
   email: string,
   condominium: Condominium,
 ): Portfolio {
+  assertCondominiumIdAvailable(email, condominium.id);
   return mutatePortfolio(email, (current) =>
     upsertCondominiumInMemory(current, condominium),
   );

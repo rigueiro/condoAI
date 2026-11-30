@@ -33,6 +33,10 @@ export const AGREEMENT_ERROR_CODES = new Set([
   "invalidInstallments",
   "notActive",
   "hasPayments",
+  "invalidMoraRate",
+  "agreementNotFound",
+  "installmentNotFound",
+  "installmentOutOfOrder",
   "requestFailed",
 ]);
 

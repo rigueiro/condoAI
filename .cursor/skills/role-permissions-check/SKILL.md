@@ -67,8 +67,8 @@ At the time of writing, every manager data route uses `requireManagerAccess`, an
 
 ## Known risks to keep in mind
 
-- Condominium ids are client-supplied (`POST /api/condominiums` takes `condominium.id`), and `requireMembership` finds a membership by `condominiumId` alone across all hosts. Two hosts using the same id (demo ids are `"1"`..`"5"`) make a member's portal resolve to the first match. Prefer scoping by `hostEmail` + `condominiumId` and generating ids server-side.
-- `activateAndList` turns any `invited` membership into `active` on the member's first portal call, so an invite takes effect without the invitee accepting it.
+- Condominium ids are client-supplied, and `requireMembership` finds a membership by `condominiumId` alone across all hosts. `assertCondominiumIdAvailable` in `src/lib/server/portfolio.ts` (backed by `isCondominiumIdTaken`) now rejects an id already used by another workspace or by the demo fixtures (`condominiumIdTaken`, 409). Keep calling it from any new code path that stores a client-supplied condominium id. Legacy data created before the guard could still hold duplicates.
+- `activateAndList` turns any `invited` membership into `active` on the member's first portal call. An accept step would not help on its own: accounts are not email-verified (signup never confirms the address), so whoever signs up first with an invited email gets the access. The real fix is email verification at signup; do that before adding accept flows.
 - Manager pages hide nav links by permission, but pages themselves don't redirect when the role lacks read access; they rely on the API returning 403.
 
 ## Manual verification

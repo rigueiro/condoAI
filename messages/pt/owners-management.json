@@ -170,6 +170,11 @@
       "buyerRequired": "Selecione um comprador.",
       "nameRequired": "Indique o nome do comprador.",
       "openingInvalid": "O saldo de abertura deve ser zero ou superior."
+    },
+    "errors": {
+      "sameOwner": "O comprador não pode ser o próprio vendedor.",
+      "notOwnerOfUnit": "O vendedor não é proprietário de uma das frações selecionadas.",
+      "multipleCondominiums": "Só é possível transferir frações de um condomínio de cada vez."
     }
   },
   "agreement": {
@@ -233,7 +238,11 @@
       "invalidInstallments": "Escolha entre 2 e 24 prestações.",
       "notActive": "Este acordo já não está activo.",
       "hasPayments": "Só se pode anular antes da primeira prestação. Marque incumprimento em vez disso.",
-      "requestFailed": "Não foi possível guardar o acordo."
+      "requestFailed": "Não foi possível guardar o acordo.",
+      "invalidMoraRate": "Indique uma taxa de mora entre 0 e 50%.",
+      "agreementNotFound": "Acordo de pagamento não encontrado.",
+      "installmentNotFound": "Prestação não encontrada.",
+      "installmentOutOfOrder": "Registe primeiro as prestações anteriores."
     }
   },
   "bulk": {
