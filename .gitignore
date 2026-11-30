@@ -49,3 +49,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Playwright saved login sessions (contain session cookies)
+/tests/e2e/.auth/
