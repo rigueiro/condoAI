@@ -32,6 +32,7 @@
     "phonePlaceholder": "+351 912 345 678",
     "role": "Role",
     "roleHint": "Your role is managed by your organization administrator.",
+    "roleHintPortal": "Your role in this condominium is set by the property manager.",
     "save": "Save changes",
     "saving": "Saving...",
     "cancel": "Cancel",
@@ -78,6 +79,7 @@
     "themeSystem": "System",
     "currency": "Currency",
     "currencyDesc": "Default currency used for amounts in the app.",
+    "currencyDescPortal": "Amounts follow your language setting and the building’s records (EUR in Portuguese, demo USD in English).",
     "dateFormat": "Date format",
     "dateFormatDesc": "How dates are displayed throughout the app."
   },
@@ -86,8 +88,10 @@
     "emailDesc": "Receive important updates by email.",
     "payments": "Payment activity",
     "paymentsDesc": "Get notified when payments are received or overdue.",
+    "paymentsDescPortal": "Get notified about your quota payments and account balance.",
     "occurrences": "Occurrence updates",
     "occurrencesDesc": "Receive alerts when new occurrences are created or resolved.",
+    "occurrencesDescPortal": "Get alerts when your reported occurrences are updated.",
     "weeklyDigest": "Weekly digest",
     "weeklyDigestDesc": "A weekly summary of your portfolio activity."
   },

@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useMemberships } from "@/lib/memberships";
 
 type NotificationKey = "email" | "payments" | "occurrences" | "weeklyDigest";
 
@@ -47,6 +48,8 @@ function ToggleRow({ id, label, description, checked, onChange }: ToggleProps) {
 
 function NotificationsSection() {
   const t = useTranslations("profile.notifications");
+  const { mode, isReady } = useMemberships();
+  const isManager = !isReady || mode === "manager";
 
   const [settings, setSettings] = useState<Record<NotificationKey, boolean>>({
     email: true,
@@ -57,6 +60,15 @@ function NotificationsSection() {
 
   const toggle = (key: NotificationKey) => (value: boolean) =>
     setSettings((prev) => ({ ...prev, [key]: value }));
+
+  const paymentsDesc = useMemo(
+    () => (isManager ? t("paymentsDesc") : t("paymentsDescPortal")),
+    [isManager, t],
+  );
+  const occurrencesDesc = useMemo(
+    () => (isManager ? t("occurrencesDesc") : t("occurrencesDescPortal")),
+    [isManager, t],
+  );
 
   return (
     <div className="divide-y divide-border-light">
@@ -70,24 +82,26 @@ function NotificationsSection() {
       <ToggleRow
         id="notif-payments"
         label={t("payments")}
-        description={t("paymentsDesc")}
+        description={paymentsDesc}
         checked={settings.payments}
         onChange={toggle("payments")}
       />
       <ToggleRow
         id="notif-occurrences"
         label={t("occurrences")}
-        description={t("occurrencesDesc")}
+        description={occurrencesDesc}
         checked={settings.occurrences}
         onChange={toggle("occurrences")}
       />
-      <ToggleRow
-        id="notif-weekly-digest"
-        label={t("weeklyDigest")}
-        description={t("weeklyDigestDesc")}
-        checked={settings.weeklyDigest}
-        onChange={toggle("weeklyDigest")}
-      />
+      {isManager ? (
+        <ToggleRow
+          id="notif-weekly-digest"
+          label={t("weeklyDigest")}
+          description={t("weeklyDigestDesc")}
+          checked={settings.weeklyDigest}
+          onChange={toggle("weeklyDigest")}
+        />
+      ) : null}
     </div>
   );
 }

@@ -7,6 +7,7 @@ import Button from "@/components/ui/button";
 import ProfileAvatar from "./profile-avatar";
 import type { User } from "@/app/types";
 import { useUserRoleLabel } from "@/lib/auth/use-user-role-label";
+import { useMemberships } from "@/lib/memberships";
 
 interface PersonalInfoFormProps {
   user: User;
@@ -35,6 +36,8 @@ const buildInitialState = (user: User): FormState => ({
 function PersonalInfoForm({ user, onSave }: PersonalInfoFormProps) {
   const t = useTranslations("profile.personalInfo");
   const roleLabel = useUserRoleLabel();
+  const { mode, isReady } = useMemberships();
+  const isManager = !isReady || mode === "manager";
   const tVal = useTranslations("profile.personalInfo.validation");
 
   const initial = useMemo(() => buildInitialState(user), [user]);
@@ -220,7 +223,9 @@ function PersonalInfoForm({ user, onSave }: PersonalInfoFormProps) {
               readOnly
               className="w-full rounded-lg border border-border-medium bg-secondary-50 px-3 py-2 text-sm text-text-secondary cursor-not-allowed"
             />
-            <p className="mt-1 text-xs text-text-secondary">{t("roleHint")}</p>
+            <p className="mt-1 text-xs text-text-secondary">
+              {isManager ? t("roleHint") : t("roleHintPortal")}
+            </p>
           </div>
         </div>
       </div>

@@ -32,6 +32,7 @@
     "phonePlaceholder": "+351 912 345 678",
     "role": "Função",
     "roleHint": "A sua função é gerida pelo administrador da organização.",
+    "roleHintPortal": "A sua função neste condomínio é definida pelo administrador.",
     "save": "Guardar alterações",
     "saving": "A guardar...",
     "cancel": "Cancelar",
@@ -78,6 +79,7 @@
     "themeSystem": "Sistema",
     "currency": "Moeda",
     "currencyDesc": "Moeda predefinida utilizada para valores na aplicação.",
+    "currencyDescPortal": "Os valores seguem o idioma da aplicação e os registos do condomínio (EUR em português; USD de demonstração em inglês).",
     "dateFormat": "Formato da data",
     "dateFormatDesc": "Como as datas são apresentadas na aplicação."
   },
@@ -86,8 +88,10 @@
     "emailDesc": "Receba atualizações importantes por email.",
     "payments": "Atividade de pagamentos",
     "paymentsDesc": "Seja notificado quando receber pagamentos ou estes estiverem em atraso.",
+    "paymentsDescPortal": "Seja notificado sobre as suas quotas e o saldo da conta corrente.",
     "occurrences": "Atualizações de ocorrências",
     "occurrencesDesc": "Receba alertas quando forem criadas ou resolvidas novas ocorrências.",
+    "occurrencesDescPortal": "Receba alertas quando as suas ocorrências forem atualizadas.",
     "weeklyDigest": "Resumo semanal",
     "weeklyDigestDesc": "Um resumo semanal da atividade do seu portfólio."
   },
