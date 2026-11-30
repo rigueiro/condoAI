@@ -40,6 +40,25 @@
     "budgetApproved": "Budget {year} approved",
     "budgetEmpty": "No budget waiting for approval."
   },
+  "quotas": {
+    "title": "Your quotas",
+    "summary": "{paid} of {total} paid",
+    "allPaid": "Nothing left to pay",
+    "left": "{count, plural, one {# quota left} other {# quotas left}}",
+    "overdue": "{count} overdue",
+    "paidAmount": "{amount} paid",
+    "leftAmount": "{amount} left to pay",
+    "progressLabel": "Quotas paid in {year}",
+    "prevYear": "Previous year",
+    "nextYear": "Next year",
+    "states": {
+      "paid": "Paid",
+      "due": "Due",
+      "overdue": "Overdue",
+      "upcoming": "Upcoming",
+      "none": "Not issued"
+    }
+  },
   "extract": {
     "title": "Current account extract",
     "subtitle": "Charges, quotas, and receipts with running balance.",

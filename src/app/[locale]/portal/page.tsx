@@ -14,7 +14,9 @@ import {
   type PortalOccurrence,
 } from "@/lib/memberships";
 import type { LedgerMovement } from "@/lib/collections";
+import type { OwnerQuota } from "@/lib/collections/quota-progress";
 import PortalShell from "./components/portal-shell";
+import QuotaProgress from "./components/quota-progress";
 import { usePortalCondo, usePortalFetch } from "./components/use-portal-condo";
 
 const CLOSED_OCCURRENCE_STATES = new Set([
@@ -72,7 +74,10 @@ export default function PortalHomePage() {
       : null;
 
   const showBalance = can("readExtract") && Boolean(selected?.ownerId);
-  const extract = usePortalFetch<{ movements: LedgerMovement[] }>(
+  const extract = usePortalFetch<{
+    movements: LedgerMovement[];
+    quotas: OwnerQuota[];
+  }>(
     pathFor("extract", showBalance),
   );
   const announcements = usePortalFetch<{ announcements: Announcement[] }>(
@@ -152,6 +157,10 @@ export default function PortalHomePage() {
               </span>
             </div>
           </Link>
+        )}
+
+        {showBalance && extract.data && (
+          <QuotaProgress quotas={extract.data.quotas} />
         )}
 
         {can("readExtract") && !selected.ownerId && (

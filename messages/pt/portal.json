@@ -40,6 +40,25 @@
     "budgetApproved": "Orçamento {year} aprovado",
     "budgetEmpty": "Sem orçamento a aguardar aprovação."
   },
+  "quotas": {
+    "title": "As suas quotas",
+    "summary": "{paid} de {total} pagas",
+    "allPaid": "Nada por pagar",
+    "left": "{count, plural, one {Falta # quota} other {Faltam # quotas}}",
+    "overdue": "{count} em atraso",
+    "paidAmount": "{amount} pagos",
+    "leftAmount": "{amount} por pagar",
+    "progressLabel": "Quotas pagas em {year}",
+    "prevYear": "Ano anterior",
+    "nextYear": "Ano seguinte",
+    "states": {
+      "paid": "Paga",
+      "due": "A pagar",
+      "overdue": "Em atraso",
+      "upcoming": "Futura",
+      "none": "Não emitida"
+    }
+  },
   "extract": {
     "title": "Extrato de conta corrente",
     "subtitle": "Encargos, quotas e recibos com saldo acumulado.",

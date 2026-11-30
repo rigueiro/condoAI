@@ -14,6 +14,7 @@ import {
 import { canPortal, canPortalComment } from "@/lib/memberships/permissions";
 import { buildExtract } from "@/lib/collections/ledger";
 import type { LedgerMovement } from "@/lib/collections/types";
+import type { OwnerQuota } from "@/lib/collections/quota-progress";
 import { formatPortugueseAddress } from "@/lib/address";
 import { occupanciesForOwner } from "@/lib/portfolio/occupancy";
 import { DEMO_EMAIL } from "@/lib/auth/constants";
@@ -304,6 +305,7 @@ export function portalExtract(
   condominiumId: string,
 ): {
   movements: LedgerMovement[];
+  quotas: OwnerQuota[];
   ownerName: string;
   unitLabel: string;
   condominiumName: string;
@@ -326,6 +328,9 @@ export function portalExtract(
       collections.charges,
       collections.receipts,
     ),
+    quotas: collections.quotas
+      .filter((quota) => quota.ownerId === membership.ownerId)
+      .map(({ monthYear, amount, status }) => ({ monthYear, amount, status })),
     ownerName: owner.fullName,
     unitLabel:
       unitLabelsForOwner(portfolio, membership.ownerId, condominiumId).join(
