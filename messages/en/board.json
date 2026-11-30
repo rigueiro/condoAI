@@ -1,25 +1,25 @@
 {
-  "title": "Board mandato",
-  "subtitle": "Presidente, secretary, and vogais for this condominium, with term dates and who signs convocatórias.",
-  "record": "Record mandato",
+  "title": "Board term",
+  "subtitle": "President, secretary, and members for this condominium, with term dates and who signs meeting notices.",
+  "record": "Record term",
   "edit": "Edit roster",
-  "empty": "No board mandato on file.",
-  "emptyHint": "After the assembly elects the administração, record the presidente, vogais, and term.",
+  "empty": "No board term on file.",
+  "emptyHint": "After the assembly elects the board, record the president, members, and term.",
   "current": "Current term",
   "history": "Previous terms",
-  "noHistory": "No previous mandatos.",
+  "noHistory": "No previous terms.",
   "term": "{start} – {end}",
-  "signer": "Signs convocatórias",
+  "signer": "Signs meeting notices",
   "noSigner": "The professional administrador signs until a board seat is designated.",
   "assemblyLink": "Elected at {title}",
   "accessHint": "Portal logins stay on the Access tab. Invite these owners as board members so they can approve budgets.",
   "expiring": "Term ends in {days, plural, one {# day} other {# days}}.",
-  "expired": "This mandato has ended.",
+  "expired": "This term has ended.",
   "upcoming": "Takes office on {date}.",
   "offices": {
     "presidente": "President",
     "secretario": "Secretary",
-    "vogal": "Member (vogal)"
+    "vogal": "Member"
   },
   "statuses": {
     "upcoming": "Upcoming",
@@ -28,16 +28,16 @@
     "superseded": "Superseded"
   },
   "attention": {
-    "title": "Board mandatos",
+    "title": "Board terms",
     "missing": "No elected roster",
-    "expired": "Mandato ended {date}",
+    "expired": "Term ended {date}",
     "expiring": "Ends {date}",
     "open": "Open roster",
-    "empty": "Every building has an active mandato."
+    "empty": "Every building has an active term."
   },
   "modal": {
-    "recordTitle": "Record board mandato",
-    "editTitle": "Edit board mandato",
+    "recordTitle": "Record board term",
+    "editTitle": "Edit board term",
     "fromElection": "From the election at this assembly.",
     "startsOn": "Term starts",
     "endsOn": "Term ends",
@@ -46,20 +46,20 @@
     "addSeat": "Add seat",
     "removeSeat": "Remove",
     "owner": "Owner",
-    "ownerPlaceholder": "Choose a condómino",
+    "ownerPlaceholder": "Choose an owner",
     "office": "Office",
-    "canSign": "May sign convocatórias",
+    "canSign": "May sign meeting notices",
     "notes": "Notes",
     "notesPlaceholder": "Election notes, vacancies…",
-    "save": "Save mandato",
+    "save": "Save term",
     "cancel": "Cancel",
     "saving": "Saving…"
   },
-  "confirmDelete": "Delete this mandato? The roster and term will be removed.",
+  "confirmDelete": "Delete this term? The roster and dates will be removed.",
   "errors": {
     "requestFailed": "Could not save. Try again.",
-    "notFound": "Mandato not found.",
-    "mandateNotFound": "Mandato not found.",
+    "notFound": "Term not found.",
+    "mandateNotFound": "Term not found.",
     "condominiumNotFound": "Condominium not found.",
     "assemblyNotFound": "Assembly not found.",
     "ownerRequired": "Each seat needs an owner.",
@@ -67,10 +67,10 @@
     "duplicateOwner": "Each owner can hold only one seat.",
     "presidenteRequired": "The roster needs a president.",
     "singlePresidente": "There can be only one president.",
-    "signerRequired": "Designate who may sign convocatórias.",
+    "signerRequired": "Designate who may sign meeting notices.",
     "invalidDate": "Enter valid term dates.",
-    "termTooLong": "A mandato cannot exceed four years.",
+    "termTooLong": "A term cannot exceed four years.",
     "termInverted": "The end date must be after the start date.",
-    "mandateLocked": "A superseded mandato cannot be changed."
+    "mandateLocked": "A superseded term cannot be changed."
   }
 }

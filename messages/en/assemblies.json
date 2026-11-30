@@ -98,15 +98,15 @@
     "summonedHint": "Owners have been summoned. Open the session on the meeting day to take attendance and vote.",
     "sessionHint": "Record who is present, vote each agenda item by permillage, then write the minutes.",
     "electionTitle": "Board election passed",
-    "electionBody": "Record the presidente, vogais, and term dates so the next convocatória has a signer.",
-    "electionRecord": "Record mandato"
+    "electionBody": "Record the president, members, and term dates so the next meeting notice has a signer.",
+    "electionRecord": "Record term"
   },
   "summons": {
     "title": "Summons & legal notice",
     "sentOn": "Sent {date}",
     "method": "Channel",
     "body": "Notice text",
-    "bodyHint": "The agenda must be in the convocatória. A second-call clause is included by default.",
+    "bodyHint": "The agenda must be in the meeting notice. A second-call clause is included by default.",
     "willMeet": "Notice from today: {days} days (minimum {min}).",
     "willShort": "Only {days} days from today — below the {min}-day legal minimum.",
     "legalOk": "Legal notice met ({days} days before the meeting).",
@@ -123,7 +123,7 @@
     "resent": "Summons resent to owners.",
     "outboxHint": "Email delivery is simulated in the local outbox until a provider is connected.",
     "signer": "Signed by",
-    "signerHint": "The presidente (or another designated seat) signs the convocatória. The firm signs if there is no active mandato.",
+    "signerHint": "The president (or another designated seat) signs the meeting notice. The firm signs if there is no active board term.",
     "signerFirm": "Administrator (firm)"
   },
   "agenda": {

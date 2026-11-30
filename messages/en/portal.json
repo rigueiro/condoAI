@@ -21,10 +21,10 @@
   "home": {
     "title": "Owner & board portal",
     "extractUnavailable": "No owner account is linked to your access yet.",
-    "boardTitle": "Board mandato",
+    "boardTitle": "Board term",
     "boardEmpty": "No elected board is on file yet.",
     "boardTerm": "{start} – {end}",
-    "boardSigner": "Signs convocatórias",
+    "boardSigner": "Signs meeting notices",
     "balanceTitle": "Your balance",
     "balanceDue": "Amount due",
     "balanceCredit": "Credit in your favour",
