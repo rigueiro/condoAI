@@ -40,6 +40,27 @@
     "budgetApproved": "Orçamento {year} aprovado",
     "budgetEmpty": "Sem orçamento a aguardar aprovação."
   },
+  "exercise": {
+    "title": "Exercício de {year}",
+    "loading": "A carregar o exercício…",
+    "verdict": {
+      "onTrack": "O exercício de {year} está dentro do previsto.",
+      "noBudget": "Ainda sem orçamento aprovado para {year}.",
+      "collectionLate": "A cobrança do edifício está atrasada.",
+      "spendingAhead": "A despesa vai à frente do ano."
+    },
+    "planApproved": "Orçamento aprovado",
+    "planDraft": "Orçamento em apreciação",
+    "planMissing": "Sem orçamento para este ano",
+    "collectionLabel": "Cobrança das quotas já vencidas",
+    "collection": "{rate}% do que já venceu foi cobrado",
+    "collectionUnknown": "Ainda não há quotas vencidas este ano.",
+    "spendingLabel": "Despesa face ao ritmo do ano",
+    "spending": "{spent} gastos face a {expected} previstos até este mês",
+    "spendingUnknown": "Sem despesas correntes orçamentadas para comparar.",
+    "work": "Obra em curso: {title}",
+    "extraordinary": "Quota extraordinária de {amount}: {description}"
+  },
   "quotas": {
     "title": "As suas quotas",
     "summary": "{paid} de {total} pagas",

@@ -15,6 +15,11 @@ import type {
 } from "@/types";
 import { calculateMonthlyQuota } from "@/lib/quota";
 import { collectableBudgetTotal } from "@/lib/finance/budget";
+import {
+  allocateExtraordinary,
+  ownerCountFromAllocations,
+} from "@/lib/finance/extraordinary";
+import type { ExtraordinaryQuota } from "@/lib/finance/types";
 import { DEMO_PDF } from "./demo-files";
 
 export const mockCondominiums: Condominium[] = [
@@ -465,15 +470,7 @@ export const mockDomainOwners: Owner[] = ownerSeeds.map((seed) => ({
   monthlyQuota: monthlyQuotaForOwner(seed.id),
 }));
 
-export const mockQuotaPayments: QuotaPayment[] = [
-  {
-    id: "q1",
-    ownerId: "1",
-    monthYear: "2026-01",
-    amount: mockDomainOwners[0].monthlyQuota,
-    status: "overdue",
-    paymentDate: null,
-  },
+const otherQuotaPayments: QuotaPayment[] = [
   {
     id: "q2",
     ownerId: "1",
@@ -489,14 +486,6 @@ export const mockQuotaPayments: QuotaPayment[] = [
     amount: mockDomainOwners[1].monthlyQuota,
     status: "paid",
     paymentDate: "2026-02-01",
-  },
-  {
-    id: "q4",
-    ownerId: "3",
-    monthYear: "2026-01",
-    amount: mockDomainOwners[2].monthlyQuota,
-    status: "pending",
-    paymentDate: null,
   },
   {
     id: "q5",
@@ -515,14 +504,6 @@ export const mockQuotaPayments: QuotaPayment[] = [
     paymentDate: null,
   },
   {
-    id: "q7",
-    ownerId: "6",
-    monthYear: "2026-02",
-    amount: mockDomainOwners[5].monthlyQuota,
-    status: "paid",
-    paymentDate: "2026-02-03",
-  },
-  {
     id: "q8",
     ownerId: "2",
     monthYear: "2026-01",
@@ -538,6 +519,41 @@ export const mockQuotaPayments: QuotaPayment[] = [
     status: "paid",
     paymentDate: "2026-01-12",
   },
+];
+
+/**
+ * Jardins da Amoreira, January–November 2026.
+ * Ana Sofia Martins (owner@condoai.pt, owner 1) still owes January;
+ * the other billed owners are paid, so the building collection stays on track.
+ */
+function jardinsDaAmoreiraQuotas(): QuotaPayment[] {
+  const owners = [
+    { id: "1", index: 0, overdue: new Set(["2026-01"]) },
+    { id: "3", index: 2, overdue: new Set<string>() },
+    { id: "6", index: 5, overdue: new Set<string>() },
+  ];
+  const rows: QuotaPayment[] = [];
+  for (const owner of owners) {
+    const amount = mockDomainOwners[owner.index].monthlyQuota;
+    for (let month = 1; month <= 11; month += 1) {
+      const monthYear = `2026-${String(month).padStart(2, "0")}`;
+      const overdue = owner.overdue.has(monthYear);
+      rows.push({
+        id: `q-c1-${owner.id}-${monthYear}`,
+        ownerId: owner.id,
+        monthYear,
+        amount,
+        status: overdue ? "overdue" : "paid",
+        paymentDate: overdue ? null : `${monthYear}-05`,
+      });
+    }
+  }
+  return rows;
+}
+
+export const mockQuotaPayments: QuotaPayment[] = [
+  ...otherQuotaPayments,
+  ...jardinsDaAmoreiraQuotas(),
 ];
 
 /** Demo compliance spine — renewals + document history for the PT trust story. */
@@ -682,8 +698,8 @@ export const mockExpenses: Expense[] = [
   {
     id: "ex1",
     condominiumId: "1",
-    date: "2026-07-08",
-    amount: 1_450,
+    date: "2026-11-01",
+    amount: 16_500,
     category: "cleaning",
     supplier: "Limpeza Amoreira Lda.",
     vendorId: "vendor-2",
@@ -692,8 +708,8 @@ export const mockExpenses: Expense[] = [
   {
     id: "ex2",
     condominiumId: "1",
-    date: "2026-07-15",
-    amount: 890,
+    date: "2026-11-01",
+    amount: 12_100,
     category: "electricity",
     supplier: "EDP Comercial",
     vendorId: null,
@@ -702,11 +718,21 @@ export const mockExpenses: Expense[] = [
   {
     id: "ex3",
     condominiumId: "1",
-    date: "2026-06-22",
-    amount: 2_400,
+    date: "2026-11-01",
+    amount: 19_800,
     category: "maintenance",
     supplier: "Elevadores Lisboa",
     vendorId: "vendor-1",
+    invoice: null,
+  },
+  {
+    id: "ex9",
+    condominiumId: "1",
+    date: "2026-01-15",
+    amount: 9_600,
+    category: "insurance",
+    supplier: "Fidelidade",
+    vendorId: null,
     invoice: null,
   },
   {
@@ -760,6 +786,25 @@ export const mockExpenses: Expense[] = [
     invoice: null,
   },
 ];
+
+/** Quota extraordinária da cobertura, ligada à obra em curso de Jardins da Amoreira. */
+export function mockExtraordinaryQuotas(): ExtraordinaryQuota[] {
+  const totalAmount = 18_600;
+  const allocations = allocateExtraordinary(mockUnits, "1", totalAmount);
+  return [
+    {
+      id: "xq-roof-1",
+      condominiumId: "1",
+      date: "2026-06-15",
+      dueDate: "2026-07-31",
+      description: "Impermeabilização da cobertura",
+      totalAmount,
+      ownerCount: ownerCountFromAllocations(allocations),
+      issuedAt: "2026-06-15T10:00:00.000Z",
+      allocations,
+    },
+  ];
+}
 
 export const mockOccurrences: Occurrence[] = [
   {

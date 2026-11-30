@@ -25,6 +25,7 @@ import {
   getAnnouncements,
 } from "@/lib/server/announcements";
 import { summarizeBudget } from "@/lib/finance/budget";
+import { buildExerciseReading } from "@/lib/finance/exercise";
 import { getFinance, markBudgetApproved } from "@/lib/server/finance";
 import { sanitizeOccurrencePhotos } from "@/lib/occurrences/photos";
 import { getOccurrences, putOccurrence } from "@/lib/server/occurrences";
@@ -35,6 +36,7 @@ import { mandateStatus, sortedSeats } from "@/lib/board/rules";
 import { getCollections } from "./collections";
 import { getCompliance } from "./compliance";
 import { getPortfolio } from "./portfolio";
+import { getWorks } from "./works";
 import { readStore, updateStore } from "./store";
 import { isOrgTeamMember, resolveManagerContext } from "./org-team";
 import { readMembershipsForHost } from "./membership-store";
@@ -671,4 +673,32 @@ export function portalApproveBudget(
   const approved = next.budgets.find((b) => b.id === budgetId);
   if (!approved) throw new Error("notFound");
   return { budget: toPortalBudget(approved) };
+}
+
+export function portalExercise(memberEmail: string, condominiumId: string) {
+  const membership = requireMembership(memberEmail, condominiumId);
+  if (!canPortal(membership.role, "readExercise")) {
+    throw new Error("forbidden");
+  }
+
+  const now = new Date();
+  const host = membership.hostEmail;
+  const portfolio = getPortfolio(host);
+  const finance = getFinance(host);
+  const collections = getCollections(host);
+  const works = getWorks(host);
+
+  return {
+    exercise: buildExerciseReading({
+      condominiumId,
+      year: now.getFullYear(),
+      now,
+      budgets: finance.budgets,
+      expenses: finance.expenses,
+      quotas: collections.quotas,
+      units: portfolio.units,
+      extraordinaryQuotas: finance.extraordinaryQuotas,
+      works: works.projects,
+    }),
+  };
 }

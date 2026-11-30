@@ -5,6 +5,7 @@ import {
   mockCondominiums,
   mockDomainOwners,
   mockExpenses,
+  mockExtraordinaryQuotas,
   mockInsurancePolicies,
   mockMaintenanceContracts,
   mockOccurrences,
@@ -89,7 +90,10 @@ export function buildDemoFinance(): FinanceState {
     })),
     expenses: mockExpenses.map((e) => ({ ...e })),
     accounts: mockBankAccounts.map((a) => ({ ...a })),
-    extraordinaryQuotas: [],
+    extraordinaryQuotas: mockExtraordinaryQuotas().map((quota) => ({
+      ...quota,
+      allocations: quota.allocations.map((row) => ({ ...row })),
+    })),
   };
 }
 

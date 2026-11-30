@@ -40,6 +40,27 @@
     "budgetApproved": "Budget {year} approved",
     "budgetEmpty": "No budget waiting for approval."
   },
+  "exercise": {
+    "title": "Management year {year}",
+    "loading": "Loading the management year…",
+    "verdict": {
+      "onTrack": "The {year} management year is on track.",
+      "noBudget": "No approved budget for {year} yet.",
+      "collectionLate": "Building collections are behind.",
+      "spendingAhead": "Spending is ahead of the year."
+    },
+    "planApproved": "Budget approved",
+    "planDraft": "Budget under review",
+    "planMissing": "No budget for this year",
+    "collectionLabel": "Collection of quotas already due",
+    "collection": "{rate}% of quotas already due have been collected",
+    "collectionUnknown": "No quotas are due yet this year.",
+    "spendingLabel": "Spending against the year's pace",
+    "spending": "{spent} spent against {expected} expected by this month",
+    "spendingUnknown": "No ordinary budget to compare against.",
+    "work": "Work in progress: {title}",
+    "extraordinary": "Extraordinary quota of {amount}: {description}"
+  },
   "quotas": {
     "title": "Your quotas",
     "summary": "{paid} of {total} paid",

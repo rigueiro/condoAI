@@ -8,7 +8,8 @@ export type PortalAction =
   | "createOccurrence"
   | "readAnnouncements"
   | "readBudget"
-  | "approveBudget";
+  | "approveBudget"
+  | "readExercise";
 
 const ROLE_ACTIONS: Record<CondoAssignableRole, ReadonlySet<PortalAction>> = {
   [UserRole.BoardMember]: new Set([
@@ -19,6 +20,7 @@ const ROLE_ACTIONS: Record<CondoAssignableRole, ReadonlySet<PortalAction>> = {
     "readAnnouncements",
     "readBudget",
     "approveBudget",
+    "readExercise",
   ]),
   [UserRole.Resident]: new Set([
     "readExtract",
@@ -26,6 +28,7 @@ const ROLE_ACTIONS: Record<CondoAssignableRole, ReadonlySet<PortalAction>> = {
     "readOccurrences",
     "createOccurrence",
     "readAnnouncements",
+    "readExercise",
   ]),
   [UserRole.Tenant]: new Set([
     "readExtract",

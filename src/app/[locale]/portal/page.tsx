@@ -15,6 +15,8 @@ import {
 } from "@/lib/memberships";
 import type { LedgerMovement } from "@/lib/collections";
 import type { OwnerQuota } from "@/lib/collections/quota-progress";
+import type { ExerciseReading } from "@/lib/finance/exercise";
+import ExerciseCard from "./components/exercise-card";
 import PortalShell from "./components/portal-shell";
 import QuotaProgress from "./components/quota-progress";
 import { usePortalCondo, usePortalFetch } from "./components/use-portal-condo";
@@ -92,6 +94,9 @@ export default function PortalHomePage() {
   const budget = usePortalFetch<{ budget: PortalBudget | null }>(
     pathFor("budget", can("readBudget")),
   );
+  const exercise = usePortalFetch<{ exercise: ExerciseReading }>(
+    pathFor("exercise", can("readExercise")),
+  );
 
   if (!selected) {
     return <PortalShell title={t("home.title")}>{null}</PortalShell>;
@@ -116,6 +121,19 @@ export default function PortalHomePage() {
   return (
     <PortalShell title={t("home.title")} subtitle={selected.address}>
       <div className="space-y-4">
+        {can("readExercise") &&
+          (exercise.loading ? (
+            <p className="rounded-lg border border-border-light bg-surface px-6 py-5 text-sm text-text-secondary">
+              {t("exercise.loading")}
+            </p>
+          ) : exercise.error ? (
+            <p className="rounded-lg border border-border-light bg-surface px-6 py-5 text-sm text-error">
+              {t("loadError")}
+            </p>
+          ) : exercise.data?.exercise ? (
+            <ExerciseCard reading={exercise.data.exercise} />
+          ) : null)}
+
         {showBalance && (
           <Link
             href={`/portal/extract${condoQs}`}

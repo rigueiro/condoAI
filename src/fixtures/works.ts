@@ -1,7 +1,7 @@
 import type { WorksState } from "@/lib/works/types";
 import { DEMO_PDF } from "./demo-files";
 
-/** Demo obras pipeline — elevator quoting + approved roof job. */
+/** Demo obras pipeline — elevator awaiting a vote, roof work underway. */
 export function mockWorksState(): WorksState {
   return {
     seqByYear: { "2026": 2 },
@@ -56,7 +56,7 @@ export function mockWorksState(): WorksState {
           "Infiltrações no último piso. Assembleia aprovou o caderno de encargos e a quota extraordinária.",
         category: "roof",
         location: "Cobertura, último piso",
-        status: "approved",
+        status: "in_progress",
         quotes: [
           {
             id: "quote-roof-1",
@@ -82,13 +82,26 @@ export function mockWorksState(): WorksState {
         agendaItemId: "asm5-i1",
         resolutionId: "res-asm5-i1",
         resolutionPassed: true,
-        extraordinaryQuotaId: null,
+        extraordinaryQuotaId: "xq-roof-1",
         vendorId: "vendor-4",
-        notes: "Adjudicar Obras Amoreira. Lançar quota extraordinária após a acta.",
+        notes: "Obra em curso. Quota extraordinária emitida após a acta.",
         createdAt: "2026-04-15T09:00:00.000Z",
         updatedAt: "2026-06-02T18:30:00.000Z",
       },
     ],
-    interventions: [],
+    interventions: [
+      {
+        id: "int-roof-1",
+        condominiumId: "1",
+        projectId: "works-roof-1",
+        vendorId: "vendor-4",
+        date: "2026-09-08",
+        description:
+          "Levantamento da membrana antiga e aplicação da primeira camada.",
+        cost: 6_200,
+        company: "Obras Amoreira Lda.",
+        photos: [],
+      },
+    ],
   };
 }
