@@ -28,14 +28,8 @@ function CommandPalette({ onClose, items }: Props) {
   }, [items, query]);
 
   useEffect(() => {
-    setQuery("");
-    setHighlightIndex(0);
     inputRef.current?.focus();
   }, []);
-
-  useEffect(() => {
-    setHighlightIndex(0);
-  }, [query]);
 
   const navigateTo = (path: string) => {
     onClose();
@@ -85,7 +79,10 @@ function CommandPalette({ onClose, items }: Props) {
               ref={inputRef}
               type="search"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setHighlightIndex(0);
+              }}
               onKeyDown={handleKeyDown}
               placeholder={t("searchPlaceholder")}
               className="min-w-0 flex-1 bg-transparent text-sm text-text-primary outline-none placeholder:text-text-secondary"

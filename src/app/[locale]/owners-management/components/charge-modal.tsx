@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, type FormEvent } from "react";
+import React, { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import Icon from "@/components/icon";
 import Button from "@/components/ui/button";
@@ -18,8 +18,7 @@ type Props = {
   onSubmit: (input: AddChargeInput) => Promise<boolean>;
 };
 
-function ChargeModal({
-  isOpen,
+function ChargeModalForm({
   ownerId,
   condominiumId,
   onClose,
@@ -34,18 +33,6 @@ function ChargeModal({
   const [amount, setAmount] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    setKind("charge");
-    setDate(todayKey());
-    setDescription("");
-    setAmount("");
-    setErrors({});
-    setSaving(false);
-  }, [isOpen]);
-
-  if (!isOpen) return null;
 
   const validate = () => {
     const next: Record<string, string> = {};
@@ -193,6 +180,12 @@ function ChargeModal({
       </div>
     </div>
   );
+}
+
+/** Renders nothing while closed, so the form state resets each time it opens. */
+function ChargeModal(props: Props) {
+  if (!props.isOpen) return null;
+  return <ChargeModalForm {...props} />;
 }
 
 export default ChargeModal;

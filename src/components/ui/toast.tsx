@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Icon from "@/components/icon";
 
@@ -13,6 +13,8 @@ type ToastProps = {
   onDismiss: () => void;
 };
 
+const subscribeNever = () => () => {};
+
 /**
  * Viewport-fixed action feedback so results stay visible without scrolling.
  */
@@ -22,11 +24,12 @@ function Toast({
   durationMs = 4000,
   onDismiss,
 }: ToastProps) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  // false while server-rendering and hydrating, true on the client afterwards.
+  const mounted = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
 
   useEffect(() => {
     const timer = window.setTimeout(onDismiss, durationMs);
