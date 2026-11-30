@@ -15,25 +15,20 @@
     "agreement": "Payment plan"
   },
   "filters": {
-    "title": "Filter Owners",
     "clearAll": "Clear all filters",
     "searchPlaceholder": "Search by name, unit, or email...",
     "allProperties": "All Properties",
-    "allPaymentStatus": "All Payment Status",
     "allBalances": "All Balances",
-    "balanceZero": "$0",
-    "balanceLow": "$1 - $1,000",
-    "balanceMedium": "$1,001 - $3,000",
-    "balanceHigh": "$3,000+",
-    "chipSearch": "Search:",
-    "chipProperty": "Property:",
-    "chipStatus": "Status:",
-    "chipBalance": "Balance:"
+    "balanceZero": "No balance",
+    "balanceLow": "Up to {max}",
+    "balanceMedium": "{min} – {max}",
+    "balanceHigh": "Over {min}",
+    "statusAll": "All",
+    "statusGroup": "Filter by payment status"
   },
   "table": {
     "owner": "Owner",
     "unit": "Unit",
-    "property": "Property",
     "balance": "Balance",
     "status": "Status",
     "lastPayment": "Last Payment",
@@ -44,19 +39,14 @@
     "deleteOwner": "Delete owner",
     "lastPaymentMobile": "Last payment:",
     "noResults": "No owners found",
-    "emptyHint": "Get started by adding your first property owner."
+    "emptyHint": "Get started by adding your first property owner.",
+    "comingSoon": "Coming soon",
+    "moreActions": "More actions for {name}"
   },
   "stats": {
-    "title": "Owner Statistics",
     "totalOwners": "Total Owners",
-    "unitsOccupied": "Units Occupied",
     "paymentCompliance": "Payment Compliance",
     "outstandingBalance": "Outstanding Balance",
-    "paymentStatus": "Payment Status",
-    "quickActions": "Quick Actions",
-    "sendReminders": "Send Payment Reminders",
-    "exportList": "Export Owner List",
-    "generateReports": "Generate Reports",
     "csvHeaders": {
       "name": "Name",
       "email": "Email",
@@ -68,7 +58,8 @@
       "monthlyFee": "Monthly Fee",
       "lastPayment": "Last Payment",
       "joinDate": "Member Since"
-    }
+    },
+    "overdueOwners": "Overdue owners"
   },
   "modal": {
     "addTitle": "Add New Owner",
@@ -250,6 +241,7 @@
     "exportSelected": "Export Selected",
     "updateFees": "Update Monthly Fees",
     "deleteSelected": "Delete Selected",
-    "clear": "Clear"
+    "clear": "Clear",
+    "comingSoon": "Coming soon"
   }
 }

@@ -15,25 +15,20 @@
     "agreement": "Acordo"
   },
   "filters": {
-    "title": "Filtrar proprietários",
     "clearAll": "Limpar todos os filtros",
     "searchPlaceholder": "Pesquisar por nome, fração ou email...",
     "allProperties": "Todos os condomínios",
-    "allPaymentStatus": "Todos os estados de pagamento",
     "allBalances": "Todos os saldos",
-    "balanceZero": "0 €",
-    "balanceLow": "1 € - 1 000 €",
-    "balanceMedium": "1 001 € - 3 000 €",
-    "balanceHigh": "3 000 €+",
-    "chipSearch": "Pesquisa:",
-    "chipProperty": "Condomínio:",
-    "chipStatus": "Estado:",
-    "chipBalance": "Saldo:"
+    "balanceZero": "Sem saldo",
+    "balanceLow": "Até {max}",
+    "balanceMedium": "{min} – {max}",
+    "balanceHigh": "Acima de {min}",
+    "statusAll": "Todos",
+    "statusGroup": "Filtrar por estado de pagamento"
   },
   "table": {
     "owner": "Proprietário",
     "unit": "Fração",
-    "property": "Condomínio",
     "balance": "Saldo",
     "status": "Estado",
     "lastPayment": "Último pagamento",
@@ -44,19 +39,14 @@
     "deleteOwner": "Eliminar proprietário",
     "lastPaymentMobile": "Último pagamento:",
     "noResults": "Nenhum proprietário encontrado",
-    "emptyHint": "Comece por adicionar o seu primeiro proprietário."
+    "emptyHint": "Comece por adicionar o seu primeiro proprietário.",
+    "comingSoon": "Brevemente",
+    "moreActions": "Mais ações para {name}"
   },
   "stats": {
-    "title": "Estatísticas de proprietários",
     "totalOwners": "Total de proprietários",
-    "unitsOccupied": "Frações ocupadas",
     "paymentCompliance": "Conformidade de pagamentos",
     "outstandingBalance": "Saldo em dívida",
-    "paymentStatus": "Estado de pagamentos",
-    "quickActions": "Acções rápidas",
-    "sendReminders": "Enviar lembretes de pagamento",
-    "exportList": "Exportar lista de proprietários",
-    "generateReports": "Gerar relatórios",
     "csvHeaders": {
       "name": "Nome",
       "email": "Email",
@@ -68,7 +58,8 @@
       "monthlyFee": "Quota mensal",
       "lastPayment": "Último pagamento",
       "joinDate": "Membro desde"
-    }
+    },
+    "overdueOwners": "Proprietários em atraso"
   },
   "modal": {
     "addTitle": "Adicionar proprietário",
@@ -250,6 +241,7 @@
     "exportSelected": "Exportar selecionados",
     "updateFees": "Atualizar quotas mensais",
     "deleteSelected": "Eliminar selecionados",
-    "clear": "Limpar"
+    "clear": "Limpar",
+    "comingSoon": "Brevemente"
   }
 }
