@@ -21,6 +21,7 @@ export interface HelpCategory {
 
 interface HelpCategoriesProps {
   categories: HelpCategory[];
+  selectedId?: HelpCategoryId | null;
   onSelect?: (category: HelpCategory) => void;
 }
 
@@ -33,7 +34,11 @@ const ACCENT_STYLES: Record<HelpCategory["accent"], string> = {
   error: "bg-error-50 text-error",
 };
 
-function HelpCategories({ categories, onSelect }: HelpCategoriesProps) {
+function HelpCategories({
+  categories,
+  selectedId = null,
+  onSelect,
+}: HelpCategoriesProps) {
   const t = useTranslations("help.categories");
   const tItems = useTranslations("help.categories.items");
 
@@ -44,7 +49,12 @@ function HelpCategories({ categories, onSelect }: HelpCategoriesProps) {
           key={category.id}
           type="button"
           onClick={() => onSelect?.(category)}
-          className="group text-left p-5 rounded-2xl border border-border-light bg-surface hover:border-primary hover:shadow-card transition-smooth"
+          aria-pressed={selectedId === category.id}
+          className={`group text-left p-5 rounded-2xl border bg-surface hover:border-primary hover:shadow-card transition-smooth ${
+            selectedId === category.id
+              ? "border-primary ring-2 ring-primary-100"
+              : "border-border-light"
+          }`}
         >
           <div
             className={`w-11 h-11 rounded-lg flex items-center justify-center mb-4 ${ACCENT_STYLES[category.accent]}`}

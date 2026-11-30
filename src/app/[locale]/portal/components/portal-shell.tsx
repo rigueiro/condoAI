@@ -6,7 +6,7 @@ import Header from "@/components/ui/header";
 import Breadcrumb from "@/components/ui/breadcrumb";
 import Select from "@/components/ui/select";
 import { Link, usePathname } from "@/i18n/navigation";
-import { roleDisplayKey, useMemberships } from "@/lib/memberships";
+import { useMemberships } from "@/lib/memberships";
 import { portalLinksFor } from "@/lib/navigation/portal-links";
 import { usePortalCondo } from "./use-portal-condo";
 import PageState from "./page-state";
@@ -19,7 +19,6 @@ type Props = {
 
 function PortalShell({ children, title, subtitle }: Props) {
   const t = useTranslations("portal");
-  const tRoles = useTranslations("portal.roles");
   const pathname = usePathname();
   const { portalMemberships } = useMemberships();
   const { selected, setCondominiumId } = usePortalCondo();
@@ -60,8 +59,6 @@ function PortalShell({ children, title, subtitle }: Props) {
             {selected && (
               <p className="mb-1 text-xs font-medium uppercase tracking-wide text-text-secondary">
                 {selected.condominiumName}
-                {" · "}
-                {tRoles(roleDisplayKey(selected.role))}
               </p>
             )}
             <h1 className="text-2xl font-semibold tracking-tight text-text-primary sm:text-3xl">

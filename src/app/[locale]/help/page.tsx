@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import Header from "@/components/ui/header";
 import Breadcrumb from "@/components/ui/breadcrumb";
@@ -10,12 +10,14 @@ import SectionCard from "@/components/ui/section-card";
 import HelpSearch from "./components/help-search";
 import HelpCategories, {
   type HelpCategory,
+  type HelpCategoryId,
 } from "./components/help-categories";
 import FaqSection from "./components/faq-section";
 import ContactSupportSection from "./components/contact-support-section";
 import ResourcesSection, {
   type HelpResource,
 } from "./components/resources-section";
+import { useMemberships } from "@/lib/memberships";
 
 const CATEGORIES: HelpCategory[] = [
   {
@@ -32,6 +34,7 @@ const CATEGORIES: HelpCategory[] = [
 ];
 
 const FAQ_ITEMS = [
+  { id: "portalAccess" },
   { id: "resetPassword" },
   { id: "inviteTeam" },
   { id: "importPayments" },
@@ -39,6 +42,31 @@ const FAQ_ITEMS = [
   { id: "exportData" },
   { id: "languages" },
 ];
+
+const MANAGER_ONLY_FAQ = new Set([
+  "inviteTeam",
+  "importPayments",
+  "changePlan",
+  "exportData",
+]);
+
+const MANAGER_ONLY_CATEGORIES = new Set([
+  "gettingStarted",
+  "properties",
+  "payments",
+  "reports",
+  "account",
+]);
+
+/** FAQ entries shown when a browse-by-topic card is selected. */
+const CATEGORY_FAQ: Record<HelpCategoryId, string[]> = {
+  gettingStarted: ["resetPassword", "inviteTeam", "languages", "portalAccess"],
+  properties: [],
+  owners: ["portalAccess"],
+  payments: ["importPayments"],
+  reports: ["exportData"],
+  account: ["resetPassword", "inviteTeam", "changePlan", "portalAccess"],
+};
 
 const RESOURCES: HelpResource[] = [
   {
@@ -80,14 +108,62 @@ function HelpPage() {
   const tCategories = useTranslations("help.categories.items");
   const tFaqItems = useTranslations("help.faq.items");
   const tSystem = useTranslations("help.system");
+  const { mode, isReady } = useMemberships();
+  const isManager = !isReady || mode === "manager";
 
   const [query, setQuery] = useState("");
+  const [selectedCategoryId, setSelectedCategoryId] =
+    useState<HelpCategoryId | null>(null);
+  const faqSectionRef = useRef<HTMLDivElement>(null);
 
   const normalizedQuery = query.trim().toLowerCase();
 
+  const handleQueryChange = useCallback((value: string) => {
+    setQuery(value);
+    if (value.trim()) {
+      setSelectedCategoryId(null);
+    }
+  }, []);
+
+  const handleCategorySelect = useCallback(
+    (category: HelpCategory) => {
+      if (selectedCategoryId === category.id) {
+        setSelectedCategoryId(null);
+        return;
+      }
+
+      const faqIds = CATEGORY_FAQ[category.id];
+      if (faqIds.length > 0) {
+        setSelectedCategoryId(category.id);
+        setQuery("");
+      } else {
+        setSelectedCategoryId(null);
+        setQuery(tCategories(`${category.id}.title`));
+      }
+
+      requestAnimationFrame(() => {
+        faqSectionRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      });
+    },
+    [selectedCategoryId, tCategories],
+  );
+
+  const visibleCategories = useMemo(() => {
+    if (isManager) return CATEGORIES;
+    return CATEGORIES.filter((category) => !MANAGER_ONLY_CATEGORIES.has(category.id));
+  }, [isManager]);
+
+  const visibleFaqItems = useMemo(() => {
+    if (isManager) return FAQ_ITEMS;
+    return FAQ_ITEMS.filter((item) => !MANAGER_ONLY_FAQ.has(item.id));
+  }, [isManager]);
+
   const filteredCategories = useMemo(() => {
-    if (!normalizedQuery) return CATEGORIES;
-    return CATEGORIES.filter((category) => {
+    if (!normalizedQuery) return visibleCategories;
+    return visibleCategories.filter((category) => {
       const title = tCategories(`${category.id}.title`).toLowerCase();
       const description = tCategories(
         `${category.id}.description`,
@@ -97,11 +173,15 @@ function HelpPage() {
         description.includes(normalizedQuery)
       );
     });
-  }, [normalizedQuery, tCategories]);
+  }, [normalizedQuery, tCategories, visibleCategories]);
 
   const filteredFaq = useMemo(() => {
-    if (!normalizedQuery) return FAQ_ITEMS;
-    return FAQ_ITEMS.filter((item) => {
+    if (selectedCategoryId && !normalizedQuery) {
+      const allowed = new Set(CATEGORY_FAQ[selectedCategoryId]);
+      return visibleFaqItems.filter((item) => allowed.has(item.id));
+    }
+    if (!normalizedQuery) return visibleFaqItems;
+    return visibleFaqItems.filter((item) => {
       const question = tFaqItems(`${item.id}.question`).toLowerCase();
       const answer = tFaqItems(`${item.id}.answer`).toLowerCase();
       return (
@@ -109,7 +189,7 @@ function HelpPage() {
         answer.includes(normalizedQuery)
       );
     });
-  }, [normalizedQuery, tFaqItems]);
+  }, [normalizedQuery, selectedCategoryId, tFaqItems, visibleFaqItems]);
 
   const totalResults = filteredCategories.length + filteredFaq.length;
   const showEmptyState = Boolean(normalizedQuery) && totalResults === 0;
@@ -133,7 +213,7 @@ function HelpPage() {
           </div>
 
           <div className="max-w-2xl mx-auto mb-6">
-            <HelpSearch value={query} onChange={setQuery} />
+            <HelpSearch value={query} onChange={handleQueryChange} />
             {normalizedQuery && !showEmptyState && (
               <p className="mt-3 text-center text-sm text-text-secondary">
                 {t("search.resultsTitle", {
@@ -163,17 +243,29 @@ function HelpPage() {
                   title={t("categories.title")}
                   description={t("categories.subtitle")}
                 >
-                  <HelpCategories categories={filteredCategories} />
+                  <HelpCategories
+                    categories={filteredCategories}
+                    selectedId={selectedCategoryId}
+                    onSelect={handleCategorySelect}
+                  />
                 </SectionCard>
               )}
 
               {filteredFaq.length > 0 && (
-                <SectionCard
-                  title={t("faq.title")}
-                  description={t("faq.subtitle")}
-                >
-                  <FaqSection items={filteredFaq} />
-                </SectionCard>
+                <div ref={faqSectionRef}>
+                  <SectionCard
+                    title={t("faq.title")}
+                    description={
+                      selectedCategoryId && !normalizedQuery
+                        ? t("faq.filteredSubtitle", {
+                            topic: tCategories(`${selectedCategoryId}.title`),
+                          })
+                        : t("faq.subtitle")
+                    }
+                  >
+                    <FaqSection items={filteredFaq} />
+                  </SectionCard>
+                </div>
               )}
 
               {!normalizedQuery && (

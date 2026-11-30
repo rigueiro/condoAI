@@ -23,7 +23,7 @@
       },
       "owners": {
         "title": "Proprietários e residentes",
-        "description": "Mantenha contactos, contratos e histórico de propriedade atualizados."
+        "description": "CRM para gestores; portal do condómino para quem foi convidado pelo administrador."
       },
       "payments": {
         "title": "Pagamentos e faturação",
@@ -35,33 +35,38 @@
       },
       "account": {
         "title": "Conta e segurança",
-        "description": "Gira a subscrição, acessos da equipa e segurança."
+        "description": "Organização e equipa para gestores; perfil e palavra-passe para todos."
       }
     }
   },
   "faq": {
     "title": "Perguntas frequentes",
     "subtitle": "Respostas rápidas às perguntas que mais nos fazem.",
+    "filteredSubtitle": "Perguntas relacionadas com {topic}.",
     "items": {
+      "portalAccess": {
+        "question": "Sou condómino no portal — a que funcionalidades tenho acesso?",
+        "answer": "Se foi convidado para um condomínio (e não para um workspace de gestão profissional), utiliza o portal do condómino: extrato, documentos, ocorrências e assembleias do seu edifício. No menu do utilizador, abra Definições de perfil para nome, palavra-passe, tema e notificações. Não verá Definições da conta (organização, equipa ou portfólio): isso pertence ao gestor que aloja os dados. A sua função e acessos são definidos por esse administrador."
+      },
       "resetPassword": {
         "question": "Como redefino a minha palavra-passe?",
         "answer": "Se estiver autenticado, abra Perfil → Segurança e defina uma nova palavra-passe. Se a esqueceu, use \"Esqueceu a senha?\" na página de início de sessão, introduza o email e siga o link de recuperação (expira em uma hora)."
       },
       "inviteTeam": {
         "question": "Como convido membros da equipa?",
-        "answer": "Aceda a Definições da conta → Membros da equipa → Convidar membro. Indique o email, escolha uma função (administrador, gestor, colaborador ou visualizador) e enviaremos o convite por email."
+        "answer": "Apenas em workspaces de gestão profissional: menu do utilizador → Definições da conta → Membros da equipa → Convidar membro. Indique o email e a função (administrador, gestor, colaborador ou visualizador). Para dar acesso ao portal a um condómino, convide-o a partir da gestão de proprietários desse condomínio."
       },
       "importPayments": {
         "question": "Posso importar pagamentos em massa?",
-        "answer": "Sim. Em Pagamentos, clique em Importação em massa e carregue um ficheiro CSV. Disponibilizamos um modelo descarregável com as colunas necessárias."
+        "answer": "Sim, na área de gestão. Em Pagamentos, use Importação em massa e carregue um CSV (há modelo descarregável). Condóminos no portal consultam o extrato mas não importam movimentos da contabilidade."
       },
       "changePlan": {
         "question": "Como altero o meu plano de subscrição?",
-        "answer": "Abra Definições da conta → Subscrição, escolha o ciclo de faturação e selecione o plano adequado ao seu portfólio. Os upgrades são imediatos; os downgrades aplicam-se na próxima renovação."
+        "answer": "Gestores: menu do utilizador → Definições da conta → Subscrição, ciclo de faturação e plano. Upgrades imediatos; downgrades na renovação. A subscrição não está disponível no portal do condómino."
       },
       "exportData": {
         "question": "Posso exportar os meus dados?",
-        "answer": "Todas as tabelas e relatórios na CondoAI podem ser exportados em CSV ou PDF através do botão Exportar nas páginas. Pode ainda gerar relatórios personalizados em Relatórios e análises."
+        "answer": "No workspace de gestão, exporte tabelas e relatórios em CSV ou PDF e crie relatórios em Relatórios e análises. No portal do condómino pode descarregar documentos publicados pelo administrador (por exemplo actas de assembleia)."
       },
       "languages": {
         "question": "Que idiomas são suportados?",

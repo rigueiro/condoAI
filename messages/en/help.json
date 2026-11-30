@@ -23,7 +23,7 @@
       },
       "owners": {
         "title": "Owners & residents",
-        "description": "Keep contacts, leases, and ownership history up to date."
+        "description": "CRM for managers; portal access for condóminos invited by their administrator."
       },
       "payments": {
         "title": "Payments & billing",
@@ -35,33 +35,38 @@
       },
       "account": {
         "title": "Account & security",
-        "description": "Manage your subscription, team access, and security."
+        "description": "Organization settings and team access for property managers; profile and password for everyone."
       }
     }
   },
   "faq": {
     "title": "Frequently asked questions",
     "subtitle": "Quick answers to the questions we hear the most.",
+    "filteredSubtitle": "Questions related to {topic}.",
     "items": {
+      "portalAccess": {
+        "question": "I'm an owner or resident in the portal — what can I access?",
+        "answer": "If you were invited to a condominium (not a property management workspace), you use the resident portal: extract, documents, occurrences, and assemblies for your building. Open the user menu → Profile Settings for your name, password, theme, and notification preferences. You will not see Account Settings (organization, team, or portfolio): those belong to the property manager who hosts your data. Your role and access are set by that administrator."
+      },
       "resetPassword": {
         "question": "How do I reset my password?",
         "answer": "If you are signed in, open Profile → Security and set a new password. If you forgot it, use \"Forgot your password?\" on the sign-in page, enter your email, and follow the reset link (it expires in one hour)."
       },
       "inviteTeam": {
         "question": "How do I invite team members?",
-        "answer": "Go to Account Settings → Team members → Invite member. Enter their email, choose a role (admin, manager, staff or viewer), and we will email them an invitation link."
+        "answer": "For property management workspaces only: open the user menu → Account Settings → Team members → Invite member. Enter their email, choose a role (admin, manager, staff or viewer), and we will email them an invitation link. To give a condómino access to the resident portal, invite them from Owners management for that building instead."
       },
       "importPayments": {
         "question": "Can I bulk import payments?",
-        "answer": "Yes. In Payment Tracking, click Bulk Import and upload a CSV file. We provide a downloadable template with the required columns."
+        "answer": "Yes, on the manager side. In Payment Tracking, click Bulk Import and upload a CSV file. We provide a downloadable template with the required columns. Resident portal users view their own extract but cannot import ledger data."
       },
       "changePlan": {
         "question": "How do I change my subscription plan?",
-        "answer": "Open Account Settings → Subscription, choose a billing cycle, and pick the plan that fits your portfolio. Upgrades take effect immediately, downgrades at the next renewal."
+        "answer": "Property managers: open the user menu → Account Settings → Subscription, choose a billing cycle, and pick the plan that fits your portfolio. Upgrades take effect immediately, downgrades at the next renewal. Subscription management is not available in the resident portal."
       },
       "exportData": {
         "question": "Can I export my data?",
-        "answer": "All tables and reports in CondoAI can be exported as CSV or PDF using the Export button in the page toolbar. You can also generate custom reports in Reports & Analytics."
+        "answer": "On the manager workspace, tables and reports can be exported as CSV or PDF using Export in the page toolbar, and custom reports are available under Reports & Analytics. In the resident portal you can download documents your administrator has published (for example assembly minutes)."
       },
       "languages": {
         "question": "Which languages are supported?",
