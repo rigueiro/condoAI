@@ -5,7 +5,7 @@
     "totalProperties": "Total de Condomínios",
     "totalUnits": "Total de Frações",
     "collectionRate": "Taxa de cobrança",
-    "outstandingPayments": "Pagamentos fora de prazo",
+    "outstandingPayments": "Pagamentos em atraso",
     "addedThisMonth": "+2 este mês",
     "occupancy": "95% ocupado",
     "occupancyDynamic": "{rate}% ocupado",

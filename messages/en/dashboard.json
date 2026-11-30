@@ -5,7 +5,7 @@
     "totalProperties": "Total Properties",
     "totalUnits": "Total Units",
     "collectionRate": "Collection Rate",
-    "outstandingPayments": "Outstanding Payments",
+    "outstandingPayments": "Overdue Payments",
     "addedThisMonth": "+2 this month",
     "occupancy": "95% occupied",
     "occupancyDynamic": "{rate}% occupied",
