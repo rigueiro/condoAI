@@ -8,6 +8,8 @@ import { useFormatCurrency } from "@/hooks/use-format-currency";
 import Header from "@/components/ui/header";
 import Breadcrumb from "@/components/ui/breadcrumb";
 import Icon from "@/components/icon";
+import Button from "@/components/ui/button";
+import ActionMenu, { type ActionMenuItem } from "@/components/ui/action-menu";
 import Image from "@/components/image";
 import RecordPaymentModal from "@/app/[locale]/payment-tracking/components/record-payment-modal";
 import OwnerModal, { type OwnerFormSave } from "../components/owner-modal";
@@ -35,9 +37,6 @@ import {
   type RecordPaymentInput,
   visibleAgreementForOwner,
 } from "@/lib/collections";
-
-const ACTION_CLASS =
-  "w-full flex items-center px-3 py-2.5 text-sm text-text-secondary hover:text-text-primary hover:bg-secondary-50 rounded-lg transition-smooth";
 
 function OwnerDetailPage() {
   const t = useTranslations("ownersManagement.detail");
@@ -73,16 +72,16 @@ function OwnerDetailPage() {
   const [isCertificateOpen, setIsCertificateOpen] = useState(false);
   const [isTransferOpen, setIsTransferOpen] = useState(false);
   const [isAgreementOpen, setIsAgreementOpen] = useState(false);
-  const [flash, setFlash] = useState<{ message: string; tone: ToastTone } | null>(
-    null,
-  );
+  const [flash, setFlash] = useState<{
+    message: string;
+    tone: ToastTone;
+  } | null>(null);
   const [viewingReceipt, setViewingReceipt] = useState<AccountReceipt | null>(
     null,
   );
 
   const row = useMemo(
-    () =>
-      id ? ownersWithBalances.find((o) => o.owner.id === id) : undefined,
+    () => (id ? ownersWithBalances.find((o) => o.owner.id === id) : undefined),
     [id, ownersWithBalances],
   );
 
@@ -239,6 +238,49 @@ function OwnerDetailPage() {
     return result.ok;
   };
 
+  const menuItems: ActionMenuItem[] = [
+    ...(canCreateAgreement
+      ? [
+          {
+            icon: "Handshake",
+            label: t("paymentAgreement"),
+            onClick: () => setIsAgreementOpen(true),
+          },
+        ]
+      : []),
+    {
+      icon: "PlusCircle",
+      label: t("addCharge"),
+      onClick: () => setIsChargeOpen(true),
+    },
+    {
+      icon: "ScrollText",
+      label: t("issueCertificate"),
+      onClick: () => setIsCertificateOpen(true),
+    },
+    {
+      icon: "ArrowRightLeft",
+      label: t("transfer"),
+      onClick: () => setIsTransferOpen(true),
+    },
+    {
+      icon: "Printer",
+      label: t("printExtract"),
+      onClick: () => window.print(),
+    },
+    {
+      icon: "Edit2",
+      label: t("editOwner"),
+      onClick: () => setIsEditModalOpen(true),
+    },
+    {
+      icon: "Receipt",
+      label: t("allPayments"),
+      href: "/payment-tracking",
+      separated: true,
+    },
+  ];
+
   return (
     <div className="min-h-screen bg-background">
       <div className="print-chrome">
@@ -250,23 +292,23 @@ function OwnerDetailPage() {
           <div className="print-chrome">
             <Breadcrumb />
 
-            <div className="mb-8">
-              <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-                <div className="w-16 h-16 rounded-full overflow-hidden bg-secondary-100 shrink-0">
+            <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+              <div className="flex min-w-0 items-start gap-4">
+                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full bg-secondary-100">
                   <Image
                     src={row.avatar || ""}
                     alt={owner.fullName}
-                    className="w-full h-full object-cover"
+                    className="h-full w-full object-cover"
                   />
                 </div>
-                <div className="flex-1">
-                  <div className="flex flex-wrap items-center gap-3 mb-1">
-                    <h1 className="text-3xl font-semibold tracking-tight text-text-primary">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h1 className="text-2xl font-semibold tracking-tight text-text-primary sm:text-3xl">
                       {owner.fullName}
                     </h1>
                     {getPaymentStatusBadge(row.paymentStatus)}
                   </div>
-                  <p className="text-text-secondary">
+                  <p className="mt-1 text-sm text-text-secondary">
                     {row.occupancies.length > 0
                       ? t("unitProperty", {
                           unit: row.unitLabel,
@@ -274,49 +316,51 @@ function OwnerDetailPage() {
                         })
                       : t("noFractions")}
                   </p>
-                  <p className="text-sm text-text-secondary mt-1">
-                    {owner.contacts.email}
-                  </p>
                 </div>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2">
+                <Button
+                  iconName="CreditCard"
+                  onClick={() => setIsRecordPaymentOpen(true)}
+                >
+                  {t("recordPayment")}
+                </Button>
+                <ActionMenu label={t("moreActions")} items={menuItems} />
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-8 print:block">
-            <div className="xl:col-span-2 space-y-8 print:space-y-0">
-              <section className="bg-surface rounded-lg border border-border-light p-6 print-chrome">
-                <h2 className="text-lg font-semibold text-text-primary mb-4">
-                  {t("balanceStatus")}
-                </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                  <div
-                    className={`rounded-lg p-4 ${balanceIsClear ? "bg-success-50" : "bg-error-50"}`}
-                  >
-                    <p className="text-sm text-text-secondary mb-1">
+          <div className="grid grid-cols-1 gap-6 print:block xl:grid-cols-3">
+            <div className="space-y-6 print:space-y-0 xl:col-span-2">
+              <section className="print-chrome rounded-lg border border-border-light bg-surface p-6">
+                <div className="flex flex-wrap items-end justify-between gap-6">
+                  <div>
+                    <p className="text-sm text-text-secondary">
                       {t("currentBalance")}
                     </p>
                     <p
-                      className={`text-2xl font-bold ${balanceIsClear ? "text-success" : "text-error"}`}
+                      className={`mt-1 text-4xl font-bold tabular-nums ${row.currentBalance > 0 ? "text-error" : "text-success"}`}
                     >
                       {formatCurrency(row.currentBalance)}
                     </p>
                   </div>
-                  <div className="rounded-lg p-4 bg-secondary-50">
-                    <p className="text-sm text-text-secondary mb-1">
-                      {t("paymentStatus")}
-                    </p>
-                    <div className="mt-1">
-                      {getPaymentStatusBadge(row.paymentStatus)}
+                  <dl className="flex gap-8 text-sm">
+                    <div>
+                      <dt className="text-text-secondary">
+                        {t("lastPayment")}
+                      </dt>
+                      <dd className="mt-0.5 font-medium text-text-primary">
+                        {row.lastPayment || "—"}
+                      </dd>
                     </div>
-                  </div>
-                  <div className="rounded-lg p-4 bg-secondary-50">
-                    <p className="text-sm text-text-secondary mb-1">
-                      {t("lastPayment")}
-                    </p>
-                    <p className="text-lg font-semibold text-text-primary">
-                      {row.lastPayment || "—"}
-                    </p>
-                  </div>
+                    <div>
+                      <dt className="text-text-secondary">{t("monthlyFee")}</dt>
+                      <dd className="mt-0.5 font-medium tabular-nums text-text-primary">
+                        {formatCurrency(owner.monthlyQuota)}
+                      </dd>
+                    </div>
+                  </dl>
                 </div>
               </section>
 
@@ -337,188 +381,112 @@ function OwnerDetailPage() {
                 unitLabel={row.unitLabel}
                 condominiumName={row.condominiumName}
                 onReceiptClick={(receiptId) => {
-                  const receipt = receipts.find((item) => item.id === receiptId);
+                  const receipt = receipts.find(
+                    (item) => item.id === receiptId,
+                  );
                   if (receipt) setViewingReceipt(receipt);
                 }}
               />
             </div>
 
-            <div className="xl:col-span-1 space-y-6 print-chrome">
-              <div className="bg-surface rounded-lg border border-border-light p-6">
-                <h3 className="text-lg font-semibold text-text-primary mb-4">
-                  {t("ownerInfo")}
-                </h3>
-                <dl className="space-y-3 text-sm">
-                  <div>
-                    <dt className="text-text-secondary">{t("email")}</dt>
-                    <dd className="font-medium text-text-primary break-all">
-                      {owner.contacts.email}
-                    </dd>
-                  </div>
-                  {owner.contacts.phone && (
+            <aside className="print-chrome space-y-6 xl:col-span-1">
+              <div className="space-y-5 rounded-lg border border-border-light bg-surface p-6">
+                <div>
+                  <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-secondary">
+                    {t("contactSection")}
+                  </h2>
+                  <dl className="space-y-3 text-sm">
                     <div>
-                      <dt className="text-text-secondary">{t("phone")}</dt>
-                      <dd className="font-medium text-text-primary">
-                        {owner.contacts.phone}
+                      <dt className="text-text-secondary">{t("email")}</dt>
+                      <dd className="break-all font-medium text-text-primary">
+                        {owner.contacts.email}
                       </dd>
                     </div>
-                  )}
-                  {owner.taxId && (
-                    <div>
-                      <dt className="text-text-secondary">{t("taxId")}</dt>
-                      <dd className="font-medium text-text-primary">
-                        {owner.taxId}
-                      </dd>
-                    </div>
-                  )}
-                  {owner.contacts.mailingAddress && (
-                    <div>
-                      <dt className="text-text-secondary">
-                        {t("emergencyContact")}
-                      </dt>
-                      <dd className="font-medium text-text-primary">
-                        {owner.contacts.mailingAddress}
-                      </dd>
-                    </div>
-                  )}
-                  {row.occupancies.length > 0 ? (
-                    row.occupancies.map((item) => (
-                      <div key={`${item.unitId}-${item.role}`}>
+                    {owner.contacts.phone && (
+                      <div>
+                        <dt className="text-text-secondary">{t("phone")}</dt>
+                        <dd className="font-medium text-text-primary">
+                          {owner.contacts.phone}
+                        </dd>
+                      </div>
+                    )}
+                    {owner.contacts.mailingAddress && (
+                      <div>
                         <dt className="text-text-secondary">
-                          {item.unitLabel}
-                          {item.role !== "owner"
-                            ? ` · ${tRole(item.role)}`
-                            : ""}
+                          {t("mailingAddress")}
                         </dt>
-                        <dd>
+                        <dd className="font-medium text-text-primary">
+                          {owner.contacts.mailingAddress}
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                </div>
+
+                <div className="border-t border-border-light pt-5">
+                  <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-secondary">
+                    {t("unitsSection")}
+                  </h2>
+                  {row.occupancies.length > 0 ? (
+                    <ul className="space-y-3 text-sm">
+                      {row.occupancies.map((item) => (
+                        <li key={`${item.unitId}-${item.role}`}>
+                          <p className="font-medium text-text-primary">
+                            {item.unitLabel}
+                            {item.role !== "owner" && (
+                              <span className="ml-2 font-normal text-text-secondary">
+                                {tRole(item.role)}
+                              </span>
+                            )}
+                          </p>
                           <Link
                             href={`/properties-management/${item.condominiumId}`}
-                            className="font-medium text-primary hover:underline"
+                            className="text-primary hover:underline"
                           >
                             {item.condominiumName}
                           </Link>
-                        </dd>
-                      </div>
-                    ))
+                        </li>
+                      ))}
+                    </ul>
                   ) : (
-                    <div>
-                      <dt className="text-text-secondary">{t("unit")}</dt>
-                      <dd className="font-medium text-text-primary">—</dd>
-                    </div>
+                    <p className="text-sm text-text-secondary">
+                      {t("noFractions")}
+                    </p>
                   )}
                   {row.unitPermillage > 0 && (
-                    <div>
-                      <dt className="text-text-secondary">{t("permillage")}</dt>
-                      <dd className="font-medium text-text-primary">
+                    <p className="mt-3 text-sm text-text-secondary">
+                      {t("permillage")}
+                      {": "}
+                      <span className="font-medium text-text-primary">
                         {row.unitPermillage}‰
+                      </span>
+                    </p>
+                  )}
+                </div>
+
+                <div className="border-t border-border-light pt-5">
+                  <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-secondary">
+                    {t("accountSection")}
+                  </h2>
+                  <dl className="space-y-3 text-sm">
+                    {owner.taxId && (
+                      <div>
+                        <dt className="text-text-secondary">{t("taxId")}</dt>
+                        <dd className="font-medium text-text-primary">
+                          {owner.taxId}
+                        </dd>
+                      </div>
+                    )}
+                    <div>
+                      <dt className="text-text-secondary">{t("joinDate")}</dt>
+                      <dd className="font-medium text-text-primary">
+                        {joinDate}
                       </dd>
                     </div>
-                  )}
-                  <div>
-                    <dt className="text-text-secondary">{t("joinDate")}</dt>
-                    <dd className="font-medium text-text-primary">
-                      {joinDate}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-text-secondary">{t("monthlyFee")}</dt>
-                    <dd className="font-medium text-text-primary">
-                      {formatCurrency(owner.monthlyQuota)}
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-
-              <div className="bg-surface rounded-lg border border-border-light p-6 sticky top-32">
-                <h3 className="text-lg font-semibold text-text-primary mb-4">
-                  {t("quickActions")}
-                </h3>
-                <div className="space-y-2">
-                  {(
-                    [
-                      {
-                        icon: "CreditCard",
-                        label: t("recordPayment"),
-                        onClick: () => setIsRecordPaymentOpen(true),
-                      },
-                      ...(canCreateAgreement
-                        ? [
-                            {
-                              icon: "Handshake",
-                              label: t("paymentAgreement"),
-                              onClick: () => setIsAgreementOpen(true),
-                            },
-                          ]
-                        : []),
-                      {
-                        icon: "PlusCircle",
-                        label: t("addCharge"),
-                        onClick: () => setIsChargeOpen(true),
-                      },
-                      {
-                        icon: "ScrollText",
-                        label: t("issueCertificate"),
-                        onClick: () => setIsCertificateOpen(true),
-                      },
-                      {
-                        icon: "ArrowRightLeft",
-                        label: t("transfer"),
-                        onClick: () => setIsTransferOpen(true),
-                      },
-                      {
-                        icon: "Printer",
-                        label: t("printExtract"),
-                        onClick: () => window.print(),
-                      },
-                      {
-                        icon: "Edit2",
-                        label: t("editOwner"),
-                        onClick: () => setIsEditModalOpen(true),
-                      },
-                    ] as const
-                  ).map((action) => (
-                    <button
-                      key={action.label}
-                      type="button"
-                      onClick={action.onClick}
-                      className={ACTION_CLASS}
-                    >
-                      <Icon
-                        name={action.icon}
-                        size={16}
-                        className="mr-2 shrink-0"
-                      />
-                      {action.label}
-                    </button>
-                  ))}
-                  <Link
-                    href={`/properties-management/${row.condominiumId}`}
-                    className={ACTION_CLASS}
-                  >
-                    <Icon
-                      name="Building2"
-                      size={16}
-                      className="mr-2 shrink-0"
-                    />
-                    {t("viewProperty")}
-                  </Link>
-                  <Link
-                    href="/payment-tracking"
-                    className={ACTION_CLASS}
-                  >
-                    <Icon name="Receipt" size={16} className="mr-2 shrink-0" />
-                    {t("allPayments")}
-                  </Link>
+                  </dl>
                 </div>
-                <Link
-                  href="/owners-management"
-                  className="mt-6 inline-flex items-center space-x-2 text-primary hover:underline text-sm font-medium"
-                >
-                  <Icon name="ArrowLeft" size={16} />
-                  <span>{t("backToList")}</span>
-                </Link>
               </div>
-            </div>
+            </aside>
           </div>
         </div>
       </main>
@@ -539,7 +507,8 @@ function OwnerDetailPage() {
         onSubmit={handleRecordPayment}
         initialValues={{
           ownerId: owner.id,
-          amount: row.currentBalance > 0 ? row.currentBalance : owner.monthlyQuota,
+          amount:
+            row.currentBalance > 0 ? row.currentBalance : owner.monthlyQuota,
         }}
       />
 
