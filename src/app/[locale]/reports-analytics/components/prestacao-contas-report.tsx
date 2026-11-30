@@ -178,6 +178,9 @@ function PrestacaoContasReport({ report }: Props) {
               <thead className="bg-secondary-50">
                 <tr>
                   <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-text-secondary">
+                    {t("bank.account")}
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-text-secondary">
                     {t("bank.bank")}
                   </th>
                   <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-text-secondary">
@@ -191,6 +194,11 @@ function PrestacaoContasReport({ report }: Props) {
               <tbody className="divide-y divide-border-light">
                 {report.bankAccounts.map((account) => (
                   <tr key={account.iban} className="hover:bg-secondary-50">
+                    <td className="px-4 py-3 text-sm text-text-primary">
+                      {account.purpose === "other"
+                        ? account.purposeLabel
+                        : t(`bank.purposes.${account.purpose}`)}
+                    </td>
                     <td className="px-4 py-3 text-sm text-text-primary">
                       {account.bank}
                     </td>
@@ -206,7 +214,7 @@ function PrestacaoContasReport({ report }: Props) {
               <tfoot className="bg-secondary-50">
                 <tr>
                   <td
-                    colSpan={2}
+                    colSpan={3}
                     className="px-4 py-3 text-sm font-semibold text-text-primary"
                   >
                     {t("bank.total")}

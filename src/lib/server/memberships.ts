@@ -19,6 +19,7 @@ import { buildExtract } from "@/lib/collections/ledger";
 import type { LedgerMovement } from "@/lib/collections/types";
 import type { OwnerQuota } from "@/lib/collections/quota-progress";
 import { formatPortugueseAddress } from "@/lib/address";
+import { compareBankAccounts } from "@/lib/finance/bank-accounts";
 import { occupanciesForOwner } from "@/lib/portfolio/occupancy";
 import { DEMO_EMAIL } from "@/lib/auth/constants";
 import type { Portfolio } from "@/lib/portfolio/types";
@@ -700,15 +701,15 @@ export function portalCondominium(
 
   const bankAccounts: PortalBankAccount[] = getFinance(membership.hostEmail)
     .accounts.filter((account) => account.condominiumId === condominiumId)
+    .filter((account) => account.bank.trim() || account.iban.trim())
+    .sort(compareBankAccounts)
     .map((account) => ({
       bank: account.bank.trim(),
       iban: account.iban.trim(),
-    }))
-    .filter((account) => account.bank || account.iban)
-    .sort(
-      (a, b) =>
-        a.bank.localeCompare(b.bank, "pt") || a.iban.localeCompare(b.iban, "pt"),
-    );
+      balance: account.currentBalance,
+      purpose: account.purpose,
+      purposeLabel: account.purposeLabel,
+    }));
 
   return {
     condominium: {

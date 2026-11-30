@@ -80,12 +80,18 @@ export interface AnnualBudget {
     status: 'draft' | 'approved';
 }
 
+export type BankAccountPurpose = "current" | "reserve" | "other";
+
 export interface BankAccount {
     id: string;
     condominiumId: string;
     bank: string;
     iban: string;
     currentBalance: number;
+    /** current = operating account, reserve = fundo de reserva, other = a named account. */
+    purpose: BankAccountPurpose;
+    /** Why this account exists. Required when purpose is "other". */
+    purposeLabel: string | null;
 }
 
 export interface QuotaPayment {

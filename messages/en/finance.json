@@ -43,6 +43,7 @@
     "category": "Category",
     "supplier": "Supplier",
     "bank": "Bank",
+    "account": "Account",
     "iban": "IBAN",
     "balance": "Balance",
     "actions": "Actions",
@@ -53,6 +54,11 @@
   "status": {
     "draft": "Draft",
     "approved": "Approved"
+  },
+  "accountPurposes": {
+    "current": "Current account",
+    "reserve": "Reserve fund",
+    "other": "Other account"
   },
   "kinds": {
     "budget": "Budget",
@@ -87,6 +93,9 @@
     "supplierPlaceholder": "Company name on invoice",
     "supplierHint": "Pick a vendor above or enter a one-off supplier name.",
     "bank": "Bank",
+    "purpose": "Account type",
+    "purposeLabel": "Purpose",
+    "purposeHint": "Say what this account is for, for example a building project.",
     "iban": "IBAN",
     "balance": "Current balance",
     "cancel": "Cancel",
@@ -102,7 +111,8 @@
       "supplierRequired": "Select a vendor or enter a supplier name.",
       "bankRequired": "Enter a bank name.",
       "ibanRequired": "Enter an IBAN.",
-      "balanceRequired": "Enter the current balance."
+      "balanceRequired": "Enter the current balance.",
+      "purposeLabelRequired": "Enter what this account is for."
     }
   },
   "flash": {

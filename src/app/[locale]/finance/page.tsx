@@ -22,7 +22,9 @@ import ExtraordinaryQuotaModal from "./components/extraordinary-quota-modal";
 import FinanceModal, {
   type FinanceRecord,
 } from "./components/finance-modal";
+import { compareBankAccounts } from "@/lib/finance/bank-accounts";
 import { useExpenseCategoryLabel } from "@/lib/finance/category-label";
+import type { BankAccount } from "@/types";
 import RecordsTable from "./components/records-table";
 
 function filterBySearch<T>(
@@ -128,14 +130,23 @@ function FinancePage() {
     );
   }, [expenses, searchLower, tab, nameOf, expenseSupplierLabel, categoryLabel]);
 
+  const accountPurposeLabel = useCallback(
+    (account: BankAccount) =>
+      account.purpose === "other"
+        ? (account.purposeLabel ?? "")
+        : t(`accountPurposes.${account.purpose}`),
+    [t],
+  );
+
   const filteredAccounts = useMemo(() => {
     if (tab !== "bank") return accounts;
     return filterBySearch(
       accounts,
       searchLower,
-      (a) => `${a.bank} ${a.iban} ${nameOf(a.condominiumId)}`,
-    );
-  }, [accounts, searchLower, tab, nameOf]);
+      (a) =>
+        `${accountPurposeLabel(a)} ${a.bank} ${a.iban} ${nameOf(a.condominiumId)}`,
+    ).sort(compareBankAccounts);
+  }, [accounts, searchLower, tab, nameOf, accountPurposeLabel]);
 
   const filteredExtras = useMemo(() => {
     if (tab !== "extraordinary") return extraordinaryQuotas;
@@ -466,17 +477,19 @@ function FinancePage() {
               headers={[
                 t("table.condominium"),
                 t("table.bank"),
+                t("table.account"),
                 t("table.iban"),
                 t("table.balance"),
                 t("table.actions"),
               ]}
-              colSpan={5}
+              colSpan={6}
               empty={filteredAccounts.length === 0}
             >
               {filteredAccounts.map((a) => (
                 <tr key={a.id}>
                   <td className="px-4 py-3">{nameOf(a.condominiumId)}</td>
                   <td className="px-4 py-3">{a.bank}</td>
+                  <td className="px-4 py-3">{accountPurposeLabel(a)}</td>
                   <td className="px-4 py-3 font-mono text-xs text-text-secondary">
                     {a.iban}
                   </td>

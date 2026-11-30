@@ -214,6 +214,17 @@ export function withDemoExtraordinaryPayments(
   return { ...state, receipts, receiptSeqByYear };
 }
 
+/** Adds demo bank accounts that a saved ledger does not have yet. */
+export function withDemoBankAccounts(state: FinanceState): FinanceState {
+  const have = new Set(state.accounts.map((account) => account.id));
+  const missing = mockBankAccounts.filter((account) => !have.has(account.id));
+  if (missing.length === 0) return state;
+  return {
+    ...state,
+    accounts: [...state.accounts, ...missing.map((account) => ({ ...account }))],
+  };
+}
+
 export function buildDemoFinance(): FinanceState {
   return {
     budgets: mockAnnualBudgets.map((b) => ({

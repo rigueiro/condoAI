@@ -77,6 +77,10 @@
     "bankAccounts": "Contas bancárias",
     "bankEmpty": "Ainda não há contas bancárias registadas.",
     "bankUnknown": "Conta bancária",
+    "accountPurposes": {
+      "current": "Conta corrente",
+      "reserve": "Fundo de reserva"
+    },
     "copyIban": "Copiar IBAN",
     "copied": "Copiado"
   },

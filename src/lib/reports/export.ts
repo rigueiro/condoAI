@@ -44,7 +44,7 @@ export function exportPrestacaoCsv(report: PrestacaoReport): void {
       ]),
       ...report.bankAccounts.map((row) => [
         "bank",
-        `${row.bank} ${row.iban}`,
+        `${row.purposeLabel ?? row.purpose} ${row.bank} ${row.iban}`,
         row.balance,
       ]),
       ...report.extraordinary.map((row) => [

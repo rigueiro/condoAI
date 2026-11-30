@@ -7,6 +7,7 @@ import {
   addChargesToState,
   normalizeLedger,
 } from "@/lib/collections/ledger";
+import { normalizeBankAccount } from "@/lib/finance/bank-accounts";
 import { normalizeAnnualBudget } from "@/lib/finance/budget";
 import {
   allocateExtraordinary,
@@ -30,7 +31,7 @@ import {
   type IssueExtraordinaryInput,
 } from "@/lib/finance/types";
 import { getCollections } from "./collections";
-import { buildDemoFinance } from "./demo";
+import { buildDemoFinance, withDemoBankAccounts } from "./demo";
 import { getPortfolio } from "./portfolio";
 import { readStore, updateStore, writeStore } from "./store";
 
@@ -62,7 +63,9 @@ function normalizeFinance(parsed: FinanceState): FinanceState {
           vendorId: expense.vendorId ?? null,
         }))
       : [],
-    accounts: Array.isArray(parsed.accounts) ? parsed.accounts : [],
+    accounts: Array.isArray(parsed.accounts)
+      ? parsed.accounts.map(normalizeBankAccount)
+      : [],
     extraordinaryQuotas: Array.isArray(parsed.extraordinaryQuotas)
       ? parsed.extraordinaryQuotas.map(normalizeExtraordinary)
       : [],
@@ -76,7 +79,17 @@ function loadFinance(email: string): {
   const key = email.trim().toLowerCase();
   const existing = readStore().finance[key];
   if (existing) {
-    return { key, state: normalizeFinance(existing) };
+    let state = normalizeFinance(existing);
+    if (isDemoEmail(key)) {
+      const next = withDemoBankAccounts(state);
+      if (next !== state) {
+        const store = readStore();
+        store.finance[key] = next;
+        writeStore(store);
+        state = next;
+      }
+    }
+    return { key, state };
   }
   if (isDemoEmail(key)) {
     return { key, state: buildDemoFinance() };

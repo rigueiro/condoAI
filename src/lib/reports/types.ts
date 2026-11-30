@@ -81,7 +81,13 @@ export type PrestacaoReport = {
   expensesByCategory: CategoryAmount[];
   expenseTotal: number;
   variance: number;
-  bankAccounts: { bank: string; iban: string; balance: number }[];
+  bankAccounts: {
+    bank: string;
+    iban: string;
+    balance: number;
+    purpose: "current" | "reserve" | "other";
+    purposeLabel: string | null;
+  }[];
   bankTotal: number;
   extraordinary: {
     id: string;

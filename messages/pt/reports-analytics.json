@@ -85,7 +85,12 @@
     },
     "bank": {
       "title": "Contas bancárias",
+      "account": "Conta",
       "bank": "Banco",
+      "purposes": {
+        "current": "Conta corrente",
+        "reserve": "Fundo de reserva"
+      },
       "iban": "IBAN",
       "balance": "Saldo",
       "total": "Saldo total",

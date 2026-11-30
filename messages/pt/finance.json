@@ -43,6 +43,7 @@
     "category": "Categoria",
     "supplier": "Fornecedor",
     "bank": "Banco",
+    "account": "Conta",
     "iban": "IBAN",
     "balance": "Saldo",
     "actions": "Ações",
@@ -53,6 +54,11 @@
   "status": {
     "draft": "Rascunho",
     "approved": "Aprovado"
+  },
+  "accountPurposes": {
+    "current": "Conta corrente",
+    "reserve": "Fundo de reserva",
+    "other": "Outra conta"
   },
   "kinds": {
     "budget": "Orçamento",
@@ -87,6 +93,9 @@
     "supplierPlaceholder": "Nome na fatura",
     "supplierHint": "Escolha um fornecedor acima ou indique um fornecedor pontual.",
     "bank": "Banco",
+    "purpose": "Tipo de conta",
+    "purposeLabel": "Finalidade",
+    "purposeHint": "Indique para que serve esta conta, por exemplo uma obra.",
     "iban": "IBAN",
     "balance": "Saldo atual",
     "cancel": "Cancelar",
@@ -102,7 +111,8 @@
       "supplierRequired": "Selecione um fornecedor ou indique o nome do fornecedor.",
       "bankRequired": "Indique o banco.",
       "ibanRequired": "Indique o IBAN.",
-      "balanceRequired": "Indique o saldo atual."
+      "balanceRequired": "Indique o saldo atual.",
+      "purposeLabelRequired": "Indique a finalidade desta conta."
     }
   },
   "flash": {

@@ -5,12 +5,21 @@ import { useTranslations } from "next-intl";
 import Icon from "@/components/icon";
 import Select from "@/components/ui/select";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
-import type { AnnualBudget, BankAccount, Expense } from "@/types";
+import type {
+  AnnualBudget,
+  BankAccount,
+  BankAccountPurpose,
+  Expense,
+} from "@/types";
 import {
   normalizeAnnualBudget,
   summarizeBudget,
   type FinanceKind,
 } from "@/lib/finance";
+import {
+  BANK_ACCOUNT_PURPOSES,
+  isBankAccountPurpose,
+} from "@/lib/finance/bank-accounts";
 import { useExpenseCategoryCodec } from "@/lib/finance/category-label";
 import { useOperations, VendorSelectField } from "@/lib/operations";
 
@@ -125,6 +134,14 @@ function FinanceModal({
   const [balance, setBalance] = useState(
     record?.kind === "bank" ? String(record.data.currentBalance) : "",
   );
+  const [purpose, setPurpose] = useState<BankAccountPurpose>(
+    record?.kind === "bank" && isBankAccountPurpose(record.data.purpose)
+      ? record.data.purpose
+      : "current",
+  );
+  const [purposeLabel, setPurposeLabel] = useState(
+    record?.kind === "bank" ? (record.data.purposeLabel ?? "") : "",
+  );
   const [errors, setErrors] = useState<Errors>({});
 
   const budgetPreview = useMemo(() => {
@@ -171,6 +188,9 @@ function FinanceModal({
       if (!iban.trim()) next.iban = t("modal.validation.ibanRequired");
       if (!balance.trim() || Number.isNaN(Number(balance))) {
         next.balance = t("modal.validation.balanceRequired");
+      }
+      if (purpose === "other" && !purposeLabel.trim()) {
+        next.purposeLabel = t("modal.validation.purposeLabelRequired");
       }
     }
 
@@ -225,6 +245,8 @@ function FinanceModal({
         bank: bank.trim(),
         iban: iban.trim(),
         currentBalance: Number(balance),
+        purpose,
+        purposeLabel: purpose === "other" ? purposeLabel.trim() : null,
       },
     });
   };
@@ -479,6 +501,47 @@ function FinanceModal({
 
           {kind === "bank" && (
             <>
+              <div>
+                <label className={labelClass} htmlFor="bank-purpose">
+                  {t("modal.purpose")}
+                </label>
+                <select
+                  id="bank-purpose"
+                  className={fieldClass}
+                  value={purpose}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    if (isBankAccountPurpose(next)) setPurpose(next);
+                  }}
+                >
+                  {BANK_ACCOUNT_PURPOSES.map((item) => (
+                    <option key={item} value={item}>
+                      {t(`accountPurposes.${item}`)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {purpose === "other" && (
+                <div>
+                  <label className={labelClass} htmlFor="bank-purpose-label">
+                    {t("modal.purposeLabel")}
+                  </label>
+                  <input
+                    id="bank-purpose-label"
+                    className={fieldClass}
+                    value={purposeLabel}
+                    onChange={(e) => setPurposeLabel(e.target.value)}
+                  />
+                  <p className="mt-1 text-xs text-text-secondary">
+                    {t("modal.purposeHint")}
+                  </p>
+                  {errors.purposeLabel && (
+                    <p className="mt-1 text-xs text-error">
+                      {errors.purposeLabel}
+                    </p>
+                  )}
+                </div>
+              )}
               <div>
                 <label className={labelClass}>{t("modal.bank")}</label>
                 <input

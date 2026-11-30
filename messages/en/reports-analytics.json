@@ -85,7 +85,12 @@
     },
     "bank": {
       "title": "Bank accounts",
+      "account": "Account",
       "bank": "Bank",
+      "purposes": {
+        "current": "Current account",
+        "reserve": "Reserve fund"
+      },
       "iban": "IBAN",
       "balance": "Balance",
       "total": "Total balance",

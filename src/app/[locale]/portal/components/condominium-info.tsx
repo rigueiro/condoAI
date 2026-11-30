@@ -3,7 +3,17 @@
 import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import Icon from "@/components/icon";
-import type { PortalCondominiumInfo } from "@/lib/memberships";
+import { useFormatCurrency } from "@/hooks/use-format-currency";
+import type { PortalBankAccount, PortalCondominiumInfo } from "@/lib/memberships";
+
+function accountTitle(
+  account: PortalBankAccount,
+  labelFor: (purpose: "current" | "reserve") => string,
+  fallback: string,
+): string {
+  if (account.purpose === "other") return account.purposeLabel || fallback;
+  return labelFor(account.purpose);
+}
 
 function CopyIbanButton({ iban }: { iban: string }) {
   const t = useTranslations("portal.condominium");
@@ -67,6 +77,7 @@ export default function CondominiumInfo({
   info: PortalCondominiumInfo;
 }) {
   const t = useTranslations("portal.condominium");
+  const { formatCurrency } = useFormatCurrency();
 
   return (
     <section
@@ -99,15 +110,29 @@ export default function CondominiumInfo({
                 key={`${account.bank}-${account.iban}`}
                 className="rounded-lg border border-border-light bg-secondary-50/60 p-3.5"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-medium text-text-primary">
-                    {account.bank || t("bankUnknown")}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-text-primary">
+                      {accountTitle(
+                        account,
+                        (purpose) => t(`accountPurposes.${purpose}`),
+                        t("bankUnknown"),
+                      )}
+                    </p>
+                    <p className="mt-0.5 text-xs text-text-secondary">
+                      {account.bank || t("bankUnknown")}
+                    </p>
+                  </div>
+                  <p className="shrink-0 text-sm font-semibold tabular-nums text-text-primary">
+                    {formatCurrency(account.balance)}
                   </p>
-                  <CopyIbanButton iban={account.iban} />
                 </div>
-                <p className="mt-1.5 break-all font-mono text-xs tabular-nums text-text-secondary">
+                <p className="mt-2 break-all font-mono text-xs tabular-nums text-text-secondary">
                   {account.iban}
                 </p>
+                <div className="mt-2">
+                  <CopyIbanButton iban={account.iban} />
+                </div>
               </li>
             ))}
           </ul>

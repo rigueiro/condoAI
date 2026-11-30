@@ -7,6 +7,7 @@ import type {
   Unit,
 } from "@/types";
 import { roundCurrency } from "@/lib/quota";
+import { compareBankAccounts } from "@/lib/finance/bank-accounts";
 import { summarizeBudget } from "@/lib/finance/budget";
 import type { ExtraordinaryQuota } from "@/lib/finance/types";
 import { pickBudget } from "./budget";
@@ -95,10 +96,13 @@ export function buildPrestacaoReport(input: {
 
   const bankAccounts = accounts
     .filter((a) => a.condominiumId === condominium.id)
+    .sort(compareBankAccounts)
     .map((a) => ({
       bank: a.bank,
       iban: a.iban,
       balance: a.currentBalance,
+      purpose: a.purpose,
+      purposeLabel: a.purposeLabel,
     }));
   const bankTotal = roundCurrency(
     bankAccounts.reduce((sum, a) => sum + a.balance, 0),

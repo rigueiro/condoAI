@@ -144,6 +144,9 @@ export type PortalBudgetLine = {
 export type PortalBankAccount = {
   bank: string;
   iban: string;
+  balance: number;
+  purpose: "current" | "reserve" | "other";
+  purposeLabel: string | null;
 };
 
 /** Identifiers and payment accounts shown to portal members. */

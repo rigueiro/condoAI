@@ -685,7 +685,12 @@ export const mockCertificates: Certificate[] = [
   },
 ];
 
-/** Demo condo finance — expenses + bank; budgets above feed quotas and /finance. */
+/**
+ * Demo condo finance — expenses + bank; budgets above feed quotas and /finance.
+ * Jardins da Amoreira keeps the operating account, a reserve fund account, and
+ * a works account justified by the roof project. The other buildings only have
+ * an operating account until a reserve or a named account is opened.
+ */
 export const mockBankAccounts: BankAccount[] = [
   {
     id: "ba1",
@@ -693,6 +698,26 @@ export const mockBankAccounts: BankAccount[] = [
     bank: "Millennium BCP",
     iban: "PT50 0033 0000 4550 1234 5678 9",
     currentBalance: 48_320,
+    purpose: "current",
+    purposeLabel: null,
+  },
+  {
+    id: "ba1-reserve",
+    condominiumId: "1",
+    bank: "Millennium BCP",
+    iban: "PT50 0033 0000 4550 1234 5701 2",
+    currentBalance: 24_800,
+    purpose: "reserve",
+    purposeLabel: null,
+  },
+  {
+    id: "ba1-works",
+    condominiumId: "1",
+    bank: "Millennium BCP",
+    iban: "PT50 0033 0000 4550 1234 5702 5",
+    currentBalance: 9_400,
+    purpose: "other",
+    purposeLabel: "Obra de impermeabilização da cobertura",
   },
   {
     id: "ba2",
@@ -700,6 +725,8 @@ export const mockBankAccounts: BankAccount[] = [
     bank: "CGD",
     iban: "PT50 0035 0651 0000 9876 5432 1",
     currentBalance: 72_150,
+    purpose: "current",
+    purposeLabel: null,
   },
   {
     id: "ba3",
@@ -707,6 +734,8 @@ export const mockBankAccounts: BankAccount[] = [
     bank: "Novo Banco",
     iban: "PT50 0007 0000 1234 5678 9012 3",
     currentBalance: 18_940,
+    purpose: "current",
+    purposeLabel: null,
   },
   {
     id: "ba4",
@@ -714,6 +743,8 @@ export const mockBankAccounts: BankAccount[] = [
     bank: "Santander",
     iban: "PT50 0018 0003 4567 8901 2345 6",
     currentBalance: 95_600,
+    purpose: "current",
+    purposeLabel: null,
   },
   {
     id: "ba5",
@@ -721,6 +752,8 @@ export const mockBankAccounts: BankAccount[] = [
     bank: "ActivoBank",
     iban: "PT50 0023 0000 1111 2222 3333 4",
     currentBalance: 12_480,
+    purpose: "current",
+    purposeLabel: null,
   },
 ];
 

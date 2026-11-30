@@ -39,7 +39,7 @@ function reading(overrides: {
 }
 
 describe("buildExerciseReading", () => {
-  it("reads Jardins da Amoreira in November 2026 as on track, with the roof work in progress", () => {
+  it("reads Jardins da Amoreira in November 2026 as behind on collection, with the roof work in progress", () => {
     const result = buildExerciseReading({
       condominiumId: "1",
       year: 2026,
@@ -52,10 +52,10 @@ describe("buildExerciseReading", () => {
       works: mockWorksState().projects,
     });
 
-    expect(result.verdict).toBe("onTrack");
+    expect(result.verdict).toBe("collectionLate");
     expect(result.budgetStatus).toBe("approved");
-    expect(result.collectionRate).toBeGreaterThanOrEqual(90);
-    expect(result.collectionRate).toBeLessThan(100);
+    expect(result.collectionRate).toBeLessThan(90);
+    expect(result.collectionRate).toBeGreaterThan(0);
     expect(result.spendPace).toBeGreaterThan(0.8);
     expect(result.spendPace).toBeLessThanOrEqual(1.1);
     expect(result.extra).toEqual({
