@@ -37,6 +37,7 @@ Run through it for every changed route, link, or action:
 - [ ] Portal link added in portal-links.ts (not just in the tab bar or palette), with `needsOwner` if it needs an extract
 - [ ] Owners (residents/tenants) can comment only on their own occurrences (`canPortalComment`)
 - [ ] Error path: forbidden -> 403 via the `forbidden` code, not 400 or 500
+- [ ] Any `'use server'` action calls requireManagerAccess(...) first
 ```
 
 ## How to find gaps
@@ -48,6 +49,9 @@ rg --files-without-match "requireManagerAccess|requireSessionEmail|requireWorksp
 # Which action each route enforces
 rg -n 'requireManagerAccess\("' src/app/api
 
+# Server actions are public POST endpoints too; each one needs its own guard
+rg -l "use server" src
+
 # Routes using only a session check (should be portal or self-service routes)
 rg -l "requireSessionEmail" src/app/api
 ```
@@ -55,6 +59,17 @@ rg -l "requireSessionEmail" src/app/api
 With the pattern above, the routes that remain are expected to be the public ones: `auth/login`, `auth/signup`, `auth/forgot-password`, `playground`, and `playground/enter`. Anything else showing up is a finding, unless it's a new public or token-based route that does its own check (confirm in the code).
 
 At the time of writing, every manager data route uses `requireManagerAccess`, and every `/api/portal/*` route uses `requireSessionEmail` (membership is checked in `src/lib/server/memberships.ts`).
+
+## Patterns that look like gaps but aren't
+
+- `compliance` and `portfolio` `PATCH` call `requireManagerAccess()` with no action, then look the body's `action` up in a `PATCH_PERMISSION` map and throw `forbidden` for unmapped actions. This is the multi-action pattern; verify every `case` in the switch has a map entry.
+- `/api/portal/*` routes call `requireSessionEmail()` only; the real check is inside `src/lib/server/memberships.ts` (`requireMembership` + `canPortal`). Audit that file, not the route.
+
+## Known risks to keep in mind
+
+- Condominium ids are client-supplied (`POST /api/condominiums` takes `condominium.id`), and `requireMembership` finds a membership by `condominiumId` alone across all hosts. Two hosts using the same id (demo ids are `"1"`..`"5"`) make a member's portal resolve to the first match. Prefer scoping by `hostEmail` + `condominiumId` and generating ids server-side.
+- `activateAndList` turns any `invited` membership into `active` on the member's first portal call, so an invite takes effect without the invitee accepting it.
+- Manager pages hide nav links by permission, but pages themselves don't redirect when the role lacks read access; they rely on the API returning 403.
 
 ## Manual verification
 
