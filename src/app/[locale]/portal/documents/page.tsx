@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { openComplianceDocument } from "@/lib/compliance/files";
 import type { PortalDocument } from "@/lib/memberships";
 import PortalShell from "../components/portal-shell";
+import PageState from "../components/page-state";
 import { usePortalCondo, usePortalFetch } from "../components/use-portal-condo";
 
 type DocumentsResponse = {
@@ -25,13 +26,11 @@ export default function PortalDocumentsPage() {
       subtitle={t("documents.subtitle")}
     >
       {loading ? (
-        <p className="text-sm text-text-secondary">{t("loading")}</p>
+        <PageState kind="loading" />
       ) : error ? (
-        <p className="text-sm text-error">{t("loadError")}</p>
+        <PageState kind="error" />
       ) : !data?.documents.length ? (
-        <p className="rounded-lg border border-border-light bg-surface px-6 py-10 text-center text-sm text-text-secondary">
-          {t("documents.empty")}
-        </p>
+        <PageState kind="empty" message={t("documents.empty")} />
       ) : (
         <ul className="divide-y divide-border-light rounded-lg border border-border-light bg-surface">
           {data.documents.map((doc) => (

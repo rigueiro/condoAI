@@ -6,12 +6,9 @@ import Header from "@/components/ui/header";
 import Breadcrumb from "@/components/ui/breadcrumb";
 import Select from "@/components/ui/select";
 import { Link, usePathname } from "@/i18n/navigation";
-import {
-  canPortal,
-  roleDisplayKey,
-  useMemberships,
-} from "@/lib/memberships";
+import { canPortal, roleDisplayKey, useMemberships } from "@/lib/memberships";
 import { usePortalCondo } from "./use-portal-condo";
+import PageState from "./page-state";
 
 type Props = {
   children: ReactNode;
@@ -74,28 +71,30 @@ function PortalShell({ children, title, subtitle }: Props) {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="mx-auto max-w-5xl px-6 py-8">
+      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
         <Breadcrumb />
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="text-3xl font-semibold tracking-tight text-text-primary">{title}</h1>
-            {subtitle && (
-              <p className="mt-1 text-sm text-text-secondary">{subtitle}</p>
-            )}
+
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
             {selected && (
-              <p className="mt-2 text-sm text-text-secondary">
+              <p className="mb-1 text-xs font-medium uppercase tracking-wide text-text-secondary">
                 {selected.condominiumName}
                 {" · "}
                 {tRoles(roleDisplayKey(selected.role))}
               </p>
             )}
+            <h1 className="text-2xl font-semibold tracking-tight text-text-primary sm:text-3xl">
+              {title}
+            </h1>
+            {subtitle && (
+              <p className="mt-1 text-sm text-text-secondary">{subtitle}</p>
+            )}
           </div>
           {portalMemberships.length > 1 && (
-            <label className="block text-sm sm:w-64">
-              <span className="mb-1 block text-text-secondary">
-                {t("condoPicker")}
-              </span>
+            <label className="block text-sm sm:w-56">
+              <span className="sr-only">{t("condoPicker")}</span>
               <Select
+                aria-label={t("condoPicker")}
                 value={selected?.condominiumId ?? ""}
                 onChange={(e) => setCondominiumId(e.target.value)}
               >
@@ -109,12 +108,16 @@ function PortalShell({ children, title, subtitle }: Props) {
           )}
         </div>
 
-        <nav className="mb-6 flex flex-wrap gap-1 border-b border-border-light">
+        <nav
+          aria-label={t("nav.portal")}
+          className="mb-6 flex gap-1 overflow-x-auto border-b border-border-light"
+        >
           {nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-smooth ${
+              aria-current={item.match ? "page" : undefined}
+              className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-smooth ${
                 item.match
                   ? "border-primary text-primary"
                   : "border-transparent text-text-secondary hover:text-text-primary"
@@ -126,9 +129,7 @@ function PortalShell({ children, title, subtitle }: Props) {
         </nav>
 
         {portalMemberships.length === 0 ? (
-          <p className="rounded-lg border border-border-light bg-surface px-6 py-10 text-center text-sm text-text-secondary">
-            {t("noAccess")}
-          </p>
+          <PageState kind="empty" message={t("noAccess")} />
         ) : (
           children
         )}

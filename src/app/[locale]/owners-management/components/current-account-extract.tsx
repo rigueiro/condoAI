@@ -3,10 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
 import { formatIsoDate, formatMonthYear } from "@/lib/collections/dates";
-import {
-  isChargeKind,
-  type LedgerMovement,
-} from "@/lib/collections";
+import { isChargeKind, type LedgerMovement } from "@/lib/collections";
 
 type Props = {
   movements: LedgerMovement[];
@@ -81,7 +78,9 @@ function CurrentAccountExtract({
       </div>
 
       <div className="px-6 py-4 border-b border-border-light print:hidden">
-        <h2 className="text-lg font-semibold text-text-primary">{t("title")}</h2>
+        <h2 className="text-lg font-semibold text-text-primary">
+          {t("title")}
+        </h2>
         <p className="text-sm text-text-secondary mt-1">{t("subtitle")}</p>
       </div>
 
@@ -90,86 +89,140 @@ function CurrentAccountExtract({
           {t("empty")}
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-border-light">
-            <thead className="bg-secondary-50">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">
-                  {t("columns.date")}
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">
-                  {t("columns.description")}
-                </th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-text-secondary uppercase tracking-wider">
-                  {t("columns.debit")}
-                </th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-text-secondary uppercase tracking-wider">
-                  {t("columns.credit")}
-                </th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-text-secondary uppercase tracking-wider">
-                  {t("columns.balance")}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border-light">
-              {movements.map((movement) => {
-                const label = movementLabel(movement, locale, t);
-                const receiptId =
-                  movement.source === "receipt" ? movement.receiptId : undefined;
-                return (
-                  <tr key={movement.id} className="hover:bg-secondary-50">
-                    <td className="px-6 py-3 whitespace-nowrap text-sm text-text-primary">
-                      {formatIsoDate(movement.date, locale)}
-                    </td>
-                    <td className="px-6 py-3 text-sm text-text-primary">
+        <>
+          <ul className="divide-y divide-border-light sm:hidden print:hidden">
+            {movements.map((movement) => {
+              const label = movementLabel(movement, locale, t);
+              const receiptId =
+                movement.source === "receipt" ? movement.receiptId : undefined;
+              return (
+                <li key={movement.id} className="px-4 py-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs text-text-secondary">
+                        {formatIsoDate(movement.date, locale)}
+                      </p>
                       {receiptId && onReceiptClick ? (
                         <button
                           type="button"
                           onClick={() => onReceiptClick(receiptId)}
-                          className="text-primary hover:underline font-medium"
+                          className="mt-0.5 text-left text-sm font-medium text-primary hover:underline"
                         >
                           {label}
                         </button>
                       ) : (
-                        label
+                        <p className="mt-0.5 text-sm text-text-primary">
+                          {label}
+                        </p>
                       )}
-                    </td>
-                    <td className="px-6 py-3 whitespace-nowrap text-sm text-right tabular-nums text-text-primary">
-                      {movement.side === "debit"
-                        ? formatCurrency(movement.amount)
-                        : "—"}
-                    </td>
-                    <td className="px-6 py-3 whitespace-nowrap text-sm text-right tabular-nums text-text-primary">
-                      {movement.side === "credit"
-                        ? formatCurrency(movement.amount)
-                        : "—"}
-                    </td>
-                    <td
-                      className={`px-6 py-3 whitespace-nowrap text-sm text-right tabular-nums font-medium ${amountClass(movement.balance)}`}
-                    >
-                      {formatCurrency(movement.balance)}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-            <tfoot>
-              <tr className="bg-secondary-50">
-                <td
-                  colSpan={4}
-                  className="px-6 py-3 text-sm font-semibold text-text-primary text-right"
-                >
-                  {t("columns.balance")}
-                </td>
-                <td
-                  className={`px-6 py-3 text-sm text-right tabular-nums font-bold ${amountClass(closing)}`}
-                >
-                  {formatCurrency(closing)}
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
+                    </div>
+                    <p className="shrink-0 text-sm tabular-nums text-text-primary">
+                      {movement.side === "credit" ? "−" : ""}
+                      {formatCurrency(movement.amount)}
+                    </p>
+                  </div>
+                  <p
+                    className={`mt-1 text-right text-xs tabular-nums ${amountClass(movement.balance)}`}
+                  >
+                    {t("columns.balance")}: {formatCurrency(movement.balance)}
+                  </p>
+                </li>
+              );
+            })}
+            <li className="flex items-center justify-between bg-secondary-50 px-4 py-3">
+              <span className="text-sm font-semibold text-text-primary">
+                {t("columns.balance")}
+              </span>
+              <span
+                className={`text-sm font-bold tabular-nums ${amountClass(closing)}`}
+              >
+                {formatCurrency(closing)}
+              </span>
+            </li>
+          </ul>
+          <div className="hidden overflow-x-auto sm:block print:block">
+            <table className="min-w-full divide-y divide-border-light">
+              <thead className="bg-secondary-50">
+                <tr>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">
+                    {t("columns.date")}
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">
+                    {t("columns.description")}
+                  </th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-text-secondary uppercase tracking-wider">
+                    {t("columns.debit")}
+                  </th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-text-secondary uppercase tracking-wider">
+                    {t("columns.credit")}
+                  </th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-text-secondary uppercase tracking-wider">
+                    {t("columns.balance")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border-light">
+                {movements.map((movement) => {
+                  const label = movementLabel(movement, locale, t);
+                  const receiptId =
+                    movement.source === "receipt"
+                      ? movement.receiptId
+                      : undefined;
+                  return (
+                    <tr key={movement.id} className="hover:bg-secondary-50">
+                      <td className="px-6 py-3 whitespace-nowrap text-sm text-text-primary">
+                        {formatIsoDate(movement.date, locale)}
+                      </td>
+                      <td className="px-6 py-3 text-sm text-text-primary">
+                        {receiptId && onReceiptClick ? (
+                          <button
+                            type="button"
+                            onClick={() => onReceiptClick(receiptId)}
+                            className="text-primary hover:underline font-medium"
+                          >
+                            {label}
+                          </button>
+                        ) : (
+                          label
+                        )}
+                      </td>
+                      <td className="px-6 py-3 whitespace-nowrap text-sm text-right tabular-nums text-text-primary">
+                        {movement.side === "debit"
+                          ? formatCurrency(movement.amount)
+                          : "—"}
+                      </td>
+                      <td className="px-6 py-3 whitespace-nowrap text-sm text-right tabular-nums text-text-primary">
+                        {movement.side === "credit"
+                          ? formatCurrency(movement.amount)
+                          : "—"}
+                      </td>
+                      <td
+                        className={`px-6 py-3 whitespace-nowrap text-sm text-right tabular-nums font-medium ${amountClass(movement.balance)}`}
+                      >
+                        {formatCurrency(movement.balance)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+              <tfoot>
+                <tr className="bg-secondary-50">
+                  <td
+                    colSpan={4}
+                    className="px-6 py-3 text-sm font-semibold text-text-primary text-right"
+                  >
+                    {t("columns.balance")}
+                  </td>
+                  <td
+                    className={`px-6 py-3 text-sm text-right tabular-nums font-bold ${amountClass(closing)}`}
+                  >
+                    {formatCurrency(closing)}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </>
       )}
     </section>
   );

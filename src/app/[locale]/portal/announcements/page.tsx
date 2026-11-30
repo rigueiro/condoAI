@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import type { Announcement } from "@/lib/announcements";
 import PortalShell from "../components/portal-shell";
+import PageState from "../components/page-state";
 import { usePortalCondo, usePortalFetch } from "../components/use-portal-condo";
 
 type AnnouncementsResponse = {
@@ -24,13 +25,11 @@ export default function PortalAnnouncementsPage() {
       subtitle={t("announcements.subtitle")}
     >
       {loading ? (
-        <p className="text-sm text-text-secondary">{t("loading")}</p>
+        <PageState kind="loading" />
       ) : error ? (
-        <p className="text-sm text-error">{t("loadError")}</p>
+        <PageState kind="error" />
       ) : !data?.announcements.length ? (
-        <p className="rounded-lg border border-border-light bg-surface px-6 py-10 text-center text-sm text-text-secondary">
-          {t("announcements.empty")}
-        </p>
+        <PageState kind="empty" message={t("announcements.empty")} />
       ) : (
         <ul className="divide-y divide-border-light rounded-lg border border-border-light bg-surface">
           {data.announcements.map((item) => (

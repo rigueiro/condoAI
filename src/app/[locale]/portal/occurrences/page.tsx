@@ -10,6 +10,7 @@ import {
   type PortalOccurrence,
 } from "@/lib/memberships";
 import PortalShell from "../components/portal-shell";
+import PageState from "../components/page-state";
 import { usePortalCondo, usePortalFetch } from "../components/use-portal-condo";
 import PortalSubmitOccurrenceForm from "./submit-form";
 
@@ -127,13 +128,14 @@ export default function PortalOccurrencesPage() {
       )}
 
       {loading && occurrences.length === 0 ? (
-        <p className="text-sm text-text-secondary">{t("loading")}</p>
+        <PageState kind="loading" />
       ) : error && occurrences.length === 0 ? (
-        <p className="text-sm text-error">{t("loadError")}</p>
+        <PageState kind="error" />
       ) : !occurrences.length ? (
-        <p className="rounded-lg border border-border-light bg-surface px-6 py-10 text-center text-sm text-text-secondary">
-          {canCreate ? tOcc("emptyCanSubmit") : t("occurrences.empty")}
-        </p>
+        <PageState
+          kind="empty"
+          message={canCreate ? tOcc("emptyCanSubmit") : t("occurrences.empty")}
+        />
       ) : (
         <ul className="divide-y divide-border-light rounded-lg border border-border-light bg-surface">
           {occurrences.map((occ) => {

@@ -7,6 +7,7 @@ import { useFormatCurrency } from "@/hooks/use-format-currency";
 import { apiFetch } from "@/lib/api/client";
 import { canPortal, type PortalBudget } from "@/lib/memberships";
 import PortalShell from "../components/portal-shell";
+import PageState from "../components/page-state";
 import { usePortalCondo, usePortalFetch } from "../components/use-portal-condo";
 
 type BudgetResponse = {
@@ -54,13 +55,8 @@ export default function PortalBudgetPage() {
 
   if (selected && !canPortal(selected.role, "readBudget")) {
     return (
-      <PortalShell
-        title={t("budget.title")}
-        subtitle={t("budget.subtitle")}
-      >
-        <p className="rounded-lg border border-border-light bg-surface px-6 py-10 text-center text-sm text-text-secondary">
-          {t("budget.unavailable")}
-        </p>
+      <PortalShell title={t("budget.title")} subtitle={t("budget.subtitle")}>
+        <PageState kind="empty" message={t("budget.unavailable")} />
       </PortalShell>
     );
   }
@@ -68,13 +64,11 @@ export default function PortalBudgetPage() {
   return (
     <PortalShell title={t("budget.title")} subtitle={t("budget.subtitle")}>
       {loading ? (
-        <p className="text-sm text-text-secondary">{t("loading")}</p>
+        <PageState kind="loading" />
       ) : error ? (
-        <p className="text-sm text-error">{t("loadError")}</p>
+        <PageState kind="error" />
       ) : !budget ? (
-        <p className="rounded-lg border border-border-light bg-surface px-6 py-10 text-center text-sm text-text-secondary">
-          {t("budget.empty")}
-        </p>
+        <PageState kind="empty" message={t("budget.empty")} />
       ) : (
         <div className="space-y-4">
           <div className="rounded-lg border border-border-light bg-surface px-6 py-5">
@@ -95,41 +89,45 @@ export default function PortalBudgetPage() {
               </span>
             </div>
 
-            <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-              <div>
-                <dt className="text-text-secondary">{t("budget.ordinaryTotal")}</dt>
-                <dd className="font-medium text-text-primary">
-                  {formatCurrency(budget.ordinaryTotal)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-text-secondary">{t("budget.reserveFund")}</dt>
-                <dd className="font-medium text-text-primary">
-                  {formatCurrency(budget.reserveFund)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-text-secondary">{t("budget.minimumReserve")}</dt>
-                <dd className="font-medium text-text-primary">
-                  {formatCurrency(budget.minimumReserve)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-text-secondary">{t("budget.collectable")}</dt>
-                <dd className="font-medium text-text-primary">
-                  {formatCurrency(budget.collectable)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-text-secondary">{t("budget.monthlyTotal")}</dt>
-                <dd className="font-medium text-text-primary">
-                  {formatCurrency(budget.monthlyTotal)}
-                </dd>
-              </div>
+            <dl className="mt-4 grid gap-3 sm:grid-cols-3">
+              {[
+                [t("budget.monthlyTotal"), budget.monthlyTotal],
+                [t("budget.collectable"), budget.collectable],
+                [t("budget.ordinaryTotal"), budget.ordinaryTotal],
+              ].map(([label, value]) => (
+                <div
+                  key={label}
+                  className="rounded-lg bg-secondary-50 px-4 py-3"
+                >
+                  <dt className="text-xs text-text-secondary">{label}</dt>
+                  <dd className="mt-1 text-lg font-semibold tabular-nums text-text-primary">
+                    {formatCurrency(Number(value))}
+                  </dd>
+                </div>
+              ))}
             </dl>
 
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border-light px-4 py-3 text-sm">
+              <span className="text-text-secondary">
+                {t("budget.reserveFund")}
+                {" · "}
+                <span className="font-medium tabular-nums text-text-primary">
+                  {formatCurrency(budget.reserveFund)}
+                </span>
+              </span>
+              <span className="text-text-secondary">
+                {t("budget.minimumReserve")}
+                {" · "}
+                <span className="font-medium tabular-nums text-text-primary">
+                  {formatCurrency(budget.minimumReserve)}
+                </span>
+              </span>
+            </div>
+
             {budget.shortfall > 0 && (
-              <p className="mt-4 text-sm text-warning">{t("budget.shortfall")}</p>
+              <p className="mt-3 text-sm text-warning">
+                {t("budget.shortfall")}
+              </p>
             )}
 
             {budget.ordinary.length > 0 && (

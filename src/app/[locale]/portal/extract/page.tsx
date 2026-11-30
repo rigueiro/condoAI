@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import CurrentAccountExtract from "@/app/[locale]/owners-management/components/current-account-extract";
 import type { LedgerMovement } from "@/lib/collections";
 import PortalShell from "../components/portal-shell";
+import PageState from "../components/page-state";
 import { usePortalCondo, usePortalFetch } from "../components/use-portal-condo";
 
 type ExtractResponse = {
@@ -25,13 +26,11 @@ export default function PortalExtractPage() {
   return (
     <PortalShell title={t("extract.title")} subtitle={t("extract.subtitle")}>
       {loading ? (
-        <p className="text-sm text-text-secondary">{t("loading")}</p>
+        <PageState kind="loading" />
       ) : error === "extractUnavailable" || error === "forbidden" ? (
-        <p className="rounded-lg border border-border-light bg-surface px-6 py-10 text-center text-sm text-text-secondary">
-          {t("extract.unavailable")}
-        </p>
+        <PageState kind="empty" message={t("extract.unavailable")} />
       ) : error ? (
-        <p className="text-sm text-error">{t("loadError")}</p>
+        <PageState kind="error" />
       ) : data ? (
         <CurrentAccountExtract
           movements={data.movements}
