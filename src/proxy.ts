@@ -37,7 +37,7 @@ function stripLocale(pathname: string): {
   return { locale: null, rest: parts.join("/") };
 }
 
-export default function middleware(request: NextRequest) {
+export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const { locale, rest } = stripLocale(pathname);
   const segment = rest.split("/")[0] ?? "";
@@ -78,6 +78,6 @@ export default function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // API routes authenticate themselves — skip middleware overhead.
+  // API routes authenticate themselves — skip proxy overhead.
   matcher: ["/", "/(pt|en)/:path*"],
 };
