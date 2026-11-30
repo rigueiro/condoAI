@@ -156,7 +156,8 @@ export default function PortalOccurrencesPage() {
               <li key={occ.id} className="px-6 py-4">
                 <button
                   type="button"
-                  className="w-full text-left"
+                  aria-expanded={open}
+                  className="w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   onClick={() => {
                     setExpandedId(open ? null : occ.id);
                     setCommentDraft("");
@@ -247,6 +248,7 @@ export default function PortalOccurrencesPage() {
                       ) && (
                         <div className="space-y-2">
                           <textarea
+                            aria-label={tOcc("commentPlaceholder")}
                             value={commentDraft}
                             onChange={(e) => setCommentDraft(e.target.value)}
                             rows={2}

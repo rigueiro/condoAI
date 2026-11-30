@@ -10,7 +10,7 @@ import Breadcrumb from "@/components/ui/breadcrumb";
 import Icon from "@/components/icon";
 import Button from "@/components/ui/button";
 import ActionMenu, { type ActionMenuItem } from "@/components/ui/action-menu";
-import Image from "@/components/image";
+import Avatar from "@/components/ui/avatar";
 import RecordPaymentModal from "@/app/[locale]/payment-tracking/components/record-payment-modal";
 import OwnerModal, { type OwnerFormSave } from "../components/owner-modal";
 import CurrentAccountExtract from "../components/current-account-extract";
@@ -22,11 +22,7 @@ import AgreementModal from "../components/agreement-modal";
 import AgreementPanel from "../components/agreement-panel";
 import Toast, { type ToastTone } from "@/components/ui/toast";
 import type { TransferInput } from "@/lib/portfolio/transfer";
-import {
-  paymentStatusLabel,
-  paymentStatusStyle,
-  type PaymentStatus,
-} from "../components/types";
+import PaymentStatusBadge from "../components/payment-status-badge";
 import { ownerFromFormSave, usePortfolio } from "@/lib/portfolio";
 import {
   AGREEMENT_ERROR_CODES,
@@ -42,7 +38,6 @@ function OwnerDetailPage() {
   const t = useTranslations("ownersManagement.detail");
   const tTransfer = useTranslations("ownersManagement.transfer");
   const tAgreement = useTranslations("ownersManagement.agreement");
-  const tStatus = useTranslations("ownersManagement.status");
   const tRole = useTranslations("ownersManagement.roles");
   const { formatCurrency } = useFormatCurrency();
   const params = useParams();
@@ -94,17 +89,6 @@ function OwnerDetailPage() {
     id: c.id,
     name: c.name,
   }));
-
-  const getPaymentStatusBadge = (status: PaymentStatus) => {
-    const config = paymentStatusStyle(status);
-    return (
-      <span
-        className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${config.bg} ${config.color}`}
-      >
-        {tStatus(paymentStatusLabel(status))}
-      </span>
-    );
-  };
 
   const handleSaveOwner = (data: OwnerFormSave) => {
     if (!row) return;
@@ -294,19 +278,13 @@ function OwnerDetailPage() {
 
             <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <div className="flex min-w-0 items-start gap-4">
-                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full bg-secondary-100">
-                  <Image
-                    src={row.avatar || ""}
-                    alt={owner.fullName}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
+                <Avatar name={owner.fullName} src={row.avatar} size="lg" />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-3">
                     <h1 className="text-2xl font-semibold tracking-tight text-text-primary sm:text-3xl">
                       {owner.fullName}
                     </h1>
-                    {getPaymentStatusBadge(row.paymentStatus)}
+                    <PaymentStatusBadge status={row.paymentStatus} />
                   </div>
                   <p className="mt-1 text-sm text-text-secondary">
                     {row.occupancies.length > 0

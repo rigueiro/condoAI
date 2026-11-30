@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useTranslations } from "next-intl";
+import StatCard from "@/components/ui/stat-card";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
 import type { OwnerRow } from "./types";
 
@@ -24,40 +25,20 @@ function OwnerStatistics({ owners }: { owners: OwnerRow[] }) {
     0,
   );
 
-  const stats = [
-    { label: t("totalOwners"), value: String(totalOwners), tone: "" },
-    {
-      label: t("paymentCompliance"),
-      value: `${complianceRate}%`,
-      tone: "",
-    },
-    {
-      label: t("outstandingBalance"),
-      value: formatCurrency(totalOutstanding),
-      tone: totalOutstanding > 0 ? "text-error" : "",
-    },
-    {
-      label: t("overdueOwners"),
-      value: String(overduePayments),
-      tone: overduePayments > 0 ? "text-error" : "",
-    },
-  ];
-
   return (
     <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {stats.map((stat) => (
-        <div
-          key={stat.label}
-          className="rounded-lg border border-border-light bg-surface px-5 py-4"
-        >
-          <dt className="text-sm text-text-secondary">{stat.label}</dt>
-          <dd
-            className={`mt-1 text-2xl font-semibold tabular-nums ${stat.tone || "text-text-primary"}`}
-          >
-            {stat.value}
-          </dd>
-        </div>
-      ))}
+      <StatCard label={t("totalOwners")} value={totalOwners} />
+      <StatCard label={t("paymentCompliance")} value={`${complianceRate}%`} />
+      <StatCard
+        label={t("outstandingBalance")}
+        value={formatCurrency(totalOutstanding)}
+        tone={totalOutstanding > 0 ? "error" : "default"}
+      />
+      <StatCard
+        label={t("overdueOwners")}
+        value={overduePayments}
+        tone={overduePayments > 0 ? "error" : "default"}
+      />
     </dl>
   );
 }

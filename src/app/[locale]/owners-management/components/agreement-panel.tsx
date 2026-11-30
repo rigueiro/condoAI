@@ -11,15 +11,16 @@ import {
   type PaymentInstallment,
   type RecordPaymentInput,
 } from "@/lib/collections";
+import StatusBadge, { type StatusTone } from "@/components/ui/status-badge";
 import RecordPaymentModal, {
   type RecordPaymentInitialValues,
 } from "@/app/[locale]/payment-tracking/components/record-payment-modal";
 
-const STATUS_CLASS: Record<PaymentAgreement["status"], string> = {
-  active: "bg-primary-100 text-primary",
-  completed: "bg-success-100 text-success",
-  defaulted: "bg-error-100 text-error",
-  cancelled: "bg-secondary-100 text-text-secondary",
+const STATUS_TONE: Record<PaymentAgreement["status"], StatusTone> = {
+  active: "primary",
+  completed: "success",
+  defaulted: "error",
+  cancelled: "neutral",
 };
 
 const INSTALLMENT_CLASS: Record<PaymentInstallment["status"], string> = {
@@ -38,7 +39,9 @@ function AgreementPanel({
 }: {
   agreement: PaymentAgreement;
   ownerId: string;
-  onPay: (input: RecordPaymentInput & { installmentId: string }) => Promise<boolean>;
+  onPay: (
+    input: RecordPaymentInput & { installmentId: string },
+  ) => Promise<boolean>;
   onDefault: () => Promise<boolean>;
   onCancel: () => Promise<boolean>;
   onIssueCertificate: () => void;
@@ -86,11 +89,9 @@ function AgreementPanel({
             {agreement.number}
           </p>
         </div>
-        <span
-          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_CLASS[agreement.status]}`}
-        >
+        <StatusBadge tone={STATUS_TONE[agreement.status]}>
           {t(`status.${agreement.status}`)}
-        </span>
+        </StatusBadge>
       </div>
 
       <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">

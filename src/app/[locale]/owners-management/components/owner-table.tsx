@@ -5,15 +5,10 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
 import Icon from "@/components/icon";
-import Image from "@/components/image";
 import ActionMenu, { type ActionMenuItem } from "@/components/ui/action-menu";
-import {
-  type OwnerRow,
-  type PaymentStatus,
-  type SortConfig,
-  paymentStatusLabel,
-  paymentStatusStyle,
-} from "./types";
+import Avatar from "@/components/ui/avatar";
+import PaymentStatusBadge from "./payment-status-badge";
+import { type OwnerRow, type SortConfig } from "./types";
 
 type SortKey = SortConfig["key"];
 type SortDirection = SortConfig["direction"];
@@ -102,7 +97,6 @@ function OwnerTable({
 }: Props) {
   const t = useTranslations("ownersManagement.table");
   const tCommonTable = useTranslations("common.table");
-  const tStatus = useTranslations("ownersManagement.status");
   const { formatCurrency } = useFormatCurrency();
   const [sortConfig, setSortConfig] = useState<{
     key: SortKey | null;
@@ -141,17 +135,6 @@ function OwnerTable({
     });
   }, [owners, sortConfig]);
 
-  const statusBadge = (status: PaymentStatus) => {
-    const config = paymentStatusStyle(status);
-    return (
-      <span
-        className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${config.bg} ${config.color}`}
-      >
-        {tStatus(paymentStatusLabel(status))}
-      </span>
-    );
-  };
-
   const rowMenu = (row: OwnerRow): ActionMenuItem[] => [
     {
       icon: "CreditCard",
@@ -185,18 +168,6 @@ function OwnerTable({
     owners.length > 0 && selectedOwners.length === owners.length;
   const someSelected =
     selectedOwners.length > 0 && selectedOwners.length < owners.length;
-
-  const avatar = (row: OwnerRow, size: string) => (
-    <div
-      className={`${size} shrink-0 overflow-hidden rounded-full bg-secondary-100`}
-    >
-      <Image
-        src={row.avatar || ""}
-        alt=""
-        className="h-full w-full object-cover"
-      />
-    </div>
-  );
 
   return (
     <div className="overflow-hidden rounded-lg border border-border-light bg-surface">
@@ -278,7 +249,11 @@ function OwnerTable({
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3">
-                    {avatar(row, "h-9 w-9")}
+                    <Avatar
+                      name={row.owner.fullName}
+                      src={row.avatar}
+                      size="sm"
+                    />
                     <div className="min-w-0">
                       <Link
                         href={`/owners-management/${row.owner.id}`}
@@ -305,7 +280,9 @@ function OwnerTable({
                 >
                   {formatCurrency(row.currentBalance)}
                 </td>
-                <td className="px-4 py-3">{statusBadge(row.paymentStatus)}</td>
+                <td className="px-4 py-3">
+                  <PaymentStatusBadge status={row.paymentStatus} />
+                </td>
                 <td className="whitespace-nowrap px-4 py-3 text-sm text-text-secondary">
                   {row.lastPayment || "—"}
                 </td>
@@ -335,7 +312,7 @@ function OwnerTable({
                 onChange={(e) => onOwnerSelect(row.owner.id, e.target.checked)}
                 className="mt-3 rounded border-border-medium text-primary focus:ring-primary"
               />
-              {avatar(row, "h-10 w-10")}
+              <Avatar name={row.owner.fullName} src={row.avatar} size="md" />
               <div className="min-w-0 flex-1">
                 <Link
                   href={`/owners-management/${row.owner.id}`}
@@ -355,7 +332,7 @@ function OwnerTable({
                   >
                     {formatCurrency(row.currentBalance)}
                   </span>
-                  {statusBadge(row.paymentStatus)}
+                  <PaymentStatusBadge status={row.paymentStatus} />
                   <span className="text-xs text-text-secondary">
                     {t("lastPaymentMobile")} {row.lastPayment || "—"}
                   </span>

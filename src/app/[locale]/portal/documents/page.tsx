@@ -50,6 +50,7 @@ export default function PortalDocumentsPage() {
               {doc.file ? (
                 <button
                   type="button"
+                  aria-label={`${t("documents.open")}: ${t(`documents.kinds.${doc.kind}`)}${doc.title ? ` — ${doc.title}` : ""}`}
                   onClick={() => openComplianceDocument(doc.file!)}
                   className="text-sm font-medium text-primary hover:underline"
                 >

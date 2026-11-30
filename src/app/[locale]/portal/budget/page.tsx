@@ -3,6 +3,8 @@
 import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import Button from "@/components/ui/button";
+import StatCard from "@/components/ui/stat-card";
+import StatusBadge from "@/components/ui/status-badge";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
 import { apiFetch } from "@/lib/api/client";
 import { canPortal, type PortalBudget } from "@/lib/memberships";
@@ -76,35 +78,31 @@ export default function PortalBudgetPage() {
               <h2 className="text-base font-semibold text-text-primary">
                 {t("budget.year", { year: budget.year })}
               </h2>
-              <span
-                className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${
-                  budget.status === "draft"
-                    ? "bg-warning-50 text-warning"
-                    : "bg-success-50 text-success"
-                }`}
+              <StatusBadge
+                tone={budget.status === "draft" ? "warning" : "success"}
               >
                 {budget.status === "draft"
                   ? t("budget.draft")
                   : t("budget.approved")}
-              </span>
+              </StatusBadge>
             </div>
 
             <dl className="mt-4 grid gap-3 sm:grid-cols-3">
-              {[
-                [t("budget.monthlyTotal"), budget.monthlyTotal],
-                [t("budget.collectable"), budget.collectable],
-                [t("budget.ordinaryTotal"), budget.ordinaryTotal],
-              ].map(([label, value]) => (
-                <div
-                  key={label}
-                  className="rounded-lg bg-secondary-50 px-4 py-3"
-                >
-                  <dt className="text-xs text-text-secondary">{label}</dt>
-                  <dd className="mt-1 text-lg font-semibold tabular-nums text-text-primary">
-                    {formatCurrency(Number(value))}
-                  </dd>
-                </div>
-              ))}
+              <StatCard
+                variant="muted"
+                label={t("budget.monthlyTotal")}
+                value={formatCurrency(budget.monthlyTotal)}
+              />
+              <StatCard
+                variant="muted"
+                label={t("budget.collectable")}
+                value={formatCurrency(budget.collectable)}
+              />
+              <StatCard
+                variant="muted"
+                label={t("budget.ordinaryTotal")}
+                value={formatCurrency(budget.ordinaryTotal)}
+              />
             </dl>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border-light px-4 py-3 text-sm">

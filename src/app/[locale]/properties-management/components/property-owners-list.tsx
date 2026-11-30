@@ -5,13 +5,11 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
 import Icon from "@/components/icon";
-import Image from "@/components/image";
+import Avatar from "@/components/ui/avatar";
+import PaymentStatusBadge from "@/app/[locale]/owners-management/components/payment-status-badge";
 import {
-  paymentStatusLabel,
-  paymentStatusStyle,
   type OwnerOccupancyView,
   type OwnerRow,
-  type PaymentStatus,
 } from "@/app/[locale]/owners-management/components/types";
 import type { OccupancyRole } from "@/types";
 
@@ -41,29 +39,23 @@ interface Props {
 
 function PropertyOwnersList({ owners, condominiumId }: Props) {
   const t = useTranslations("propertiesManagement.detail");
-  const tStatus = useTranslations("ownersManagement.status");
   const tRole = useTranslations("ownersManagement.roles");
   const { formatCurrency } = useFormatCurrency();
-
-  const getPaymentStatusBadge = (status: PaymentStatus) => {
-    const config = paymentStatusStyle(status);
-    return (
-      <span
-        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.color}`}
-      >
-        {tStatus(paymentStatusLabel(status))}
-      </span>
-    );
-  };
 
   if (owners.length === 0) {
     return (
       <section className="bg-surface rounded-lg border border-border-light overflow-hidden">
         <div className="px-6 py-4 border-b border-border-light">
-          <h2 className="text-lg font-semibold text-text-primary">{t("owners")}</h2>
+          <h2 className="text-lg font-semibold text-text-primary">
+            {t("owners")}
+          </h2>
         </div>
         <div className="p-8 text-center text-text-secondary">
-          <Icon name="Users" size={40} className="mx-auto mb-2 text-secondary-300" />
+          <Icon
+            name="Users"
+            size={40}
+            className="mx-auto mb-2 text-secondary-300"
+          />
           <p>{t("noOwners")}</p>
         </div>
       </section>
@@ -73,7 +65,9 @@ function PropertyOwnersList({ owners, condominiumId }: Props) {
   return (
     <section className="bg-surface rounded-lg border border-border-light overflow-hidden">
       <div className="px-6 py-4 border-b border-border-light flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-text-primary">{t("owners")}</h2>
+        <h2 className="text-lg font-semibold text-text-primary">
+          {t("owners")}
+        </h2>
         <span className="text-sm text-text-secondary">
           {t("ownerCount", { count: owners.length })}
         </span>
@@ -86,13 +80,7 @@ function PropertyOwnersList({ owners, condominiumId }: Props) {
           >
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-full overflow-hidden bg-secondary-100 shrink-0">
-                  <Image
-                    src={row.avatar || ""}
-                    alt={row.owner.fullName}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
+                <Avatar name={row.owner.fullName} src={row.avatar} size="md" />
                 <div className="min-w-0">
                   <Link
                     href={`/owners-management/${row.owner.id}`}
@@ -122,7 +110,7 @@ function PropertyOwnersList({ owners, condominiumId }: Props) {
                     {formatCurrency(row.currentBalance)}
                   </p>
                 </div>
-                {getPaymentStatusBadge(row.paymentStatus)}
+                <PaymentStatusBadge status={row.paymentStatus} />
                 <Link
                   href={`/owners-management/${row.owner.id}`}
                   className="p-1 text-text-secondary hover:text-primary transition-smooth"

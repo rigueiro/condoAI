@@ -25,7 +25,7 @@ const CLOSED_OCCURRENCE_STATES = new Set([
 ]);
 
 const TILE_CLASS =
-  "group flex flex-col rounded-lg border border-border-light bg-surface p-5 transition-smooth hover:border-primary-100";
+  "group flex flex-col rounded-lg border border-border-light bg-surface p-5 transition-smooth hover:border-primary-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
 function Tile({
   href,
@@ -114,7 +114,7 @@ export default function PortalHomePage() {
         {showBalance && (
           <Link
             href={`/portal/extract${condoQs}`}
-            className="block rounded-lg border border-border-light bg-surface p-6 transition-smooth hover:border-primary-100"
+            className="block rounded-lg border border-border-light bg-surface p-6 transition-smooth hover:border-primary-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
@@ -160,7 +160,7 @@ export default function PortalHomePage() {
           </p>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 sm:[&>*:last-child:nth-child(odd)]:col-span-2">
           {can("readAnnouncements") && (
             <Tile
               href={`/portal/announcements${condoQs}`}
