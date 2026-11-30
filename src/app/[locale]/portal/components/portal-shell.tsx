@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import { useTranslations } from "next-intl";
 import Header from "@/components/ui/header";
 import Breadcrumb from "@/components/ui/breadcrumb";
@@ -24,6 +24,8 @@ function PortalShell({ children, title, subtitle }: Props) {
   const { portalMemberships } = useMemberships();
   const { selected, setCondominiumId } = usePortalCondo();
 
+  const navRef = useRef<HTMLElement>(null);
+
   const condoQs = selected ? `?condo=${selected.condominiumId}` : "";
 
   const nav = useMemo(
@@ -35,6 +37,17 @@ function PortalShell({ children, title, subtitle }: Props) {
       })),
     [condoQs, pathname, selected, t],
   );
+
+  // Keep the active tab visible when the tab bar scrolls horizontally (phones).
+  useEffect(() => {
+    const scroller = navRef.current;
+    const active = scroller?.querySelector<HTMLElement>(
+      '[aria-current="page"]',
+    );
+    if (!scroller || !active) return;
+    scroller.scrollLeft =
+      active.offsetLeft - (scroller.clientWidth - active.offsetWidth) / 2;
+  }, [nav]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -77,6 +90,7 @@ function PortalShell({ children, title, subtitle }: Props) {
         </div>
 
         <nav
+          ref={navRef}
           aria-label={t("nav.portal")}
           className="mb-6 flex gap-1 overflow-x-auto border-b border-border-light"
         >
