@@ -93,7 +93,7 @@ function InviteModal({ open, onClose, onSubmit }: InviteModalProps) {
       role="dialog"
       aria-modal="true"
     >
-      <div className="bg-surface bg-white rounded-lg shadow-xl w-full max-w-md">
+      <div className="bg-surface rounded-lg shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
         <header className="p-6 border-b border-border-light">
           <h2 className="text-lg font-semibold text-text-primary">
             {t("title")}

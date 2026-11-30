@@ -178,7 +178,7 @@ function PropertyModal({
       className="fixed inset-0 bg-black/50 flex items-center justify-center z-1030 p-4"
       onClick={handleBackdropClick}
     >
-      <div className="bg-surface bg-white rounded-lg shadow-modal w-full max-w-4xl max-h-[90vh] overflow-hidden">
+      <div className="bg-surface rounded-lg shadow-modal w-full max-w-4xl max-h-[90vh] overflow-hidden">
         <div className="flex items-center justify-between p-6 border-b border-border-light">
           <h2 className="text-xl font-semibold text-text-primary">
             {property ? t("editTitle") : t("addTitle")}

@@ -22,7 +22,7 @@ function HelpSearch({ value, onChange }: HelpSearchProps) {
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={t("placeholder")}
-        className="w-full pl-12 pr-12 py-4 bg-surface bg-white border border-border-light rounded-xl shadow-card text-base text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-smooth"
+        className="w-full pl-12 pr-12 py-4 bg-surface border border-border-light rounded-xl shadow-card text-base text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-smooth"
       />
       {value && (
         <button

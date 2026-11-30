@@ -63,7 +63,7 @@ function DangerZoneSection({ onConfirmDelete }: DangerZoneSectionProps) {
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-surface bg-white rounded-lg shadow-xl w-full max-w-md p-6">
+          <div className="bg-surface rounded-lg shadow-xl w-full max-w-md p-6">
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-full bg-error-50 flex items-center justify-center flex-shrink-0">
                 <Icon

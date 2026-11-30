@@ -75,7 +75,7 @@ export default function ComposeModal({
   return (
     <div className="fixed inset-0 z-2000 flex items-center justify-center bg-black/40 p-4">
       <div
-        className="w-full max-w-lg rounded-xl border border-border-light bg-surface shadow-lg"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-border-light bg-surface shadow-lg"
         role="dialog"
         aria-modal="true"
       >
