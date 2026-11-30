@@ -92,7 +92,7 @@ export const mockCondominiums: Condominium[] = [
   },
   {
     id: "4",
-    name: "Metropolitan Avenida",
+    name: "Edifício Metropolitano",
     address: {
       street: "Avenida dos Aliados 210",
       postalCode: "4000-065",
@@ -225,7 +225,7 @@ export const mockUnits: Unit[] = [
     areaSqm: 130,
     occupancies: [],
   },
-  // Condo 4 — Metropolitan Avenida
+  // Condo 4 — Edifício Metropolitano
   {
     id: "u4",
     condominiumId: "4",

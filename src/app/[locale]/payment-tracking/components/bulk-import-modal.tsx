@@ -403,22 +403,22 @@ function BulkImportModal({ isOpen, onClose, onSubmit }: BulkImportModalProps) {
                     <thead className="bg-secondary-25">
                       <tr>
                         <th className="px-4 py-2 text-left text-xs font-medium text-text-secondary">
-                          Owner
+                          {t("previewOwner")}
                         </th>
                         <th className="px-4 py-2 text-left text-xs font-medium text-text-secondary">
-                          Property
+                          {t("previewProperty")}
                         </th>
                         <th className="px-4 py-2 text-left text-xs font-medium text-text-secondary">
-                          Unit
+                          {t("previewUnit")}
                         </th>
                         <th className="px-4 py-2 text-left text-xs font-medium text-text-secondary">
-                          Amount
+                          {t("previewAmount")}
                         </th>
                         <th className="px-4 py-2 text-left text-xs font-medium text-text-secondary">
-                          Date
+                          {t("previewDate")}
                         </th>
                         <th className="px-4 py-2 text-left text-xs font-medium text-text-secondary">
-                          Method
+                          {t("previewMethod")}
                         </th>
                       </tr>
                     </thead>
@@ -460,7 +460,7 @@ function BulkImportModal({ isOpen, onClose, onSubmit }: BulkImportModalProps) {
               disabled={isProcessing}
               className="w-full sm:w-auto"
             >
-              Cancel
+              {t("cancel")}
             </Button>
 
             {step === 1 && uploadedFile && (
@@ -468,7 +468,7 @@ function BulkImportModal({ isOpen, onClose, onSubmit }: BulkImportModalProps) {
                 onClick={() => validateFile(uploadedFile)}
                 className="w-full sm:w-auto"
               >
-                Continue
+                {t("continue")}
               </Button>
             )}
 

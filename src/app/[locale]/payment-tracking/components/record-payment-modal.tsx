@@ -177,7 +177,7 @@ function RecordPaymentModal({
                 <option value="">{t("selectOwner")}</option>
                 {ownersWithBalances.map((row) => (
                   <option key={row.owner.id} value={row.owner.id}>
-                    {row.owner.fullName} - {row.condominiumName} Unit{" "}
+                    {row.owner.fullName} - {row.condominiumName} {t("unit")}{" "}
                     {row.unitLabel}
                   </option>
                 ))}

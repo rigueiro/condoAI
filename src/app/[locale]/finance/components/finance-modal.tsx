@@ -11,6 +11,7 @@ import {
   summarizeBudget,
   type FinanceKind,
 } from "@/lib/finance";
+import { useExpenseCategoryCodec } from "@/lib/finance/category-label";
 import { useOperations, VendorSelectField } from "@/lib/operations";
 
 export type FinanceRecord =
@@ -22,13 +23,19 @@ type CondoOption = { id: string; name: string };
 
 type Errors = Record<string, string>;
 
-function categoriesToText(values: Record<string, number>): string {
+function categoriesToText(
+  values: Record<string, number>,
+  toLabel: (code: string) => string,
+): string {
   return Object.entries(values)
-    .map(([key, amount]) => `${key}: ${amount}`)
+    .map(([key, amount]) => `${toLabel(key)}: ${amount}`)
     .join("\n");
 }
 
-function parseCategories(text: string): Record<string, number> | null {
+function parseCategories(
+  text: string,
+  toCode: (label: string) => string,
+): Record<string, number> | null {
   const result: Record<string, number> = {};
   const lines = text
     .split(/[\n,]+/)
@@ -40,7 +47,7 @@ function parseCategories(text: string): Record<string, number> | null {
   for (const line of lines) {
     const match = line.match(/^([^:=]+)[:=]\s*(-?\d+(?:\.\d+)?)\s*$/);
     if (!match) return null;
-    const key = match[1].trim();
+    const key = toCode(match[1].trim());
     const amount = Number(match[2]);
     if (!key || Number.isNaN(amount)) return null;
     result[key] = amount;
@@ -66,6 +73,7 @@ function FinanceModal({
 }) {
   const t = useTranslations("finance");
   const { formatCurrency } = useFormatCurrency();
+  const { toLabel, toCode } = useExpenseCategoryCodec();
   const { vendors } = useOperations();
   const isEdit = Boolean(record);
   const initialBudget =
@@ -85,8 +93,10 @@ function FinanceModal({
   );
   const [categoriesText, setCategoriesText] = useState(
     initialBudget
-      ? categoriesToText(initialBudget.valuesByCategory)
-      : "cleaning: 0\nelectricity: 0\ninsurance: 0\nmaintenance: 0",
+      ? categoriesToText(initialBudget.valuesByCategory, toLabel)
+      : ["cleaning", "electricity", "insurance", "maintenance"]
+          .map((code) => `${toLabel(code)}: 0`)
+          .join("\n"),
   );
   const [reserveFund, setReserveFund] = useState(
     initialBudget ? String(initialBudget.reserveFund) : "",
@@ -98,7 +108,7 @@ function FinanceModal({
     record?.kind === "expense" ? String(record.data.amount) : "",
   );
   const [category, setCategory] = useState(
-    record?.kind === "expense" ? record.data.category : "",
+    record?.kind === "expense" ? toLabel(record.data.category) : "",
   );
   const [supplier, setSupplier] = useState(
     record?.kind === "expense" ? record.data.supplier : "",
@@ -118,7 +128,7 @@ function FinanceModal({
   const [errors, setErrors] = useState<Errors>({});
 
   const budgetPreview = useMemo(() => {
-    const parsed = parseCategories(categoriesText);
+    const parsed = parseCategories(categoriesText, toCode);
     if (!parsed) return null;
     const reserve = Number(reserveFund);
     const summary = summarizeBudget({
@@ -126,7 +136,7 @@ function FinanceModal({
       reserveFund: Number.isFinite(reserve) ? reserve : 0,
     });
     return Object.keys(summary.ordinary).length > 0 ? summary : null;
-  }, [categoriesText, reserveFund]);
+  }, [categoriesText, reserveFund, toCode]);
 
   const validate = (): boolean => {
     const next: Errors = {};
@@ -198,7 +208,7 @@ function FinanceModal({
           condominiumId,
           date: expenseDate,
           amount: Number(amount),
-          category: category.trim(),
+          category: toCode(category),
           supplier: supplier.trim(),
           vendorId: vendorId || null,
           invoice: record?.kind === "expense" ? record.data.invoice : null,

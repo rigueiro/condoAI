@@ -67,6 +67,8 @@ const TEXT = {
   Lobby: "Átrio",
   Garage: "Garagem",
   Entrance: "Entrada",
+  // portfolio
+  "Metropolitan Avenida": "Edifício Metropolitano",
   // announcements
   "Elevator maintenance — 28 September": "Manutenção do elevador — 28 de setembro",
   "The main elevator will be out of service on 28 September from 09:00 to 17:00 for annual inspection. Please use the service elevator.":
@@ -91,6 +93,7 @@ const TEXT = {
 
 /** [slice, list key in that slice, fields to translate] */
 const TARGETS = [
+  ["portfolios", "condominiums", ["name"]],
   ["occurrences", "occurrences", ["title", "description", "assignedTo", "unit"]],
   ["announcements", "announcements", ["subject", "body"]],
   ["operations", "vendors", ["services", "notes"]],

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { useTranslations } from "next-intl";
 
 /**
@@ -18,4 +18,35 @@ export function useExpenseCategoryLabel(): (category: string) => string {
     },
     [t],
   );
+}
+
+const norm = (value: string) =>
+  value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase();
+
+/**
+ * Two-way mapping for editable category fields: forms show localized labels,
+ * while stored data keeps the canonical codes. Unknown text passes through.
+ */
+export function useExpenseCategoryCodec(): {
+  toLabel: (code: string) => string;
+  toCode: (label: string) => string;
+} {
+  const t = useTranslations("common.expenseCategories");
+  const toLabel = useExpenseCategoryLabel();
+  const labelToCode = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const code of Object.keys(t.raw("") as Record<string, string>)) {
+      map.set(norm(t(code)), code);
+    }
+    return map;
+  }, [t]);
+  const toCode = useCallback(
+    (label: string) => labelToCode.get(norm(label)) ?? label.trim(),
+    [labelToCode],
+  );
+  return { toLabel, toCode };
 }
