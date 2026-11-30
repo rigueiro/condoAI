@@ -116,6 +116,7 @@
     "overdue": "Em atraso"
   },
   "dismiss": "Fechar",
+  "loading": "A carregar…",
   "userRoles": {
     "SUPER_ADMIN": "Super administrador",
     "PROPERTY_MANAGER": "Gestor de condomínios",

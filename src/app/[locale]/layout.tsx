@@ -18,6 +18,7 @@ import { MembershipsProvider } from "@/lib/memberships";
 import { ThemeProvider, ThemeScript } from "@/lib/theme";
 import { PlaygroundProvider } from "@/lib/playground";
 import { isPlaygroundMode } from "@/lib/server/playground-mode";
+import RouteAccessGuard from "@/components/route-access-guard";
 import { routing } from "@/i18n/routing";
 import { inter, newsreader } from "@/lib/fonts";
 
@@ -81,7 +82,9 @@ export default async function LocaleLayout({
                           <AssembliesProvider>
                             <OperationsProvider>
                               <WorksProvider>
-                                <BoardProvider>{children}</BoardProvider>
+                                <BoardProvider>
+                                  <RouteAccessGuard>{children}</RouteAccessGuard>
+                                </BoardProvider>
                               </WorksProvider>
                             </OperationsProvider>
                           </AssembliesProvider>

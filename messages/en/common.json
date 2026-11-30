@@ -116,6 +116,7 @@
     "overdue": "Overdue"
   },
   "dismiss": "Dismiss",
+  "loading": "Loading…",
   "userRoles": {
     "SUPER_ADMIN": "Super admin",
     "PROPERTY_MANAGER": "Property manager",

@@ -69,7 +69,7 @@ At the time of writing, every manager data route uses `requireManagerAccess`, an
 
 - Condominium ids are client-supplied, and `requireMembership` finds a membership by `condominiumId` alone across all hosts. `assertCondominiumIdAvailable` in `src/lib/server/portfolio.ts` (backed by `isCondominiumIdTaken`) now rejects an id already used by another workspace or by the demo fixtures (`condominiumIdTaken`, 409). Keep calling it from any new code path that stores a client-supplied condominium id. Legacy data created before the guard could still hold duplicates.
 - `activateAndList` turns any `invited` membership into `active` on the member's first portal call. An accept step would not help on its own: accounts are not email-verified (signup never confirms the address), so whoever signs up first with an invited email gets the access. The real fix is email verification at signup; do that before adding accept flows.
-- Manager pages hide nav links by permission, but pages themselves don't redirect when the role lacks read access; they rely on the API returning 403.
+- Page access is enforced by `RouteAccessGuard` (mounted in `src/app/[locale]/layout.tsx`, logic in `src/lib/navigation/route-access.ts`). It reads the same `MANAGER_NAV` entries as the sidebar, so a new manager page only needs its nav entry (with a `permission`) to be covered: portal-only users are redirected to `/portal`, roles lacking the read permission to `/dashboard`. Pages outside `MANAGER_NAV` (account, profile, help) are intentionally not guarded. The API remains the real enforcement point.
 
 ## Manual verification
 
