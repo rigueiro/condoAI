@@ -41,7 +41,8 @@
     "noResults": "Nenhum proprietário encontrado",
     "emptyHint": "Comece por adicionar o seu primeiro proprietário.",
     "comingSoon": "Brevemente",
-    "moreActions": "Mais ações para {name}"
+    "moreActions": "Mais ações para {name}",
+    "loading": "A carregar proprietários…"
   },
   "stats": {
     "totalOwners": "Total de proprietários",

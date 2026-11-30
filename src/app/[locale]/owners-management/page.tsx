@@ -23,7 +23,7 @@ function OwnersManagement() {
   const t = useTranslations("ownersManagement");
   const { portfolio, upsertOwner, removeOwner } = usePortfolio();
   const preferredId = portfolio.condominiums[0]?.id ?? "";
-  const { ownersWithBalances } = useCollections();
+  const { ownersWithBalances, isReady } = useCollections();
   const portfolioProperties = portfolio.condominiums.map((c) => ({
     id: c.id,
     name: c.name,
@@ -163,7 +163,7 @@ function OwnersManagement() {
         </div>
 
         <div className="space-y-5">
-          <OwnerStatistics owners={ownersWithBalances} />
+          <OwnerStatistics owners={ownersWithBalances} loading={!isReady} />
 
           <OwnerFilters
             filters={filters}
@@ -190,6 +190,7 @@ function OwnersManagement() {
 
           <OwnerTable
             owners={filteredOwners}
+            loading={!isReady}
             selectedOwners={visibleSelected}
             onOwnerSelect={handleOwnerSelect}
             onSelectAll={handleSelectAll}

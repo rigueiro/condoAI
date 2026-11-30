@@ -41,7 +41,8 @@
     "noResults": "No owners found",
     "emptyHint": "Get started by adding your first property owner.",
     "comingSoon": "Coming soon",
-    "moreActions": "More actions for {name}"
+    "moreActions": "More actions for {name}",
+    "loading": "Loading owners…"
   },
   "stats": {
     "totalOwners": "Total Owners",

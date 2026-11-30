@@ -7,7 +7,13 @@ import { useFormatCurrency } from "@/hooks/use-format-currency";
 import type { OwnerRow } from "./types";
 
 /** Slim KPI strip: four numbers, no secondary cards. */
-function OwnerStatistics({ owners }: { owners: OwnerRow[] }) {
+function OwnerStatistics({
+  owners,
+  loading = false,
+}: {
+  owners: OwnerRow[];
+  loading?: boolean;
+}) {
   const t = useTranslations("ownersManagement.stats");
   const { formatCurrency } = useFormatCurrency();
 
@@ -27,17 +33,20 @@ function OwnerStatistics({ owners }: { owners: OwnerRow[] }) {
 
   return (
     <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <StatCard label={t("totalOwners")} value={totalOwners} />
-      <StatCard label={t("paymentCompliance")} value={`${complianceRate}%`} />
+      <StatCard label={t("totalOwners")} value={loading ? "—" : totalOwners} />
+      <StatCard
+        label={t("paymentCompliance")}
+        value={loading ? "—" : `${complianceRate}%`}
+      />
       <StatCard
         label={t("outstandingBalance")}
-        value={formatCurrency(totalOutstanding)}
-        tone={totalOutstanding > 0 ? "error" : "default"}
+        value={loading ? "—" : formatCurrency(totalOutstanding)}
+        tone={!loading && totalOutstanding > 0 ? "error" : "default"}
       />
       <StatCard
         label={t("overdueOwners")}
-        value={overduePayments}
-        tone={overduePayments > 0 ? "error" : "default"}
+        value={loading ? "—" : overduePayments}
+        tone={!loading && overduePayments > 0 ? "error" : "default"}
       />
     </dl>
   );

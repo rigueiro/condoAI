@@ -15,6 +15,8 @@ type SortDirection = SortConfig["direction"];
 
 interface Props {
   owners: OwnerRow[];
+  /** True until owner data has loaded; shows a loading note instead of the empty state. */
+  loading?: boolean;
   selectedOwners: string[];
   onOwnerSelect: (ownerId: string, isSelected: boolean) => void;
   onSelectAll: (isSelected: boolean) => void;
@@ -89,6 +91,7 @@ function sortValue(row: OwnerRow, key: SortKey): string | number {
 
 function OwnerTable({
   owners,
+  loading = false,
   selectedOwners,
   onOwnerSelect,
   onSelectAll,
@@ -348,7 +351,16 @@ function OwnerTable({
         ))}
       </ul>
 
-      {owners.length === 0 && (
+      {loading && owners.length === 0 && (
+        <div
+          role="status"
+          className="py-12 text-center text-sm text-text-secondary"
+        >
+          {t("loading")}
+        </div>
+      )}
+
+      {!loading && owners.length === 0 && (
         <div className="py-12 text-center">
           <Icon
             name="Users"
