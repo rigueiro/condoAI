@@ -22,6 +22,7 @@ import ExtraordinaryQuotaModal from "./components/extraordinary-quota-modal";
 import FinanceModal, {
   type FinanceRecord,
 } from "./components/finance-modal";
+import { useExpenseCategoryLabel } from "@/lib/finance/category-label";
 import RecordsTable from "./components/records-table";
 
 function filterBySearch<T>(
@@ -37,6 +38,7 @@ function filterBySearch<T>(
 
 function FinancePage() {
   const t = useTranslations("finance");
+  const categoryLabel = useExpenseCategoryLabel();
   const { formatCurrency } = useFormatCurrency();
   const { portfolio } = usePortfolio();
   const condominiums = portfolio.condominiums;
@@ -122,9 +124,9 @@ function FinancePage() {
       expenses,
       searchLower,
       (e) =>
-        `${e.category} ${expenseSupplierLabel(e)} ${nameOf(e.condominiumId)}`,
+        `${e.category} ${categoryLabel(e.category)} ${expenseSupplierLabel(e)} ${nameOf(e.condominiumId)}`,
     );
-  }, [expenses, searchLower, tab, nameOf, expenseSupplierLabel]);
+  }, [expenses, searchLower, tab, nameOf, expenseSupplierLabel, categoryLabel]);
 
   const filteredAccounts = useMemo(() => {
     if (tab !== "bank") return accounts;
@@ -448,7 +450,7 @@ function FinancePage() {
                 <tr key={e.id}>
                   <td className="px-4 py-3">{nameOf(e.condominiumId)}</td>
                   <td className="px-4 py-3">{String(e.date).slice(0, 10)}</td>
-                  <td className="px-4 py-3">{e.category}</td>
+                  <td className="px-4 py-3">{categoryLabel(e.category)}</td>
                   <td className="px-4 py-3 text-text-secondary">
                     {expenseSupplierLabel(e)}
                   </td>

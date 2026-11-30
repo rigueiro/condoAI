@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { useTranslations } from "next-intl";
 import Icon from "@/components/icon";
 
 export type ToastTone = "success" | "warning";
@@ -24,6 +25,7 @@ function Toast({
   durationMs = 4000,
   onDismiss,
 }: ToastProps) {
+  const t = useTranslations("common");
   // false while server-rendering and hydrating, true on the client afterwards.
   const mounted = useSyncExternalStore(
     subscribeNever,
@@ -76,7 +78,7 @@ function Toast({
               ? "text-warning hover:bg-warning-100"
               : "text-success hover:bg-success-100"
           }`}
-          aria-label="Dismiss"
+          aria-label={t("dismiss")}
         >
           <Icon name="X" size={14} />
         </button>

@@ -209,7 +209,9 @@ function PropertyDetailContent() {
 
   const address = formatPortugueseAddress(condo.address);
   const yearBuilt = new Date(condo.deedDate).getFullYear();
-  const amenities = labelCommonAreas(condo.commonAreas);
+  const amenities = labelCommonAreas(condo.commonAreas, (area) =>
+    tModal(`commonAreasList.${area}`),
+  );
   const lastUpdated = String(condo.internalRegulations.date).slice(0, 10);
 
   const getCollectionRateColor = (rate: number) => {

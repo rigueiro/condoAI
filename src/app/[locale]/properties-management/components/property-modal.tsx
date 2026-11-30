@@ -399,7 +399,7 @@ function PropertyModal({
                         ? "border-error"
                         : "border-border-medium"
                     }`}
-                    placeholder="e.g., 48"
+                    placeholder={t("totalUnitsPlaceholder")}
                   />
                   {errors.numberOfUnits && (
                     <p className="mt-1 text-sm text-error">

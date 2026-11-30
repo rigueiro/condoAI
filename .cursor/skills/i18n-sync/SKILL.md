@@ -16,6 +16,29 @@ The app uses `next-intl` with locales `en` and `pt` (default `pt`, prefix always
 5. Server error codes (`jsonError("duplicateLabel")`) are translated by the UI. When adding a code to `ERROR_STATUS` in `src/lib/server/http.ts`, add a message for it in both locales wherever the UI displays it.
 6. Preserve ICU placeholders exactly (`{count}`, plural forms) in both languages.
 
+## Stored codes must never render raw
+
+Most "English in the Portuguese UI" bugs are not missing translations. They are stored English **codes or text** shown as-is (`Bank Transfer`, `maintenance`, `Property Manager`, `extraordinary`). Translate at display time; don't change what is stored. Use the shared helpers:
+
+| Value | Helper | Messages |
+|-------|--------|----------|
+| Payment method (`Bank Transfer`, ...) | `usePaymentMethodLabel()` in `src/lib/collections/payment-methods.ts` | `paymentTracking.paymentMethods` |
+| Expense / budget category (`cleaning`, ...) | `useExpenseCategoryLabel()` in `src/lib/finance/category-label.ts` | `common.expenseCategories` |
+| Document subtitle (invoice category, assembly type) | `useDocumentSubtitle()` in `src/lib/documents/use-document-subtitle.ts` | reuses the two above + `assemblies.types` |
+| User role label | `useUserRoleLabel()` in `src/lib/auth/use-user-role-label.ts` (uses `roleCode`, not the stored `role` string) | `common.userRoles` |
+| Server-written ledger text (`Sale settlement`, ...) | `systemTextKey()` in `src/lib/collections/system-text.ts` | `currentAccount.system` |
+| Common-area codes | `labelCommonAreas(areas, translate)` | `propertiesManagement.modal.commonAreasList` |
+| Country names | `Intl.DisplayNames(locale, { type: "region" })` | none |
+| Dates / weekdays / months | pass `useLocale()` to `toLocaleDateString` / `Intl.DateTimeFormat`; never a literal `"en-US"` | none |
+
+When you add a new code that users can see, add a case to the matching helper and message file. Don't add another local `keyMap` in a component.
+
+Demo data in `src/fixtures/*` and `src/lib/server/demo.ts` is shared by both locales and the default locale is Portuguese, so write free-text demo content (occurrence titles, vendor notes, announcements) in Portuguese. Fixtures only apply to a workspace that has no persisted state; an existing local `.data/store.json` keeps whatever text it saved earlier. Run `pnpm translate:demo-data` (dry run) and `--apply` to translate the known demo strings in an existing store; when you change demo text again, add the old -> new pair to `scripts/translate-demo-data.mjs`. The server caches the store in memory and never re-reads the file, so restart the dev server after applying; otherwise its next write puts the old text back (a `touch` is not enough, it needs a restart or a real edit to `src/lib/server/store.ts`).
+
+## Finding leaks in the running app
+
+Crawl the PT pages and list visible English instead of guessing. Log in as the demo manager (`admin@condoai.pt`) and the portal board member (`board@condoai.pt`), visit every route under `/pt/...` (plus one detail page each for owners, properties, occurrences, works, assemblies), read all text nodes and `placeholder` / `aria-label` / `title` attributes, and flag words from an English list. Use Playwright from a throwaway script outside the repo. If browsers aren't found, point `PLAYWRIGHT_BROWSERS_PATH` at `~/Library/Caches/ms-playwright`. Modals only appear after interaction, so also grep for hardcoded strings in them.
+
 ## New namespace
 
 Namespaces are registered by hand in `src/i18n/request.ts` in **two** places: the `messageNamespaces` array and the `messageFiles` map (namespace camelCase -> file kebab-case, e.g. `ownersManagement` -> `owners-management`). Create both locale files and add both entries, or the namespace silently won't load.

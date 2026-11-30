@@ -1,6 +1,7 @@
 // src/pages/payment-tracking/components/PaymentHistoryTable.jsx
 import React, { useState, useMemo } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { usePaymentMethodLabel } from "@/lib/collections/payment-methods";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
 import Icon from "@/components/icon";
 import type { MockPayment } from "../__fixtures__/mock-payments";
@@ -69,20 +70,8 @@ function PaymentHistoryTable({
   const t = useTranslations("paymentTracking.paymentHistoryTable");
   const tCommonTable = useTranslations("common.table");
   const tStatus = useTranslations("paymentTracking.status");
-  const tMethods = useTranslations("paymentTracking.paymentMethods");
-
-  const translateMethod = (method: string) => {
-    const keyMap: Record<string, string> = {
-      "Bank Transfer": "bankTransfer",
-      "Credit Card": "creditCard",
-      Check: "check",
-      Cash: "cash",
-      Online: "online",
-      "Online Payment": "onlinePayment",
-    };
-    const key = keyMap[method];
-    return key ? tMethods(key as "bankTransfer") : method;
-  };
+  const translateMethod = usePaymentMethodLabel();
+  const locale = useLocale();
 
   const [sortConfig, setSortConfig] = useState<SortConfig>({
     key: null,
@@ -124,7 +113,7 @@ function PaymentHistoryTable({
   const { formatCurrency } = useFormatCurrency();
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
+    return new Date(dateString).toLocaleDateString(locale, {
       year: "numeric",
       month: "short",
       day: "numeric",
@@ -406,7 +395,7 @@ function PaymentHistoryTable({
                       className="text-text-secondary"
                     />
                     <span className="text-xs text-text-secondary">
-                      {payment.paymentMethod}
+                      {translateMethod(payment.paymentMethod)}
                     </span>
                   </div>
                   {getStatusBadge(payment.status)}

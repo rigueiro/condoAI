@@ -19,6 +19,7 @@ type Banner = { type: "success" | "error"; message: string } | null;
 
 function ProfilePage() {
   const t = useTranslations("profile");
+  const tCommon = useTranslations("common");
   const { user, isLoading, isAuthenticated, updateUser, logout } = useAuth();
   const router = useRouter();
   const [banner, setBanner] = useState<Banner>(null);
@@ -103,7 +104,7 @@ function ProfilePage() {
                 type="button"
                 onClick={() => setBanner(null)}
                 className="ml-auto p-1 hover:opacity-80"
-                aria-label="Dismiss"
+                aria-label={tCommon("dismiss")}
               >
                 <Icon name="X" size={16} />
               </button>

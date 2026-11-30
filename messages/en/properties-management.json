@@ -154,7 +154,8 @@
       "taxIdRequired": "Tax ID (NIF) is required",
       "totalUnitsRequired": "Total units must be greater than 0",
       "buildingTypeRequired": "Building type is required"
-    }
+    },
+    "totalUnitsPlaceholder": "e.g., 48"
   },
   "detail": {
     "notFound": "Property not found",

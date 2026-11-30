@@ -394,7 +394,7 @@ function OperationsModal({
                   className={fieldClass}
                   value={equipType}
                   onChange={(e) => setEquipType(e.target.value)}
-                  placeholder="elevator, water-pump…"
+                  placeholder={t("modal.typePlaceholder")}
                 />
                 {errors.type && (
                   <p className="mt-1 text-xs text-error">{errors.type}</p>

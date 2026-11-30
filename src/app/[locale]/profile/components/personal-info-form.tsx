@@ -6,6 +6,7 @@ import Icon from "@/components/icon";
 import Button from "@/components/ui/button";
 import ProfileAvatar from "./profile-avatar";
 import type { User } from "@/app/types";
+import { useUserRoleLabel } from "@/lib/auth/use-user-role-label";
 
 interface PersonalInfoFormProps {
   user: User;
@@ -33,6 +34,7 @@ const buildInitialState = (user: User): FormState => ({
 
 function PersonalInfoForm({ user, onSave }: PersonalInfoFormProps) {
   const t = useTranslations("profile.personalInfo");
+  const roleLabel = useUserRoleLabel();
   const tVal = useTranslations("profile.personalInfo.validation");
 
   const initial = useMemo(() => buildInitialState(user), [user]);
@@ -213,7 +215,7 @@ function PersonalInfoForm({ user, onSave }: PersonalInfoFormProps) {
             <input
               id="profile-role"
               type="text"
-              value={user.role}
+              value={roleLabel(user)}
               disabled
               readOnly
               className="w-full rounded-lg border border-border-medium bg-secondary-50 px-3 py-2 text-sm text-text-secondary cursor-not-allowed"

@@ -25,6 +25,7 @@ import {
   complianceFileLabel,
   openComplianceDocument,
 } from "@/lib/compliance/files";
+import { useDocumentSubtitle } from "@/lib/documents/use-document-subtitle";
 import CoreDocumentModal from "./components/core-document-modal";
 
 function filterBySearch<T>(
@@ -40,6 +41,7 @@ function filterBySearch<T>(
 
 function DocumentsPage() {
   const t = useTranslations("documents");
+  const subtitleLabel = useDocumentSubtitle();
   const { portfolio, upsertCondominium } = usePortfolio();
   const { policies, certificates } = useCompliance();
   const { assemblies } = useAssemblies();
@@ -103,9 +105,9 @@ function DocumentsPage() {
     return filterBySearch(byTab, searchLower, (doc) => {
       const condoName =
         condoNameById.get(doc.condominiumId) ?? doc.condominiumId;
-      return `${doc.title} ${doc.subtitle ?? ""} ${condoName} ${t(`kinds.${doc.kind}`)}`;
+      return `${doc.title} ${doc.subtitle ?? ""} ${subtitleLabel(doc) ?? ""} ${condoName} ${t(`kinds.${doc.kind}`)}`;
     });
-  }, [archive, condoNameById, searchLower, tab, t]);
+  }, [archive, condoNameById, searchLower, tab, t, subtitleLabel]);
 
   const { tabs, withFileCount } = useMemo(() => {
     const counts = new Map<DocumentsTab, number>([["all", archive.length]]);
@@ -321,9 +323,9 @@ function DocumentsPage() {
                       <p className="font-medium text-text-primary">
                         {doc.title}
                       </p>
-                      {doc.subtitle && (
+                      {subtitleLabel(doc) && (
                         <p className="mt-0.5 text-xs text-text-secondary">
-                          {doc.subtitle}
+                          {subtitleLabel(doc)}
                         </p>
                       )}
                     </td>

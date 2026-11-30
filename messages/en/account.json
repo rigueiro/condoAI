@@ -81,7 +81,8 @@
         "emailInvalid": "Please enter a valid email"
       }
     },
-    "removeConfirm": "Remove {name} from your team?"
+    "removeConfirm": "Remove {name} from your team?",
+    "actions": "Actions"
   },
   "dangerZone": {
     "deleteAccount": "Delete organization",

@@ -1,6 +1,7 @@
 import Icon from "@/components/icon";
-import React, { useCallback, useMemo } from "react";
-import { useTranslations } from "next-intl";
+import React, { useMemo } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { usePaymentMethodLabel } from "@/lib/collections/payment-methods";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
 import { monthYearFromDate } from "@/lib/collections/dates";
 import {
@@ -42,41 +43,30 @@ function CollectionAnalytics({
 }: CollectionAnalyticsProps) {
   const t = useTranslations("paymentTracking.collectionAnalytics");
   const tStatus = useTranslations("paymentTracking.status");
-  const tMethods = useTranslations("paymentTracking.paymentMethods");
-
-  const translateMethod = useCallback(
-    (method: string) => {
-      const keyMap: Record<string, string> = {
-        "Bank Transfer": "bankTransfer",
-        "Credit Card": "creditCard",
-        Check: "check",
-        Cash: "cash",
-        Online: "online",
-        "Online Payment": "onlinePayment",
-      };
-      const key = keyMap[method];
-      return key ? tMethods(key as "bankTransfer") : method;
-    },
-    [tMethods],
-  );
+  const locale = useLocale();
+  const translateMethod = usePaymentMethodLabel();
 
   const { formatCurrency } = useFormatCurrency();
 
   // Generate monthly trends data (mock data for demo)
   const monthlyTrends = useMemo(() => {
+    const monthLabel = (monthIndex: number) =>
+      new Intl.DateTimeFormat(locale, { month: "short" }).format(
+        new Date(2025, monthIndex, 1),
+      );
     return [
-      { month: "Aug", collected: 420000, target: 450000 },
-      { month: "Sep", collected: 445000, target: 450000 },
-      { month: "Oct", collected: 438000, target: 460000 },
-      { month: "Nov", collected: 452000, target: 470000 },
-      { month: "Dec", collected: 461000, target: 480000 },
+      { month: monthLabel(7), collected: 420000, target: 450000 },
+      { month: monthLabel(8), collected: 445000, target: 450000 },
+      { month: monthLabel(9), collected: 438000, target: 460000 },
+      { month: monthLabel(10), collected: 452000, target: 470000 },
+      { month: monthLabel(11), collected: 461000, target: 480000 },
       {
-        month: "Jan",
+        month: monthLabel(0),
         collected: collectionData?.currentMonth?.totalCollected || 462500,
         target: collectionData?.currentMonth?.totalTarget || 500000,
       },
     ];
-  }, [collectionData]);
+  }, [collectionData, locale]);
 
   // Payment method distribution
   const paymentMethodData = useMemo(() => {
@@ -144,12 +134,12 @@ function CollectionAnalytics({
     return last7Days.map((date) => {
       const day = byDay.get(date)!;
       return {
-        date: new Date(date).toLocaleDateString("en-US", { weekday: "short" }),
+        date: new Date(date).toLocaleDateString(locale, { weekday: "short" }),
         amount: day.amount,
         count: day.count,
       };
     });
-  }, [paymentHistory]);
+  }, [paymentHistory, locale]);
 
   const statusTotal = useMemo(
     () => statusDistribution.reduce((sum, s) => sum + s.value, 0),

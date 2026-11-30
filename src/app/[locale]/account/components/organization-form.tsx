@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Icon from "@/components/icon";
 import Button from "@/components/ui/button";
 import Select from "@/components/ui/select";
@@ -18,19 +18,20 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const URL_REGEX = /^https?:\/\/[^\s]+$/i;
 const TAX_ID_REGEX = /^[A-Z0-9-]{6,}$/i;
 
-const COUNTRIES: { value: string; label: string }[] = [
-  { value: "PT", label: "Portugal" },
-  { value: "ES", label: "Spain" },
-  { value: "FR", label: "France" },
-  { value: "IT", label: "Italy" },
-  { value: "DE", label: "Germany" },
-  { value: "GB", label: "United Kingdom" },
-  { value: "BR", label: "Brazil" },
-];
+/** ISO 3166-1 codes; display names come from `Intl.DisplayNames` in the active locale. */
+const COUNTRY_CODES = ["PT", "ES", "FR", "IT", "DE", "GB", "BR"] as const;
 
 function OrganizationForm({ organization, onSave }: OrganizationFormProps) {
   const t = useTranslations("account.organization");
   const tVal = useTranslations("account.organization.validation");
+  const locale = useLocale();
+  const countries = useMemo(() => {
+    const names = new Intl.DisplayNames(locale, { type: "region" });
+    return COUNTRY_CODES.map((code) => ({
+      value: code,
+      label: names.of(code) ?? code,
+    }));
+  }, [locale]);
 
   const [form, setForm] = useState<Organization>(organization);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -184,7 +185,7 @@ function OrganizationForm({ organization, onSave }: OrganizationFormProps) {
             onChange={(event) => handleField("country", event.target.value)}
             disabled={isSaving}
           >
-            {COUNTRIES.map((country) => (
+            {countries.map((country) => (
               <option key={country.value} value={country.value}>
                 {country.label}
               </option>

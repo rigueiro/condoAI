@@ -6,6 +6,7 @@ import Icon from "../icon";
 import Image from "@/components/image";
 import { Link } from "@/i18n/navigation";
 import type { User } from "@/app/types";
+import { useUserRoleLabel } from "@/lib/auth/use-user-role-label";
 
 interface UserProfileDropdownProps {
   currentUser: User | null;
@@ -25,6 +26,7 @@ function UserProfileDropdown({
   onLogout,
 }: UserProfileDropdownProps) {
   const t = useTranslations("common.profile");
+  const roleLabel = useUserRoleLabel();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -32,9 +34,9 @@ function UserProfileDropdown({
     if (!currentUser) return null;
     return {
       ...currentUser,
-      role: currentUser.role || t("propertyManager"),
+      role: roleLabel(currentUser) || t("propertyManager"),
     };
-  }, [currentUser, t]);
+  }, [currentUser, roleLabel, t]);
 
   useEffect(() => {
     if (!isOpen) return;

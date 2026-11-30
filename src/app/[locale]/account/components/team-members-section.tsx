@@ -249,7 +249,7 @@ function TeamMembersSection({
               <th className="font-medium py-3 pr-4">{t("role")}</th>
               <th className="font-medium py-3 pr-4">{t("status")}</th>
               <th className="font-medium py-3 pr-4">{t("lastActive")}</th>
-              <th className="font-medium py-3 pr-4 sr-only">Actions</th>
+              <th className="font-medium py-3 pr-4 sr-only">{t("actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border-light">

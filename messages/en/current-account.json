@@ -90,5 +90,9 @@
     "noFractions": "no fractions linked",
     "startLegalProcess": "Start legal process",
     "viewLegalProcess": "View in Compliance"
+  },
+  "system": {
+    "openingBalance": "Opening balance on purchase",
+    "saleSettlement": "Sale settlement"
   }
 }

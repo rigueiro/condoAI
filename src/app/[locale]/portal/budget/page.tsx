@@ -7,6 +7,7 @@ import StatCard from "@/components/ui/stat-card";
 import StatusBadge from "@/components/ui/status-badge";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
 import { apiFetch } from "@/lib/api/client";
+import { useExpenseCategoryLabel } from "@/lib/finance/category-label";
 import { canPortal, type PortalBudget } from "@/lib/memberships";
 import PortalShell from "../components/portal-shell";
 import PageState from "../components/page-state";
@@ -18,6 +19,7 @@ type BudgetResponse = {
 
 export default function PortalBudgetPage() {
   const t = useTranslations("portal");
+  const categoryLabel = useExpenseCategoryLabel();
   const { formatCurrency } = useFormatCurrency();
   const { condominiumId, selected } = usePortalCondo();
   const path =
@@ -140,7 +142,7 @@ export default function PortalBudgetPage() {
                       className="flex items-center justify-between py-2 text-sm"
                     >
                       <span className="capitalize text-text-secondary">
-                        {line.key.replace(/_/g, " ")}
+                        {categoryLabel(line.key)}
                       </span>
                       <span className="font-medium text-text-primary">
                         {formatCurrency(line.amount)}

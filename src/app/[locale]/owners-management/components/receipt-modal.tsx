@@ -6,6 +6,8 @@ import Button from "@/components/ui/button";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
 import type { AccountReceipt } from "@/lib/collections";
 import { formatIsoDate } from "@/lib/collections/dates";
+import { usePaymentMethodLabel } from "@/lib/collections/payment-methods";
+import { systemTextKey } from "@/lib/collections/system-text";
 import { usePrintDocument } from "./use-print-document";
 
 type Props = {
@@ -16,15 +18,6 @@ type Props = {
   onClose: () => void;
 };
 
-const METHOD_KEYS: Record<string, "bankTransfer" | "creditCard" | "check" | "cash" | "online" | "onlinePayment"> = {
-  "Bank Transfer": "bankTransfer",
-  "Credit Card": "creditCard",
-  Check: "check",
-  Cash: "cash",
-  Online: "online",
-  "Online Payment": "onlinePayment",
-};
-
 const LONG_DATE: Intl.DateTimeFormatOptions = {
   day: "2-digit",
   month: "long",
@@ -33,15 +26,15 @@ const LONG_DATE: Intl.DateTimeFormatOptions = {
 
 function ReceiptModal({ receipt, ownerName, property, unit, onClose }: Props) {
   const t = useTranslations("currentAccount.receipt");
-  const tMethods = useTranslations("paymentTracking.paymentMethods");
+  const translateMethod = usePaymentMethodLabel();
+  const tSystem = useTranslations("currentAccount.system");
   const locale = useLocale();
   const { formatCurrency } = useFormatCurrency();
   const print = usePrintDocument(Boolean(receipt));
 
   if (!receipt) return null;
 
-  const methodKey = METHOD_KEYS[receipt.paymentMethod];
-  const methodLabel = methodKey ? tMethods(methodKey) : receipt.paymentMethod;
+  const methodLabel = translateMethod(receipt.paymentMethod);
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-1001 p-4 print:static print:bg-transparent print:p-0 print-document">
@@ -112,7 +105,11 @@ function ReceiptModal({ receipt, ownerName, property, unit, onClose }: Props) {
             {receipt.notes ? (
               <div className="sm:col-span-2">
                 <dt className="text-text-secondary">{t("notes")}</dt>
-                <dd className="font-medium text-text-primary">{receipt.notes}</dd>
+                <dd className="font-medium text-text-primary">
+                  {systemTextKey(receipt.notes)
+                    ? tSystem(systemTextKey(receipt.notes)!)
+                    : receipt.notes}
+                </dd>
               </div>
             ) : null}
           </dl>

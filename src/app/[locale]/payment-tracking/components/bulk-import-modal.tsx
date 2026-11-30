@@ -1,6 +1,7 @@
 import React, { useState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
+import { usePaymentMethodLabel } from "@/lib/collections/payment-methods";
 import Button from "@/components/ui/button";
 import Icon from "@/components/icon";
 import useSWR from "swr";
@@ -30,6 +31,7 @@ interface BulkImportModalProps {
 function BulkImportModal({ isOpen, onClose, onSubmit }: BulkImportModalProps) {
   const t = useTranslations("paymentTracking.bulkImportModal");
   const { formatCurrency } = useFormatCurrency();
+  const translateMethod = usePaymentMethodLabel();
   const [dragActive, setDragActive] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -268,9 +270,7 @@ function BulkImportModal({ isOpen, onClose, onSubmit }: BulkImportModalProps) {
                       {t("csvRequiredTitle")}
                     </h3>
                     <p className="text-sm text-primary mb-3">
-                      Use our template to ensure proper formatting. Required
-                      columns: Owner Name, Property, Unit, Amount, Payment Date,
-                      Payment Method.
+                      {t("csvRequiredDesc")}
                     </p>
                     <Button
                       size="sm"
@@ -441,7 +441,7 @@ function BulkImportModal({ isOpen, onClose, onSubmit }: BulkImportModalProps) {
                             {row.date}
                           </td>
                           <td className="px-4 py-2 text-sm text-text-primary">
-                            {row.method}
+                            {translateMethod(row.method)}
                           </td>
                         </tr>
                       ))}

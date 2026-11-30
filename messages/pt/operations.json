@@ -108,7 +108,8 @@
       "brandRequired": "A marca é obrigatória",
       "installedRequired": "A data de instalação é obrigatória",
       "locationRequired": "A localização é obrigatória"
-    }
+    },
+    "typePlaceholder": "elevador, bomba de água…"
   },
   "confirmDelete": "Eliminar este registo?",
   "flash": {

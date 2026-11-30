@@ -114,5 +114,27 @@
     "pending": "Pending",
     "paid": "Paid",
     "overdue": "Overdue"
+  },
+  "dismiss": "Dismiss",
+  "userRoles": {
+    "SUPER_ADMIN": "Super admin",
+    "PROPERTY_MANAGER": "Property manager",
+    "BOARD_MEMBER": "Board member",
+    "STAFF": "Staff",
+    "RESIDENT": "Resident",
+    "TENANT": "Tenant"
+  },
+  "expenseCategories": {
+    "administration": "Administration",
+    "cleaning": "Cleaning",
+    "concierge": "Concierge",
+    "electricity": "Electricity",
+    "elevator": "Elevator",
+    "garden": "Garden",
+    "insurance": "Insurance",
+    "maintenance": "Maintenance",
+    "roof": "Roof",
+    "security": "Security",
+    "water": "Water"
   }
 }

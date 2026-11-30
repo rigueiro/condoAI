@@ -90,5 +90,9 @@
     "noFractions": "sem frações associadas",
     "startLegalProcess": "Abrir processo legal",
     "viewLegalProcess": "Ver em Conformidade"
+  },
+  "system": {
+    "openingBalance": "Saldo de abertura na compra",
+    "saleSettlement": "Acerto na venda"
   }
 }

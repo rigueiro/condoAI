@@ -5,7 +5,8 @@
     "placeholder": "Pesquisar no centro de ajuda...",
     "noResults": "Nenhum artigo corresponde a \"{query}\".",
     "noResultsHint": "Experimente outra palavra-chave ou consulte as categorias abaixo.",
-    "resultsTitle": "{count, plural, =1 {# resultado} other {# resultados}} para \"{query}\""
+    "resultsTitle": "{count, plural, =1 {# resultado} other {# resultados}} para \"{query}\"",
+    "clear": "Limpar pesquisa"
   },
   "categories": {
     "title": "Procurar por tema",

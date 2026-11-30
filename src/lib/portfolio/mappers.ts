@@ -13,6 +13,7 @@ import {
 } from "./occupancy";
 import type { Portfolio } from "./types";
 
+/** Known common-area codes. Display text lives in messages (`commonAreasList`), not here. */
 export const COMMON_AREA_LABELS: Record<string, string> = {
   elevators: "Elevators",
   garden: "Garden",
@@ -100,8 +101,12 @@ function feeRange(min: number, max: number): string {
   return `€${Math.round(min)} - €${Math.round(max)}`;
 }
 
-export function labelCommonAreas(areas: string[]): string[] {
-  return areas.map((area) => COMMON_AREA_LABELS[area] ?? area);
+/** Known area codes are translated by the caller (`propertiesManagement.modal.commonAreasList`); custom ones pass through. */
+export function labelCommonAreas(
+  areas: string[],
+  translate: (area: string) => string,
+): string[] {
+  return areas.map((area) => (area in COMMON_AREA_LABELS ? translate(area) : area));
 }
 
 export function ownersByCondoId(portfolio: Portfolio): Map<string, Owner[]> {

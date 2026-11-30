@@ -114,5 +114,27 @@
     "pending": "Pendente",
     "paid": "Pago",
     "overdue": "Em atraso"
+  },
+  "dismiss": "Fechar",
+  "userRoles": {
+    "SUPER_ADMIN": "Super administrador",
+    "PROPERTY_MANAGER": "Gestor de condomínios",
+    "BOARD_MEMBER": "Membro da administração",
+    "STAFF": "Colaborador",
+    "RESIDENT": "Proprietário / residente",
+    "TENANT": "Inquilino"
+  },
+  "expenseCategories": {
+    "administration": "Administração",
+    "cleaning": "Limpeza",
+    "concierge": "Portaria",
+    "electricity": "Eletricidade",
+    "elevator": "Elevador",
+    "garden": "Jardinagem",
+    "insurance": "Seguros",
+    "maintenance": "Manutenção",
+    "roof": "Telhado",
+    "security": "Segurança",
+    "water": "Água"
   }
 }

@@ -28,7 +28,7 @@ function HelpSearch({ value, onChange }: HelpSearchProps) {
         <button
           type="button"
           onClick={() => onChange("")}
-          aria-label="Clear search"
+          aria-label={t("clear")}
           className="absolute inset-y-0 right-0 pr-4 flex items-center text-text-secondary hover:text-text-primary transition-smooth"
         >
           <Icon name="X" size={18} />

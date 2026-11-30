@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
 import { formatIsoDate, formatMonthYear } from "@/lib/collections/dates";
 import { isChargeKind, type LedgerMovement } from "@/lib/collections";
+import { systemTextKey } from "@/lib/collections/system-text";
 
 type Props = {
   movements: LedgerMovement[];
@@ -38,6 +39,8 @@ function movementLabel(
   ) {
     return t(`kinds.${movement.chargeKind}`);
   }
+  const systemKey = systemTextKey(movement.description);
+  if (systemKey) return t(`system.${systemKey}`);
   return movement.description;
 }
 

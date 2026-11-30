@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { openComplianceDocument } from "@/lib/compliance/files";
+import { useDocumentSubtitle } from "@/lib/documents/use-document-subtitle";
 import type { PortalDocument } from "@/lib/memberships";
 import PortalShell from "../components/portal-shell";
 import PageState from "../components/page-state";
@@ -13,6 +14,7 @@ type DocumentsResponse = {
 
 export default function PortalDocumentsPage() {
   const t = useTranslations("portal");
+  const subtitleLabel = useDocumentSubtitle();
   const { condominiumId } = usePortalCondo();
   const { data, error, loading } = usePortalFetch<DocumentsResponse>(
     condominiumId
@@ -44,7 +46,7 @@ export default function PortalDocumentsPage() {
                   {doc.title ? ` — ${doc.title}` : ""}
                 </p>
                 <p className="mt-0.5 text-xs text-text-secondary">
-                  {[doc.subtitle, doc.date].filter(Boolean).join(" · ")}
+                  {[subtitleLabel(doc), doc.date].filter(Boolean).join(" · ")}
                 </p>
               </div>
               {doc.file ? (

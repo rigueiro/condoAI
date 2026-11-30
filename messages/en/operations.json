@@ -108,7 +108,8 @@
       "brandRequired": "Brand is required",
       "installedRequired": "Installation date is required",
       "locationRequired": "Location is required"
-    }
+    },
+    "typePlaceholder": "elevator, water pump…"
   },
   "confirmDelete": "Delete this record?",
   "flash": {

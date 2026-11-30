@@ -117,7 +117,7 @@ function SecuritySection() {
           type="button"
           onClick={() => toggleVisibility(field)}
           className="absolute inset-y-0 right-0 px-3 text-text-secondary hover:text-text-primary"
-          aria-label={visible[field] ? "Hide password" : "Show password"}
+          aria-label={visible[field] ? tAuth("hidePassword") : tAuth("showPassword")}
         >
           <Icon name={visible[field] ? "EyeOff" : "Eye"} size={16} />
         </button>

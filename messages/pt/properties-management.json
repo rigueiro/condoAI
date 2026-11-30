@@ -154,7 +154,8 @@
       "taxIdRequired": "O NIF é obrigatório",
       "totalUnitsRequired": "O total de frações deve ser superior a 0",
       "buildingTypeRequired": "O tipo de edifício é obrigatório"
-    }
+    },
+    "totalUnitsPlaceholder": "ex.: 48"
   },
   "detail": {
     "notFound": "Condomínio não encontrado",

@@ -150,8 +150,8 @@ export function buildDemoAnnouncements(): AnnouncementsState {
       {
         id: "ann-1",
         condominiumId: "1",
-        subject: "Elevator maintenance — 28 September",
-        body: "The main elevator will be out of service on 28 September from 09:00 to 17:00 for annual inspection. Please use the service elevator.",
+        subject: "Manutenção do elevador — 28 de setembro",
+        body: "O elevador principal estará fora de serviço no dia 28 de setembro, das 09:00 às 17:00, para inspeção anual. Por favor, utilize o elevador de serviço.",
         audience: "all",
         createdAt: "2025-09-20T10:00:00.000Z",
         sentAt: "2025-09-20T10:00:00.000Z",

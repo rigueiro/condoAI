@@ -5,7 +5,8 @@
     "placeholder": "Search the help center...",
     "noResults": "No articles match \"{query}\".",
     "noResultsHint": "Try a different keyword or browse the categories below.",
-    "resultsTitle": "{count, plural, =1 {# result} other {# results}} for \"{query}\""
+    "resultsTitle": "{count, plural, =1 {# result} other {# results}} for \"{query}\"",
+    "clear": "Clear search"
   },
   "categories": {
     "title": "Browse by topic",
