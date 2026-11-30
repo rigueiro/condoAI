@@ -176,6 +176,9 @@ function OwnersManagement() {
           {visibleSelected.length > 0 && (
             <BulkOperations
               selectedCount={visibleSelected.length}
+              selectedEmails={filteredOwners
+                .filter((row) => visibleSelected.includes(row.owner.id))
+                .map((row) => row.owner.contacts.email)}
               onClearSelection={() => setSelectedOwners([])}
               onExportSelected={() =>
                 exportOwners(

@@ -4,22 +4,26 @@ import React from "react";
 import { useTranslations } from "next-intl";
 import Icon from "@/components/icon";
 import ActionMenu, { type ActionMenuItem } from "@/components/ui/action-menu";
+import { mailtoHref } from "@/lib/mailto";
 
 interface Props {
   selectedCount: number;
+  /** Email addresses of the selected owners (blank ones are ignored). */
+  selectedEmails: string[];
   onClearSelection: () => void;
   onExportSelected: () => void;
 }
 
 function BulkOperations({
   selectedCount,
+  selectedEmails,
   onClearSelection,
   onExportSelected,
 }: Props) {
   const t = useTranslations("ownersManagement.bulk");
 
-  // Only export is implemented; the rest stay visible but disabled so the
-  // roadmap is clear without offering controls that do nothing.
+  const hasEmails = selectedEmails.some((email) => email.trim().length > 0);
+
   const items: ActionMenuItem[] = [
     {
       icon: "Download",
@@ -29,21 +33,13 @@ function BulkOperations({
     {
       icon: "Mail",
       label: t("sendReminders"),
-      disabled: true,
-      hint: t("comingSoon"),
-    },
-    {
-      icon: "DollarSign",
-      label: t("updateFees"),
-      disabled: true,
-      hint: t("comingSoon"),
-    },
-    {
-      icon: "Trash2",
-      label: t("deleteSelected"),
-      disabled: true,
-      hint: t("comingSoon"),
-      separated: true,
+      disabled: !hasEmails,
+      hint: hasEmails ? undefined : t("noEmails"),
+      onClick: () => {
+        window.location.href = mailtoHref(selectedEmails, {
+          subject: t("reminderSubject"),
+        });
+      },
     },
   ];
 

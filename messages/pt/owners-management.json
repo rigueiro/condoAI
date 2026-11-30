@@ -40,9 +40,9 @@
     "lastPaymentMobile": "Último pagamento:",
     "noResults": "Nenhum proprietário encontrado",
     "emptyHint": "Comece por adicionar o seu primeiro proprietário.",
-    "comingSoon": "Brevemente",
     "moreActions": "Mais ações para {name}",
-    "loading": "A carregar proprietários…"
+    "loading": "A carregar proprietários…",
+    "noEmail": "Sem email registado"
   },
   "stats": {
     "totalOwners": "Total de proprietários",
@@ -241,9 +241,8 @@
     "bulkActions": "Acções em massa",
     "sendReminders": "Enviar lembretes de pagamento",
     "exportSelected": "Exportar selecionados",
-    "updateFees": "Atualizar quotas mensais",
-    "deleteSelected": "Eliminar selecionados",
     "clear": "Limpar",
-    "comingSoon": "Brevemente"
+    "noEmails": "Sem email registado",
+    "reminderSubject": "Lembrete de pagamento"
   }
 }

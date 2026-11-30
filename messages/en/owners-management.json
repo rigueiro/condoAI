@@ -40,9 +40,9 @@
     "lastPaymentMobile": "Last payment:",
     "noResults": "No owners found",
     "emptyHint": "Get started by adding your first property owner.",
-    "comingSoon": "Coming soon",
     "moreActions": "More actions for {name}",
-    "loading": "Loading owners…"
+    "loading": "Loading owners…",
+    "noEmail": "No email on file"
   },
   "stats": {
     "totalOwners": "Total Owners",
@@ -241,9 +241,8 @@
     "bulkActions": "Bulk Actions",
     "sendReminders": "Send Payment Reminders",
     "exportSelected": "Export Selected",
-    "updateFees": "Update Monthly Fees",
-    "deleteSelected": "Delete Selected",
     "clear": "Clear",
-    "comingSoon": "Coming soon"
+    "noEmails": "No email on file",
+    "reminderSubject": "Payment reminder"
   }
 }

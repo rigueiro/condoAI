@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
 import Icon from "@/components/icon";
+import { mailtoHref } from "@/lib/mailto";
 import ActionMenu, { type ActionMenuItem } from "@/components/ui/action-menu";
 import Avatar from "@/components/ui/avatar";
 import PaymentStatusBadge from "./payment-status-badge";
@@ -152,8 +153,11 @@ function OwnerTable({
     {
       icon: "Mail",
       label: t("sendNotification"),
-      disabled: true,
-      hint: t("comingSoon"),
+      disabled: !row.owner.contacts.email,
+      hint: row.owner.contacts.email ? undefined : t("noEmail"),
+      onClick: () => {
+        window.location.href = mailtoHref([row.owner.contacts.email]);
+      },
     },
     {
       icon: "Trash2",
