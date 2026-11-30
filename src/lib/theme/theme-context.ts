@@ -19,7 +19,7 @@ export const ThemeContext = createContext<ThemeContextValue | undefined>(
 
 ThemeContext.displayName = "ThemeContext";
 
-export const THEME_STORAGE_KEY = "condoai.theme";
+export { THEME_STORAGE_KEY } from "./theme-constants";
 export const DEFAULT_THEME: Theme = "system";
 
 export const isTheme = (value: unknown): value is Theme =>
