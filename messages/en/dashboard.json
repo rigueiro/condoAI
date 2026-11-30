@@ -7,7 +7,7 @@
     "totalUnits": "Total Units",
     "collectionRate": "Collection Rate",
     "outstandingPayments": "Overdue Payments",
-    "occupancyDynamic": "{rate}% occupied",
+    "unitsRegistered": "{count} registered",
     "noPaymentsYet": "No payments yet",
     "noOutstanding": "None overdue",
     "aboveTarget": "Above target",
@@ -23,7 +23,7 @@
     "propertyDistribution": "Property Distribution",
     "propertyDistributionAria": "Property Distribution Pie Chart",
     "propertiesTooltip": "Properties",
-    "unitsCount": "{count} units"
+    "propertiesCount": "{count, plural, one {# property} other {# properties}}"
   },
   "distribution": {
     "large": "Large",
@@ -117,7 +117,8 @@
     "digest": {
       "subject": "{count, plural, one {Collections digest: # overdue quota} other {Collections digest: # overdue quotas}}",
       "body": "You have {count, plural, one {# overdue quota} other {# overdue quotas}} needing attention:\n\n{list}\n\nOpen CondoAI → Dashboard to remind, escalate, or record payments."
-    }
+    },
+    "loading": "Loading…"
   },
   "activity": {
     "paymentReceived": "Payment received",

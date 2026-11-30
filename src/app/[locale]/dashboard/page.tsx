@@ -55,8 +55,15 @@ function Dashboard() {
   const { mode: accessMode, isReady: accessReady } = useMemberships();
   const condominiums = portfolio.condominiums;
   const locale = useLocale();
-  const { overdueItems, ownersWithBalances, quotas, receipts } =
-    useCollections();
+  const {
+    overdueItems,
+    ownersWithBalances,
+    quotas,
+    receipts,
+    isReady: collectionsReady,
+  } = useCollections();
+  const dataReady = isReady && collectionsReady;
+  const placeholder = "—";
 
   useEffect(() => {
     if (accessReady && accessMode === "portal") {
@@ -85,10 +92,6 @@ function Dashboard() {
       (sum, c) => sum + c.numberOfUnits,
       0,
     );
-    const occupancy =
-      totalUnits > 0
-        ? Math.min(100, Math.round((displayOwners.length / totalUnits) * 100))
-        : 0;
     const rate = collectionRate(quotas);
 
     let collectionHint = t("stats.noPaymentsYet");
@@ -107,28 +110,37 @@ function Dashboard() {
       monthlyCollectionRate: rate ?? 0,
       outstandingPayments: overdueTotal,
       ownersLabel: t("stats.ownersCount", { count: displayOwners.length }),
-      occupancyLabel: t("stats.occupancyDynamic", { rate: occupancy }),
+      unitsLabel: t("stats.unitsRegistered", { count: portfolio.units.length }),
       collectionHint,
       collectionTone,
       overdueHint,
     };
-  }, [condominiums, displayOwners, quotas, overdueTotal, overdueHint, t]);
+  }, [
+    condominiums,
+    displayOwners,
+    portfolio.units,
+    quotas,
+    overdueTotal,
+    overdueHint,
+    t,
+  ]);
 
   const collectionTrends = useMemo(() => {
-    const rows = monthlyCollections(quotas, receipts);
-    const spansYears =
-      rows[0].key.slice(0, 4) !== rows[rows.length - 1].key.slice(0, 4);
-    return rows.map((row) => {
-      const [year, month] = row.key.split("-").map(Number);
-      return {
-        month: new Date(year, month - 1, 1).toLocaleDateString(locale, {
-          month: "short",
-          ...(spansYears ? { year: "2-digit" as const } : {}),
-        }),
-        collected: row.collected,
-        target: row.target,
-      };
-    });
+    return monthlyCollections(quotas, receipts, new Date(), 12).map(
+      (row, index) => {
+        const [year, month] = row.key.split("-").map(Number);
+        // Show the year only where it changes, to keep the axis readable.
+        const showYear = index === 0 || month === 1;
+        return {
+          month: new Date(year, month - 1, 1).toLocaleDateString(locale, {
+            month: "short",
+            ...(showYear ? { year: "2-digit" as const } : {}),
+          }),
+          collected: row.collected,
+          target: row.target,
+        };
+      },
+    );
   }, [quotas, receipts, locale]);
 
   const propertyDistribution = useMemo(() => {
@@ -239,7 +251,7 @@ function Dashboard() {
                     {t("stats.totalProperties")}
                   </p>
                   <p className="text-2xl font-bold text-text-primary mt-1">
-                    {dashboardStats.totalProperties}
+                    {dataReady ? dashboardStats.totalProperties : placeholder}
                   </p>
                 </div>
                 <div className="w-12 h-12 bg-primary-50 rounded-lg flex items-center justify-center">
@@ -269,7 +281,7 @@ function Dashboard() {
                     {t("stats.totalUnits")}
                   </p>
                   <p className="text-2xl font-bold text-text-primary mt-1">
-                    {dashboardStats.totalUnits}
+                    {dataReady ? dashboardStats.totalUnits : placeholder}
                   </p>
                 </div>
                 <div className="w-12 h-12 bg-accent-50 rounded-lg flex items-center justify-center">
@@ -283,7 +295,7 @@ function Dashboard() {
                   color="var(--color-text-secondary)"
                 />
                 <span className="text-text-secondary text-sm ml-1">
-                  {dashboardStats.occupancyLabel}
+                  {dashboardStats.unitsLabel}
                 </span>
               </div>
             </div>
@@ -295,7 +307,9 @@ function Dashboard() {
                     {t("stats.collectionRate")}
                   </p>
                   <p className="text-2xl font-bold text-text-primary mt-1">
-                    {formatPercentage(dashboardStats.monthlyCollectionRate)}
+                    {dataReady
+                      ? formatPercentage(dashboardStats.monthlyCollectionRate)
+                      : placeholder}
                   </p>
                 </div>
                 <div className="w-12 h-12 bg-success-50 rounded-lg flex items-center justify-center">
@@ -339,7 +353,9 @@ function Dashboard() {
                     {t("stats.outstandingPayments")}
                   </p>
                   <p className="text-2xl font-bold text-text-primary mt-1">
-                    {formatCurrency(dashboardStats.outstandingPayments)}
+                    {dataReady
+                      ? formatCurrency(dashboardStats.outstandingPayments)
+                      : placeholder}
                   </p>
                 </div>
                 <div className="w-12 h-12 bg-warning-50 rounded-lg flex items-center justify-center">
@@ -424,7 +440,7 @@ function Dashboard() {
                           </span>
                         </div>
                         <span className="text-text-secondary">
-                          {t("charts.unitsCount", { count: item.value })}
+                          {t("charts.propertiesCount", { count: item.value })}
                         </span>
                       </div>
                     ))}
@@ -432,7 +448,10 @@ function Dashboard() {
                 </div>
               </div>
 
-              <RecentActivity activities={recentActivities} />
+              <RecentActivity
+                activities={recentActivities}
+                loading={!dataReady}
+              />
             </div>
 
             <div className="lg:col-span-4 space-y-8">

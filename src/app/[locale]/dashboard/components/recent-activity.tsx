@@ -17,7 +17,13 @@ type Activity = {
   iconColor: string;
 };
 
-function RecentActivity({ activities }: { activities: Activity[] }) {
+function RecentActivity({
+  activities,
+  loading = false,
+}: {
+  activities: Activity[];
+  loading?: boolean;
+}) {
   const t = useTranslations("dashboard.recentActivity");
   const locale = useLocale();
   const { formatCurrency } = useFormatCurrency();
@@ -78,7 +84,7 @@ function RecentActivity({ activities }: { activities: Activity[] }) {
         </Link>
       </div>
 
-      {activities.length === 0 && (
+      {activities.length === 0 && !loading && (
         <p className="py-6 text-center text-sm text-text-secondary">
           {t("empty")}
         </p>

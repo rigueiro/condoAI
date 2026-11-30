@@ -7,7 +7,7 @@
     "totalUnits": "Total de Frações",
     "collectionRate": "Taxa de cobrança",
     "outstandingPayments": "Pagamentos em atraso",
-    "occupancyDynamic": "{rate}% ocupado",
+    "unitsRegistered": "{count, plural, one {# registada} other {# registadas}}",
     "noPaymentsYet": "Sem pagamentos ainda",
     "noOutstanding": "Sem atrasos",
     "aboveTarget": "Acima da meta",
@@ -23,7 +23,7 @@
     "propertyDistribution": "Distribuição de Condomínios",
     "propertyDistributionAria": "Gráfico de distribuição de condomínios",
     "propertiesTooltip": "Condomínios",
-    "unitsCount": "{count} frações"
+    "propertiesCount": "{count, plural, one {# condomínio} other {# condomínios}}"
   },
   "distribution": {
     "large": "Grandes",
@@ -117,7 +117,8 @@
     "digest": {
       "subject": "{count, plural, one {Resumo de cobranças: # quota em atraso} other {Resumo de cobranças: # quotas em atraso}}",
       "body": "Tem {count, plural, one {# quota em atraso} other {# quotas em atraso}} que precisam de atenção:\n\n{list}\n\nAbra o CondoAI → Painel para avisar, escalonar ou registar pagamentos."
-    }
+    },
+    "loading": "A carregar…"
   },
   "activity": {
     "paymentReceived": "Pagamento recebido",

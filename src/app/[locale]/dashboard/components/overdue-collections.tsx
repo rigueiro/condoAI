@@ -60,6 +60,7 @@ function OverdueCollections({
     sendReminders,
     escalateOverdue,
     sendCollectionsDigest,
+    isReady,
   } = useCollections();
 
   const attemptById = useMemo(() => {
@@ -249,7 +250,14 @@ function OverdueCollections({
           </div>
         )}
 
-        {items.length === 0 ? (
+        {items.length === 0 && !isReady ? (
+          <p
+            role="status"
+            className="py-8 text-center text-sm text-text-secondary"
+          >
+            {t("loading")}
+          </p>
+        ) : items.length === 0 ? (
           <div className="py-8 text-center">
             <div className="w-12 h-12 mx-auto mb-3 rounded-lg bg-success-50 flex items-center justify-center">
               <Icon
