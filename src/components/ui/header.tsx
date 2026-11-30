@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import Icon from "../icon";
 import BrandMark from "./brand-mark";
@@ -12,6 +12,7 @@ import DesktopNav from "./desktop-nav";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth";
 import { useMemberships } from "@/lib/memberships";
+import { portalPathsForAny } from "@/lib/navigation/portal-links";
 import { useAppNavigation } from "@/hooks/use-app-navigation";
 import { useCommandPalette } from "@/hooks/use-command-palette";
 import PlaygroundBanner from "@/components/playground-banner";
@@ -26,13 +27,22 @@ function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
-  const { mode, isReady, teamRole } = useMemberships();
+  const { mode, isReady, teamRole, portalMemberships } = useMemberships();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
   const commandPalette = useCommandPalette();
 
   const isPortal = isReady && mode === "portal";
-  const { nav, commandItems } = useAppNavigation(isPortal, teamRole);
+  const { nav, commandItems: allCommandItems } = useAppNavigation(
+    isPortal,
+    teamRole,
+  );
+  // ⌘K must not offer portal pages this member's role cannot open.
+  const commandItems = useMemo(() => {
+    if (!isPortal) return allCommandItems;
+    const allowed = portalPathsForAny(portalMemberships);
+    return allCommandItems.filter((item) => allowed.has(item.path));
+  }, [isPortal, allCommandItems, portalMemberships]);
 
   const handleLogout = useCallback(async () => {
     try {
