@@ -144,7 +144,7 @@ function verdictFor(input: {
   return "onTrack";
 }
 
-/** High-level reading of one condominium's management year. No names, no bank details. */
+/** High-level reading of one condominium's management year for the resident portal. */
 export function buildExerciseReading(input: {
   condominiumId: string;
   year: number;

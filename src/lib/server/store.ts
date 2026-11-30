@@ -12,6 +12,7 @@ import type { OperationsState } from "@/lib/operations/types";
 import type { WorksState } from "@/lib/works/types";
 import type { BoardState } from "@/lib/board/types";
 import type { AnnouncementsState } from "@/lib/announcements/types";
+import type { RequestsState } from "@/lib/requests/types";
 import type { CondoMembership } from "@/lib/memberships/types";
 import type { OrgTeamMember } from "@/lib/team/types";
 import type { LegalProcess } from "@/types";
@@ -57,6 +58,7 @@ export interface StoreDocument {
   works: Record<string, WorksState>;
   board: Record<string, BoardState>;
   announcements: Record<string, AnnouncementsState>;
+  requests: Record<string, RequestsState>;
   /** Per-host invite list: manager email → condo memberships. */
   membershipsByHost: Record<string, CondoMembership[]>;
   /** Organization staff invited by portfolio owner. */
@@ -80,6 +82,7 @@ const EMPTY_STORE: StoreDocument = {
   works: {},
   board: {},
   announcements: {},
+  requests: {},
   membershipsByHost: {},
   orgTeamsByHost: {},
   legalProcessesByHost: {},
@@ -131,6 +134,7 @@ export function cloneEmptyStore(): StoreDocument {
     works: {},
     board: {},
     announcements: {},
+    requests: {},
     membershipsByHost: {},
     orgTeamsByHost: {},
     legalProcessesByHost: {},
@@ -155,6 +159,7 @@ export function hydrateStoreDocument(
     works: parsed?.works ?? {},
     board: parsed?.board ?? {},
     announcements: parsed?.announcements ?? {},
+    requests: parsed?.requests ?? {},
     membershipsByHost: parsed?.membershipsByHost ?? {},
     orgTeamsByHost: parsed?.orgTeamsByHost ?? {},
     legalProcessesByHost: parsed?.legalProcessesByHost ?? {},

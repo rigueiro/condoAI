@@ -6,10 +6,13 @@ export type PortalAction =
   | "readDocuments"
   | "readOccurrences"
   | "createOccurrence"
+  | "readRequests"
+  | "createRequest"
   | "readAnnouncements"
   | "readBudget"
   | "approveBudget"
-  | "readExercise";
+  | "readExercise"
+  | "readCondominiumInfo";
 
 const ROLE_ACTIONS: Record<CondoAssignableRole, ReadonlySet<PortalAction>> = {
   [UserRole.BoardMember]: new Set([
@@ -17,27 +20,41 @@ const ROLE_ACTIONS: Record<CondoAssignableRole, ReadonlySet<PortalAction>> = {
     "readExtract",
     "readOccurrences",
     "createOccurrence",
+    "readRequests",
+    "createRequest",
     "readAnnouncements",
     "readBudget",
     "approveBudget",
     "readExercise",
+    "readCondominiumInfo",
   ]),
   [UserRole.Resident]: new Set([
     "readExtract",
     "readDocuments",
     "readOccurrences",
     "createOccurrence",
+    "readRequests",
+    "createRequest",
     "readAnnouncements",
     "readExercise",
+    "readCondominiumInfo",
   ]),
   [UserRole.Tenant]: new Set([
     "readExtract",
     "readDocuments",
     "readOccurrences",
     "createOccurrence",
+    "readRequests",
+    "createRequest",
     "readAnnouncements",
+    "readCondominiumInfo",
   ]),
-  [UserRole.Staff]: new Set(["readDocuments", "readOccurrences", "readAnnouncements"]),
+  [UserRole.Staff]: new Set([
+    "readDocuments",
+    "readOccurrences",
+    "readAnnouncements",
+    "readCondominiumInfo",
+  ]),
 };
 
 export function canPortal(

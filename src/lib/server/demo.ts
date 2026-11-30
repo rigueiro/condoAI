@@ -31,6 +31,7 @@ import type { BoardState } from "@/lib/board/types";
 import type { CondoMembership } from "@/lib/memberships/types";
 import { mockAssemblies } from "@/fixtures/assemblies";
 import type { AnnouncementsState } from "@/lib/announcements/types";
+import type { RequestsState } from "@/lib/requests/types";
 import type { OrgTeamMember } from "@/lib/team/types";
 import { DEMO_EMAIL, DEFAULT_PASSWORD, isDemoEmail } from "@/lib/auth/constants";
 import { hashPassword, isPasswordHash, toPasswordHash } from "./password";
@@ -128,6 +129,52 @@ export function buildDemoOccurrences(): OccurrencesState {
       comments: o.comments.map((c) => ({ ...c })),
       history: o.history.map((h) => ({ ...h })),
     })),
+  };
+}
+
+export function buildDemoRequests(): RequestsState {
+  return {
+    requests: [
+      {
+        id: "req-demo-sale-1",
+        condominiumId: "1",
+        ownerId: "1",
+        requesterEmail: PORTAL_DEMO_OWNER_EMAIL,
+        requesterName: "Ana Sofia Martins",
+        unit: "A-101",
+        type: "sale-statement",
+        subject: "",
+        notes: "Escritura prevista para dezembro.",
+        facility: null,
+        requestedDate: "2026-12-10",
+        endDate: null,
+        timeSlot: null,
+        status: "completed",
+        responseNote:
+          "Declaração emitida e enviada por e-mail a 18 de novembro.",
+        createdAt: "2026-11-10T09:30:00.000Z",
+        updatedAt: "2026-11-18T14:00:00.000Z",
+      },
+      {
+        id: "req-demo-court-1",
+        condominiumId: "1",
+        ownerId: "1",
+        requesterEmail: PORTAL_DEMO_OWNER_EMAIL,
+        requesterName: "Ana Sofia Martins",
+        unit: "A-101",
+        type: "facility-booking",
+        subject: "",
+        notes: "Reserva do campo para treino familiar.",
+        facility: "sports-court",
+        requestedDate: "2026-12-06",
+        endDate: null,
+        timeSlot: "10:00-11:00",
+        status: "pending",
+        responseNote: null,
+        createdAt: "2026-11-28T16:20:00.000Z",
+        updatedAt: "2026-11-28T16:20:00.000Z",
+      },
+    ],
   };
 }
 
@@ -334,6 +381,7 @@ function writeFixtureWorkspace(store: StoreDocument, key: string): Portfolio {
   store.operations[key] = buildDemoOperations();
   store.works[key] = buildDemoWorks();
   store.board[key] = buildDemoBoard();
+  store.requests[key] = buildDemoRequests();
   const announcements = buildDemoAnnouncements();
   for (const item of announcements.announcements) {
     item.createdBy = key;

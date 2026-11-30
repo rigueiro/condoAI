@@ -112,6 +112,7 @@ const PORTAL_LINKS: NavLinkDef[] = [
   item("extract", "/portal/extract", "Receipt"),
   item("documents", "/portal/documents", "FolderOpen"),
   item("occurrences", "/portal/occurrences", "ClipboardList"),
+  item("requests", "/portal/requests", "Inbox"),
   item("announcements", "/portal/announcements", "Mail"),
   item("budget", "/portal/budget", "Wallet"),
 ];

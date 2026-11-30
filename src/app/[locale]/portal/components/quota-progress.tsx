@@ -55,7 +55,13 @@ const LEGEND_ORDER: QuotaMonthState[] = [
  * How many of the year's quotas an owner has paid and how many are left,
  * as a progress bar plus a month-by-month grid.
  */
-export default function QuotaProgress({ quotas }: { quotas: OwnerQuota[] }) {
+export default function QuotaProgress({
+  quotas,
+  embedded = false,
+}: {
+  quotas: OwnerQuota[];
+  embedded?: boolean;
+}) {
   const t = useTranslations("portal.quotas");
   const locale = useLocale();
   const { formatCurrency } = useFormatCurrency();
@@ -82,10 +88,14 @@ export default function QuotaProgress({ quotas }: { quotas: OwnerQuota[] }) {
   const stepClass =
     "inline-flex h-8 w-8 items-center justify-center rounded-md border border-border-light text-text-secondary transition-smooth hover:bg-secondary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-40";
 
+  const containerClass = embedded
+    ? "border-t border-border-light pt-5 print:hidden"
+    : "rounded-xl border border-border-light bg-surface p-5 shadow-card print:hidden";
+
   return (
     <section
       aria-labelledby="quota-progress-title"
-      className="rounded-lg border border-border-light bg-surface p-5 print:hidden"
+      className={containerClass}
     >
       <div className="flex items-center justify-between gap-3">
         <h2
@@ -170,7 +180,11 @@ export default function QuotaProgress({ quotas }: { quotas: OwnerQuota[] }) {
         )}
       </div>
 
-      <ol className="mt-4 grid grid-cols-6 gap-1.5 sm:grid-cols-12">
+      <ol
+        className={`mt-4 grid grid-cols-4 gap-1.5 sm:grid-cols-6 ${
+          embedded ? "xl:grid-cols-12" : "md:grid-cols-12"
+        }`}
+      >
         {progress.months.map((month) => {
           const style = STATE_STYLE[month.state];
           const label = t(`states.${month.state}`);

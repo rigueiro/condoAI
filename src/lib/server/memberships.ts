@@ -4,11 +4,14 @@ import {
   isCondoAssignableRole,
   type CondoAssignableRole,
   type CondoMembership,
+  type PortalBankAccount,
   type PortalBudget,
+  type PortalCondominiumInfo,
   type PortalContext,
   type PortalDocument,
   type PortalMembershipView,
   type PortalOccurrence,
+  type PortalRequest,
   type PortalBoardMandate,
 } from "@/lib/memberships/types";
 import { canPortal, canPortalComment } from "@/lib/memberships/permissions";
@@ -29,6 +32,13 @@ import { buildExerciseReading } from "@/lib/finance/exercise";
 import { getFinance, markBudgetApproved } from "@/lib/server/finance";
 import { sanitizeOccurrencePhotos } from "@/lib/occurrences/photos";
 import { getOccurrences, putOccurrence } from "@/lib/server/occurrences";
+import { validateRequestInput } from "@/lib/requests/storage";
+import type { ResidentRequest } from "@/lib/requests/types";
+import {
+  cancelResidentRequest,
+  getRequests,
+  putRequest,
+} from "@/lib/server/requests";
 import { getAssemblies } from "./assemblies";
 import { getBoard } from "./board";
 import { currentMandate } from "@/lib/board/views";
@@ -675,6 +685,42 @@ export function portalApproveBudget(
   return { budget: toPortalBudget(approved) };
 }
 
+export function portalCondominium(
+  memberEmail: string,
+  condominiumId: string,
+): { condominium: PortalCondominiumInfo } {
+  const membership = requireMembership(memberEmail, condominiumId);
+  if (!canPortal(membership.role, "readCondominiumInfo")) {
+    throw new Error("forbidden");
+  }
+
+  const portfolio = getPortfolio(membership.hostEmail);
+  const condo = portfolio.condominiums.find((c) => c.id === condominiumId);
+  if (!condo) throw new Error("notFound");
+
+  const bankAccounts: PortalBankAccount[] = getFinance(membership.hostEmail)
+    .accounts.filter((account) => account.condominiumId === condominiumId)
+    .map((account) => ({
+      bank: account.bank.trim(),
+      iban: account.iban.trim(),
+    }))
+    .filter((account) => account.bank || account.iban)
+    .sort(
+      (a, b) =>
+        a.bank.localeCompare(b.bank, "pt") || a.iban.localeCompare(b.iban, "pt"),
+    );
+
+  return {
+    condominium: {
+      name: condo.name,
+      address: formatPortugueseAddress(condo.address),
+      taxId: condo.taxId.trim(),
+      propertyRegistryNumber: condo.propertyRegistryNumber.trim(),
+      bankAccounts,
+    },
+  };
+}
+
 export function portalExercise(memberEmail: string, condominiumId: string) {
   const membership = requireMembership(memberEmail, condominiumId);
   if (!canPortal(membership.role, "readExercise")) {
@@ -701,4 +747,139 @@ export function portalExercise(memberEmail: string, condominiumId: string) {
       works: works.projects,
     }),
   };
+}
+
+function toPortalRequest(
+  request: ResidentRequest,
+  memberEmail: string,
+): PortalRequest {
+  return {
+    id: request.id,
+    condominiumId: request.condominiumId,
+    ownerId: request.ownerId,
+    requesterEmail: request.requesterEmail,
+    requesterName: request.requesterName,
+    unit: request.unit,
+    type: request.type,
+    subject: request.subject,
+    notes: request.notes,
+    facility: request.facility,
+    requestedDate: request.requestedDate,
+    endDate: request.endDate,
+    timeSlot: request.timeSlot,
+    status: request.status,
+    responseNote: request.responseNote,
+    createdAt: request.createdAt,
+    updatedAt: request.updatedAt,
+    isMine: request.requesterEmail === normalizeEmail(memberEmail),
+  };
+}
+
+function canSeeRequest(
+  membership: CondoMembership,
+  request: ResidentRequest,
+): boolean {
+  if (request.condominiumId !== membership.condominiumId) return false;
+  if (membership.role === UserRole.BoardMember) return true;
+  return request.requesterEmail === membership.memberEmail;
+}
+
+export function portalRequests(
+  memberEmail: string,
+  condominiumId: string,
+): { requests: PortalRequest[] } {
+  const membership = requireMembership(memberEmail, condominiumId);
+  if (!canPortal(membership.role, "readRequests")) {
+    throw new Error("forbidden");
+  }
+
+  const { requests } = getRequests(membership.hostEmail);
+  return {
+    requests: requests
+      .filter((request) => canSeeRequest(membership, request))
+      .map((request) => toPortalRequest(request, membership.memberEmail))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+  };
+}
+
+export function portalCreateRequest(
+  memberEmail: string,
+  input: {
+    condominiumId: string;
+    type?: unknown;
+    unit?: unknown;
+    subject?: unknown;
+    notes?: unknown;
+    facility?: unknown;
+    requestedDate?: unknown;
+    endDate?: unknown;
+    timeSlot?: unknown;
+  },
+): { request: PortalRequest } {
+  const membership = requireMembership(memberEmail, input.condominiumId);
+  if (!canPortal(membership.role, "createRequest")) {
+    throw new Error("forbidden");
+  }
+
+  const validated = validateRequestInput(input, membership.role);
+  const now = todayIso();
+
+  const linkedUnit =
+    membership.ownerId != null
+      ? (unitLabelsForOwner(
+          getPortfolio(membership.hostEmail),
+          membership.ownerId,
+          membership.condominiumId,
+        )[0] ?? null)
+      : null;
+
+  const request: ResidentRequest = {
+    id: crypto.randomUUID(),
+    condominiumId: membership.condominiumId,
+    ownerId: membership.ownerId,
+    requesterEmail: membership.memberEmail,
+    requesterName: membership.displayName,
+    unit: validated.unit ?? linkedUnit,
+    type: validated.type,
+    subject: validated.subject,
+    notes: validated.notes,
+    facility: validated.facility,
+    requestedDate: validated.requestedDate,
+    endDate: validated.endDate,
+    timeSlot: validated.timeSlot,
+    status: "pending",
+    responseNote: null,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  putRequest(membership.hostEmail, request);
+  return { request: toPortalRequest(request, membership.memberEmail) };
+}
+
+export function portalCancelRequest(
+  memberEmail: string,
+  condominiumId: string,
+  requestId: string,
+): { request: PortalRequest } {
+  const membership = requireMembership(memberEmail, condominiumId);
+  if (!canPortal(membership.role, "createRequest")) {
+    throw new Error("forbidden");
+  }
+
+  const existing = getRequests(membership.hostEmail).requests.find(
+    (item) => item.id === requestId && item.condominiumId === condominiumId,
+  );
+  if (!existing) throw new Error("requestNotFound");
+  if (existing.requesterEmail !== membership.memberEmail) {
+    throw new Error("forbidden");
+  }
+
+  const updatedAt = todayIso();
+  cancelResidentRequest(membership.hostEmail, requestId, updatedAt);
+  const cancelled = getRequests(membership.hostEmail).requests.find(
+    (item) => item.id === requestId,
+  );
+  if (!cancelled) throw new Error("requestNotFound");
+  return { request: toPortalRequest(cancelled, membership.memberEmail) };
 }

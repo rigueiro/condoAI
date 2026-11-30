@@ -5,6 +5,11 @@ import type {
   OccurrencePriority,
   OccurrenceStatus,
 } from "@/types";
+import type {
+  BookableFacility,
+  ResidentRequestStatus,
+  ResidentRequestType,
+} from "@/lib/requests/types";
 
 /** Login roles that can be granted per condomínio (not org-wide manager). */
 export const CONDO_ASSIGNABLE_ROLES = [
@@ -109,9 +114,45 @@ export type PortalOccurrence = {
   comments: OccurrenceComment[];
 };
 
+export type PortalRequest = {
+  id: string;
+  condominiumId: string;
+  ownerId: string | null;
+  requesterEmail: string;
+  requesterName: string;
+  unit: string | null;
+  type: ResidentRequestType;
+  subject: string;
+  notes: string;
+  facility: BookableFacility | null;
+  requestedDate: string | null;
+  endDate: string | null;
+  timeSlot: string | null;
+  status: ResidentRequestStatus;
+  responseNote: string | null;
+  createdAt: string;
+  updatedAt: string;
+  /** True when the current member submitted this request. */
+  isMine: boolean;
+};
+
 export type PortalBudgetLine = {
   key: string;
   amount: number;
+};
+
+export type PortalBankAccount = {
+  bank: string;
+  iban: string;
+};
+
+/** Identifiers and payment accounts shown to portal members. */
+export type PortalCondominiumInfo = {
+  name: string;
+  address: string;
+  taxId: string;
+  propertyRegistryNumber: string;
+  bankAccounts: PortalBankAccount[];
 };
 
 export type PortalBudget = {

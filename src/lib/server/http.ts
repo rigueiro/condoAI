@@ -97,6 +97,8 @@ const ERROR_STATUS: Record<string, number> = {
   playgroundUnavailable: 503,
   playgroundStoreUnbound: 500,
   tooManyRequests: 429,
+  requestNotFound: 404,
+  requestNotCancellable: 409,
 };
 
 export function handleRouteError(err: unknown): NextResponse {

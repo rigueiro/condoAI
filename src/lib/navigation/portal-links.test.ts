@@ -12,6 +12,7 @@ describe("portalLinksFor", () => {
       "extract",
       "documents",
       "occurrences",
+      "requests",
       "announcements",
     ]);
   });
@@ -21,6 +22,7 @@ describe("portalLinksFor", () => {
       "home",
       "documents",
       "occurrences",
+      "requests",
       "announcements",
       "budget",
     ]);

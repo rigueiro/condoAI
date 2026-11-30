@@ -3,21 +3,36 @@
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import { useTranslations } from "next-intl";
 import Header from "@/components/ui/header";
-import Breadcrumb from "@/components/ui/breadcrumb";
 import Select from "@/components/ui/select";
+import Icon from "@/components/icon";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useMemberships } from "@/lib/memberships";
-import { portalLinksFor } from "@/lib/navigation/portal-links";
+import {
+  portalLinksFor,
+  type PortalLinkKey,
+} from "@/lib/navigation/portal-links";
 import { usePortalCondo } from "./use-portal-condo";
 import PageState from "./page-state";
+
+const NAV_ICONS: Record<PortalLinkKey, string> = {
+  home: "Home",
+  extract: "Receipt",
+  documents: "FileText",
+  occurrences: "Wrench",
+  requests: "Inbox",
+  announcements: "Bell",
+  budget: "Landmark",
+};
 
 type Props = {
   children: ReactNode;
   title: string;
   subtitle?: string;
+  eyebrow?: string;
+  action?: ReactNode;
 };
 
-function PortalShell({ children, title, subtitle }: Props) {
+function PortalShell({ children, title, subtitle, eyebrow, action }: Props) {
   const t = useTranslations("portal");
   const pathname = usePathname();
   const { portalMemberships } = useMemberships();
@@ -30,8 +45,10 @@ function PortalShell({ children, title, subtitle }: Props) {
   const nav = useMemo(
     () =>
       portalLinksFor(selected).map(({ key, path }) => ({
+        key,
         href: key === "home" ? path : `${path}${condoQs}`,
         label: t(`nav.${key}`),
+        icon: NAV_ICONS[key],
         match: key === "home" ? pathname === path : pathname.startsWith(path),
       })),
     [condoQs, pathname, selected, t],
@@ -48,17 +65,17 @@ function PortalShell({ children, title, subtitle }: Props) {
       active.offsetLeft - (scroller.clientWidth - active.offsetWidth) / 2;
   }, [nav]);
 
+  const headerEyebrow = eyebrow ?? selected?.condominiumName;
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
-        <Breadcrumb />
-
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+        <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            {selected && (
-              <p className="mb-1 text-xs font-medium uppercase tracking-wide text-text-secondary">
-                {selected.condominiumName}
+            {headerEyebrow && (
+              <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-text-secondary">
+                {headerEyebrow}
               </p>
             )}
             <h1 className="text-2xl font-semibold tracking-tight text-text-primary sm:text-3xl">
@@ -68,21 +85,26 @@ function PortalShell({ children, title, subtitle }: Props) {
               <p className="mt-1 text-sm text-text-secondary">{subtitle}</p>
             )}
           </div>
-          {portalMemberships.length > 1 && (
-            <label className="block text-sm sm:w-56">
-              <span className="sr-only">{t("condoPicker")}</span>
-              <Select
-                aria-label={t("condoPicker")}
-                value={selected?.condominiumId ?? ""}
-                onChange={(e) => setCondominiumId(e.target.value)}
-              >
-                {portalMemberships.map((m) => (
-                  <option key={m.id} value={m.condominiumId}>
-                    {m.condominiumName}
-                  </option>
-                ))}
-              </Select>
-            </label>
+          {(portalMemberships.length > 1 || action) && (
+            <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0">
+              {portalMemberships.length > 1 && (
+                <label className="block text-sm sm:w-56">
+                  <span className="sr-only">{t("condoPicker")}</span>
+                  <Select
+                    aria-label={t("condoPicker")}
+                    value={selected?.condominiumId ?? ""}
+                    onChange={(e) => setCondominiumId(e.target.value)}
+                  >
+                    {portalMemberships.map((m) => (
+                      <option key={m.id} value={m.condominiumId}>
+                        {m.condominiumName}
+                      </option>
+                    ))}
+                  </Select>
+                </label>
+              )}
+              {action}
+            </div>
           )}
         </div>
 
@@ -96,12 +118,20 @@ function PortalShell({ children, title, subtitle }: Props) {
               key={item.href}
               href={item.href}
               aria-current={item.match ? "page" : undefined}
-              className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-smooth ${
+              className={`-mb-px inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-smooth ${
                 item.match
                   ? "border-primary text-primary"
                   : "border-transparent text-text-secondary hover:text-text-primary"
               }`}
             >
+              <Icon
+                name={item.icon}
+                size={15}
+                aria-hidden="true"
+                className={
+                  item.match ? "text-primary" : "text-text-secondary"
+                }
+              />
               {item.label}
             </Link>
           ))}

@@ -6,6 +6,7 @@ export type PortalLinkKey =
   | "extract"
   | "documents"
   | "occurrences"
+  | "requests"
   | "announcements"
   | "budget";
 
@@ -29,6 +30,11 @@ const PORTAL_LINKS: (PortalLink & {
     key: "occurrences",
     path: "/portal/occurrences",
     action: "readOccurrences",
+  },
+  {
+    key: "requests",
+    path: "/portal/requests",
+    action: "readRequests",
   },
   {
     key: "announcements",

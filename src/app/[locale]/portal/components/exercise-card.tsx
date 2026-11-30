@@ -1,6 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import Icon from "@/components/icon";
+import StatusBadge, { type StatusTone } from "@/components/ui/status-badge";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
 import type { ExerciseReading } from "@/lib/finance/exercise";
 
@@ -19,11 +21,11 @@ function Meter({
   const bar = tone === "success" ? "bg-success" : "bg-warning";
 
   return (
-    <div>
+    <div className="rounded-lg border border-border-light bg-secondary-50/60 p-4">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-sm text-text-secondary">{label}</p>
+        <p className="text-xs font-medium text-text-secondary">{label}</p>
         {percent != null && (
-          <p className="text-sm font-medium tabular-nums text-text-primary">
+          <p className="text-base font-semibold tabular-nums text-text-primary">
             {percent}%
           </p>
         )}
@@ -34,11 +36,14 @@ function Meter({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(width)}
-        className="mt-2 h-2 overflow-hidden rounded-full bg-secondary-100"
+        className="mt-2.5 h-2 overflow-hidden rounded-full bg-secondary-200/70"
       >
-        <div className={`h-full rounded-full ${bar}`} style={{ width: `${width}%` }} />
+        <div
+          className={`h-full rounded-full ${bar} transition-all duration-500`}
+          style={{ width: `${width}%` }}
+        />
       </div>
-      <p className="mt-1.5 text-sm text-text-primary">{detail}</p>
+      <p className="mt-2 text-xs text-text-secondary">{detail}</p>
     </div>
   );
 }
@@ -46,15 +51,15 @@ function Meter({
 export default function ExerciseCard({ reading }: { reading: ExerciseReading }) {
   const t = useTranslations("portal.exercise");
   const { formatCurrency } = useFormatCurrency();
-  const tone =
-    reading.verdict === "onTrack" ? "text-success" : "text-warning";
+  const isHealthy = reading.verdict === "onTrack";
+  const tone = isHealthy ? "text-success" : "text-warning";
 
-  const plan =
+  const plan: { label: string; tone: StatusTone } =
     reading.budgetStatus === "approved"
-      ? t("planApproved")
+      ? { label: t("planApproved"), tone: "success" }
       : reading.budgetStatus === "draft"
-        ? t("planDraft")
-        : t("planMissing");
+        ? { label: t("planDraft"), tone: "warning" }
+        : { label: t("planMissing"), tone: "neutral" };
 
   const collectionPercent =
     reading.collectionRate == null
@@ -80,22 +85,35 @@ export default function ExerciseCard({ reading }: { reading: ExerciseReading }) 
   return (
     <section
       aria-labelledby="exercise-title"
-      className="rounded-lg border border-border-light bg-surface p-6"
+      className="rounded-xl border border-border-light bg-surface p-6 shadow-card"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2
           id="exercise-title"
-          className="text-sm font-semibold text-text-primary"
+          className="flex items-center gap-2 text-sm font-semibold text-text-primary"
         >
+          <Icon
+            name="Landmark"
+            size={16}
+            aria-hidden="true"
+            className="text-text-secondary"
+          />
           {t("title", { year: reading.year })}
         </h2>
-        <p className="text-xs text-text-secondary">{plan}</p>
+        <StatusBadge tone={plan.tone}>{plan.label}</StatusBadge>
       </div>
-      <p className={`mt-2 text-lg font-semibold ${tone}`}>
-        {t(`verdict.${reading.verdict}`, { year: reading.year })}
+
+      <p className={`mt-3 flex items-center gap-2 text-base font-semibold ${tone}`}>
+        <Icon
+          name={isHealthy ? "CheckCircle2" : "AlertTriangle"}
+          size={18}
+          aria-hidden="true"
+          className="shrink-0"
+        />
+        <span>{t(`verdict.${reading.verdict}`, { year: reading.year })}</span>
       </p>
 
-      <div className="mt-5 grid gap-5 sm:grid-cols-2">
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <Meter
           label={t("collectionLabel")}
           percent={collectionPercent}
@@ -121,17 +139,31 @@ export default function ExerciseCard({ reading }: { reading: ExerciseReading }) 
       </div>
 
       {reading.extra?.kind === "work" && (
-        <p className="mt-5 border-t border-border-light pt-4 text-sm text-text-primary">
-          {t("work", { title: reading.extra.title })}
-        </p>
+        <div className="mt-4 flex items-center gap-2.5 rounded-lg border border-primary-100 bg-primary-50/60 px-3.5 py-2.5 text-sm text-text-primary">
+          <Icon
+            name="HardHat"
+            size={16}
+            aria-hidden="true"
+            className="shrink-0 text-primary"
+          />
+          <span>{t("work", { title: reading.extra.title })}</span>
+        </div>
       )}
       {reading.extra?.kind === "extraordinary" && (
-        <p className="mt-5 border-t border-border-light pt-4 text-sm text-text-primary">
-          {t("extraordinary", {
-            amount: formatCurrency(reading.extra.amount),
-            description: reading.extra.description,
-          })}
-        </p>
+        <div className="mt-4 flex items-center gap-2.5 rounded-lg border border-primary-100 bg-primary-50/60 px-3.5 py-2.5 text-sm text-text-primary">
+          <Icon
+            name="Receipt"
+            size={16}
+            aria-hidden="true"
+            className="shrink-0 text-primary"
+          />
+          <span>
+            {t("extraordinary", {
+              amount: formatCurrency(reading.extra.amount),
+              description: reading.extra.description,
+            })}
+          </span>
+        </div>
       )}
     </section>
   );
