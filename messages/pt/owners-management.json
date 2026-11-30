@@ -105,6 +105,7 @@
   "confirmDeleteUndone": "Tem a certeza que deseja eliminar este proprietário? Esta acção não pode ser anulada.",
   "detail": {
     "notFound": "Proprietário não encontrado",
+    "loading": "A carregar proprietário…",
     "notFoundDesc": "O proprietário que procura não existe ou foi removido.",
     "backToList": "Voltar aos proprietários",
     "unitProperty": "Fração {unit} • {property}",

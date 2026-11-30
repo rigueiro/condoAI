@@ -59,6 +59,7 @@ function OwnerDetailPage() {
     receipts,
     quotas,
     charges,
+    isReady,
   } = useCollections();
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -147,24 +148,33 @@ function OwnerDetailPage() {
         <main>
           <div className="max-w-7xl mx-auto px-6 py-8">
             <Breadcrumb />
-            <div className="bg-surface rounded-lg border border-border-light p-8 text-center">
-              <Icon
-                name="UserX"
-                size={48}
-                className="text-secondary-300 mx-auto mb-4"
-              />
-              <h2 className="text-xl font-semibold text-text-primary mb-2">
-                {t("notFound")}
-              </h2>
-              <p className="text-text-secondary mb-4">{t("notFoundDesc")}</p>
-              <Link
-                href="/owners-management"
-                className="inline-flex items-center space-x-2 text-primary hover:underline"
+            {!isReady && !row ? (
+              <div
+                role="status"
+                className="bg-surface rounded-lg border border-border-light p-8 text-center text-sm text-text-secondary"
               >
-                <Icon name="ArrowLeft" size={16} />
-                <span>{t("backToList")}</span>
-              </Link>
-            </div>
+                {t("loading")}
+              </div>
+            ) : (
+              <div className="bg-surface rounded-lg border border-border-light p-8 text-center">
+                <Icon
+                  name="UserX"
+                  size={48}
+                  className="text-secondary-300 mx-auto mb-4"
+                />
+                <h2 className="text-xl font-semibold text-text-primary mb-2">
+                  {t("notFound")}
+                </h2>
+                <p className="text-text-secondary mb-4">{t("notFoundDesc")}</p>
+                <Link
+                  href="/owners-management"
+                  className="inline-flex items-center space-x-2 text-primary hover:underline"
+                >
+                  <Icon name="ArrowLeft" size={16} />
+                  <span>{t("backToList")}</span>
+                </Link>
+              </div>
+            )}
           </div>
         </main>
       </div>
