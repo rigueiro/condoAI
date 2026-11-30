@@ -46,7 +46,13 @@ import {
   defaultAgreementInState,
   payInstallmentInState,
 } from "@/lib/collections/agreement";
-import { buildDemoCollections, buildDemoFinance } from "./demo";
+import {
+  buildDemoCollections,
+  buildDemoFinance,
+  withDemoExtraordinaryCharges,
+  withDemoExtraordinaryPayments,
+  withDemoQuotaEdgeCases,
+} from "./demo";
 import { getPortfolio } from "./portfolio";
 import { readStore, writeStore } from "./store";
 
@@ -98,7 +104,19 @@ function loadCollections(email: string): {
   const existing = readStore().collections[key];
 
   if (existing?.quotas.length) {
-    return { key, state: normalizeCollections(existing) };
+    let state = normalizeCollections(existing);
+    if (isDemoEmail(key)) {
+      const next = withDemoExtraordinaryPayments(
+        withDemoExtraordinaryCharges(withDemoQuotaEdgeCases(state)),
+      );
+      if (next !== state) {
+        const store = readStore();
+        store.collections[key] = next;
+        writeStore(store);
+        state = next;
+      }
+    }
+    return { key, state };
   }
   if (isDemoEmail(key)) {
     return { key, state: buildDemoCollections() };

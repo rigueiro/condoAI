@@ -308,7 +308,9 @@ export function buildExtract(
       amount: receipt.amount,
       receiptNumber: receipt.number,
       receiptId: receipt.id,
+      notes: receipt.notes,
       quotaId: receipt.quotaId ?? undefined,
+      chargeId: receipt.chargeId ?? undefined,
     });
   }
 

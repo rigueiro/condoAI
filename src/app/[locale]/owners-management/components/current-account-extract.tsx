@@ -25,9 +25,10 @@ function movementLabel(
     });
   }
   if (movement.source === "receipt") {
-    return t("source.receipt", {
+    const label = t("source.receipt", {
       number: movement.receiptNumber ?? movement.description,
     });
+    return movement.notes ? `${label} · ${movement.notes}` : label;
   }
   if (movement.chargeKind === "extraordinary") {
     return t("source.extraordinary", { description: movement.description });

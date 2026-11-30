@@ -80,6 +80,20 @@
     "copyIban": "Copiar IBAN",
     "copied": "Copiado"
   },
+  "charges": {
+    "title": "Outros encargos",
+    "paidOf": "{paid} pagos de {total} · {open} em aberto",
+    "open": "{amount} em aberto",
+    "settled": "Liquidado",
+    "credit": "{amount} a seu favor",
+    "kinds": {
+      "opening": "Saldo de abertura",
+      "charge": "Serviço",
+      "credit": "Nota de crédito",
+      "extraordinary": "Quota extraordinária",
+      "mora": "Mora"
+    }
+  },
   "quotas": {
     "title": "As suas quotas",
     "summary": "{paid} de {total} pagas",

@@ -80,6 +80,20 @@
     "copyIban": "Copy IBAN",
     "copied": "Copied"
   },
+  "charges": {
+    "title": "Other charges",
+    "paidOf": "{paid} paid of {total} · {open} still open",
+    "open": "{amount} still open",
+    "settled": "Settled",
+    "credit": "{amount} in your favour",
+    "kinds": {
+      "opening": "Opening balance",
+      "charge": "Service",
+      "credit": "Credit note",
+      "extraordinary": "Extraordinary quota",
+      "mora": "Late interest"
+    }
+  },
   "quotas": {
     "title": "Your quotas",
     "summary": "{paid} of {total} paid",

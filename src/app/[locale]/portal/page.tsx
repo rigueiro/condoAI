@@ -24,6 +24,7 @@ import { isOpenRequestStatus } from "@/lib/requests/storage";
 import CondominiumInfo from "./components/condominium-info";
 import ExerciseCard from "./components/exercise-card";
 import PortalShell from "./components/portal-shell";
+import ChargeSummary from "./components/charge-summary";
 import QuotaProgress from "./components/quota-progress";
 import { usePortalCondo, usePortalFetch } from "./components/use-portal-condo";
 
@@ -336,8 +337,9 @@ export default function PortalHomePage() {
               </div>
 
               {extract.data && (
-                <div className="mt-5">
+                <div className="mt-5 space-y-5">
                   <QuotaProgress quotas={extract.data.quotas} embedded />
+                  <ChargeSummary movements={extract.data.movements} embedded />
                 </div>
               )}
             </section>

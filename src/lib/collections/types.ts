@@ -77,6 +77,8 @@ export interface AccountReceipt {
   sequence: number;
   number: string;
   quotaId: string | null;
+  /** Charge this payment settles, when it is not a monthly quota. */
+  chargeId?: string | null;
 }
 
 export interface DebtCertificate {
@@ -103,6 +105,8 @@ export type LedgerMovement = {
   balance: number;
   receiptNumber?: string;
   receiptId?: string;
+  /** Free-text note stored on the receipt, when this row is a payment. */
+  notes?: string | null;
   quotaId?: string;
   chargeId?: string;
   chargeKind?: ChargeKind;

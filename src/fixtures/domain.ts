@@ -13,10 +13,14 @@ import type {
   Unit,
   Vendor,
 } from "@/types";
-import { calculateMonthlyQuota } from "@/lib/quota";
+import { calculateMonthlyQuota, roundCurrency } from "@/lib/quota";
 import { collectableBudgetTotal } from "@/lib/finance/budget";
+import { daysBetween } from "@/lib/collections/dates";
+import { moraAmountFor } from "@/lib/collections/agreement";
+import type { AccountCharge } from "@/lib/collections/types";
 import {
   allocateExtraordinary,
+  groupAllocationsByOwner,
   ownerCountFromAllocations,
 } from "@/lib/finance/extraordinary";
 import type { ExtraordinaryQuota } from "@/lib/finance/types";
@@ -522,29 +526,55 @@ const otherQuotaPayments: QuotaPayment[] = [
 ];
 
 /**
- * Jardins da Amoreira, January–November 2026.
- * Ana Sofia Martins (owner@condoai.pt, owner 1) still owes January;
- * the other billed owners are paid, so the building collection stays on track.
+ * Jardins da Amoreira, 2026.
+ * Ana Sofia Martins (owner@condoai.pt, owner 1) is the messy account:
+ * she pays most months, skips August, pays September anyway, leaves October
+ * overdue, still owes November, and December is already issued. She has also
+ * paid part of the roof extraordinary quota, a key copy, and not the hall
+ * booking; a hall deposit was refunded. The other billed owners are paid
+ * through November.
  */
 function jardinsDaAmoreiraQuotas(): QuotaPayment[] {
   const owners = [
-    { id: "1", index: 0, overdue: new Set(["2026-01"]) },
-    { id: "3", index: 2, overdue: new Set<string>() },
-    { id: "6", index: 5, overdue: new Set<string>() },
+    {
+      id: "1",
+      index: 0,
+      lastMonth: 12,
+      overdue: new Set(["2026-08", "2026-10"]),
+      pending: new Set(["2026-11", "2026-12"]),
+    },
+    {
+      id: "3",
+      index: 2,
+      lastMonth: 11,
+      overdue: new Set<string>(),
+      pending: new Set<string>(),
+    },
+    {
+      id: "6",
+      index: 5,
+      lastMonth: 11,
+      overdue: new Set<string>(),
+      pending: new Set<string>(),
+    },
   ];
   const rows: QuotaPayment[] = [];
   for (const owner of owners) {
     const amount = mockDomainOwners[owner.index].monthlyQuota;
-    for (let month = 1; month <= 11; month += 1) {
+    for (let month = 1; month <= owner.lastMonth; month += 1) {
       const monthYear = `2026-${String(month).padStart(2, "0")}`;
-      const overdue = owner.overdue.has(monthYear);
+      const status = owner.overdue.has(monthYear)
+        ? "overdue"
+        : owner.pending.has(monthYear)
+          ? "pending"
+          : "paid";
       rows.push({
         id: `q-c1-${owner.id}-${monthYear}`,
         ownerId: owner.id,
         monthYear,
         amount,
-        status: overdue ? "overdue" : "paid",
-        paymentDate: overdue ? null : `${monthYear}-05`,
+        status,
+        paymentDate: status === "paid" ? `${monthYear}-05` : null,
       });
     }
   }
@@ -804,6 +834,161 @@ export function mockExtraordinaryQuotas(): ExtraordinaryQuota[] {
       allocations,
     },
   ];
+}
+
+const EXTRAORDINARY_MORA_RATE = 4;
+const EXTRAORDINARY_MORA_AS_OF = "2026-11-30";
+
+/**
+ * Uneven partial payments of Ana's roof quota. The first lands before the
+ * due date; the second is late and does not clear the balance.
+ */
+export function mockExtraordinaryPaymentSpecs(): {
+  id: string;
+  ownerId: string;
+  condominiumId: string;
+  chargeId: string;
+  date: string;
+  amount: number;
+  notes: string;
+}[] {
+  const charge = mockExtraordinaryCharges().find(
+    (item) => item.id === "chg-xq-roof-1-1",
+  );
+  if (!charge) return [];
+  return [
+    {
+      id: "rcpt-xq-roof-1-1",
+      ownerId: charge.ownerId,
+      condominiumId: charge.condominiumId,
+      chargeId: charge.id,
+      date: "2026-07-20",
+      amount: 2_000,
+      notes: "Pagamento parcial — impermeabilização da cobertura",
+    },
+    {
+      id: "rcpt-xq-roof-1-2",
+      ownerId: charge.ownerId,
+      condominiumId: charge.condominiumId,
+      chargeId: charge.id,
+      date: "2026-10-15",
+      amount: 1_500,
+      notes: "Segundo pagamento parcial — impermeabilização da cobertura",
+    },
+  ];
+}
+
+/** Mora on the unpaid roof quota, split at the late partial payment. */
+export function mockExtraordinaryMoraCharges(): AccountCharge[] {
+  const charge = mockExtraordinaryCharges().find(
+    (item) => item.id === "chg-xq-roof-1-1",
+  );
+  const [first, second] = mockExtraordinaryPaymentSpecs();
+  if (!charge || !first || !second) return [];
+
+  const afterFirst = roundCurrency(charge.amount - first.amount);
+  const afterSecond = roundCurrency(afterFirst - second.amount);
+  const dueNextDay = "2026-08-01";
+  const mora = roundCurrency(
+    moraAmountFor(
+      afterFirst,
+      EXTRAORDINARY_MORA_RATE,
+      daysBetween(dueNextDay, second.date),
+    ) +
+      moraAmountFor(
+        afterSecond,
+        EXTRAORDINARY_MORA_RATE,
+        daysBetween(second.date, EXTRAORDINARY_MORA_AS_OF),
+      ),
+  );
+  if (mora <= 0) return [];
+  return [
+    {
+      id: "chg-xq-roof-1-1-mora",
+      ownerId: charge.ownerId,
+      condominiumId: charge.condominiumId,
+      date: EXTRAORDINARY_MORA_AS_OF,
+      kind: "mora",
+      description: "Mora da quota extraordinária — impermeabilização da cobertura",
+      amount: mora,
+    },
+  ];
+}
+
+/** One-off services on Ana's account: a key copy she paid, and a hall booking she has not. */
+export function mockServiceCharges(): AccountCharge[] {
+  return [
+    {
+      id: "chg-key-1",
+      ownerId: "1",
+      condominiumId: "1",
+      date: "2026-03-02",
+      kind: "charge",
+      description: "Cópia de chave da porta principal",
+      amount: 25,
+    },
+    {
+      id: "chg-hall-1",
+      ownerId: "1",
+      condominiumId: "1",
+      date: "2026-09-14",
+      kind: "charge",
+      description: "Reserva do salão de condomínio",
+      amount: 40,
+    },
+  ];
+}
+
+export function mockServicePaymentSpecs(): {
+  id: string;
+  ownerId: string;
+  condominiumId: string;
+  chargeId: string;
+  date: string;
+  amount: number;
+  notes: string;
+}[] {
+  return [
+    {
+      id: "rcpt-key-1",
+      ownerId: "1",
+      condominiumId: "1",
+      chargeId: "chg-key-1",
+      date: "2026-03-05",
+      amount: 25,
+      notes: "Cópia de chave da porta principal",
+    },
+  ];
+}
+
+/** Refund that is not tied to a single open charge. */
+export function mockServiceCredits(): AccountCharge[] {
+  return [
+    {
+      id: "chg-deposit-1",
+      ownerId: "1",
+      condominiumId: "1",
+      date: "2026-04-02",
+      kind: "credit",
+      description: "Devolução da caução do salão",
+      amount: 20,
+    },
+  ];
+}
+
+/** Owner-account charges for the issued extraordinary quotas (same split as issuance). */
+export function mockExtraordinaryCharges(): AccountCharge[] {
+  return mockExtraordinaryQuotas().flatMap((quota) =>
+    groupAllocationsByOwner(quota.allocations).map(({ ownerId, amount }) => ({
+      id: `chg-${quota.id}-${ownerId}`,
+      ownerId,
+      condominiumId: quota.condominiumId,
+      date: quota.date,
+      kind: "extraordinary" as const,
+      description: quota.description,
+      amount,
+    })),
+  );
 }
 
 export const mockOccurrences: Occurrence[] = [

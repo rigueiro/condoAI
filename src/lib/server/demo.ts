@@ -5,7 +5,13 @@ import {
   mockCondominiums,
   mockDomainOwners,
   mockExpenses,
+  mockExtraordinaryCharges,
+  mockExtraordinaryMoraCharges,
+  mockExtraordinaryPaymentSpecs,
   mockExtraordinaryQuotas,
+  mockServiceCharges,
+  mockServiceCredits,
+  mockServicePaymentSpecs,
   mockInsurancePolicies,
   mockMaintenanceContracts,
   mockOccurrences,
@@ -17,7 +23,12 @@ import {
 import type { Organization } from "@/app/[locale]/account/types";
 import { UserRole } from "@/app/types";
 import type { Portfolio } from "@/lib/portfolio/types";
-import { emptyLedgerFields, normalizeLedger } from "@/lib/collections/ledger";
+import {
+  emptyLedgerFields,
+  formatReceiptNumber,
+  nextSequence,
+  normalizeLedger,
+} from "@/lib/collections/ledger";
 import type { CollectionsState } from "@/lib/collections/types";
 import type { FinanceState } from "@/lib/finance/types";
 import type { ComplianceState } from "@/lib/compliance/types";
@@ -76,11 +87,131 @@ export function buildDemoPortfolio(): Portfolio {
 }
 
 export function buildDemoCollections(): CollectionsState {
-  return normalizeLedger({
-    quotas: mockQuotaPayments.map((q) => ({ ...q })),
-    details: {},
-    ...emptyLedgerFields(),
+  return withDemoExtraordinaryPayments(
+    normalizeLedger({
+      quotas: mockQuotaPayments.map((q) => ({ ...q })),
+      details: {},
+      ...emptyLedgerFields(),
+      charges: [
+        ...mockExtraordinaryCharges(),
+        ...mockExtraordinaryMoraCharges(),
+        ...mockServiceCharges(),
+        ...mockServiceCredits(),
+      ].map((charge) => ({ ...charge })),
+    }),
+  );
+}
+
+/** Aligns the persisted demo with the 2026 quota edge case (paid, overdue, due, upcoming). */
+export function withDemoQuotaEdgeCases(
+  state: CollectionsState,
+): CollectionsState {
+  const fixtures = mockQuotaPayments.filter((quota) =>
+    quota.id.startsWith("q-c1-"),
+  );
+  const byId = new Map(fixtures.map((quota) => [quota.id, quota]));
+  let changed = false;
+  const quotas = state.quotas.map((quota) => {
+    const next = byId.get(quota.id);
+    if (!next) return quota;
+    byId.delete(quota.id);
+    if (
+      quota.status === next.status &&
+      (quota.paymentDate ?? null) === (next.paymentDate ?? null) &&
+      quota.amount === next.amount
+    ) {
+      return quota;
+    }
+    changed = true;
+    return { ...quota, ...next };
   });
+  for (const missing of byId.values()) {
+    quotas.push({ ...missing });
+    changed = true;
+  }
+  const unpaidIds = new Set(
+    fixtures.filter((quota) => quota.status !== "paid").map((quota) => quota.id),
+  );
+  const receipts = state.receipts.filter(
+    (receipt) => !receipt.quotaId || !unpaidIds.has(receipt.quotaId),
+  );
+  if (receipts.length !== state.receipts.length) changed = true;
+  if (!changed) return state;
+  return normalizeLedger({ ...state, quotas, receipts });
+}
+
+/** Backfill extraordinary charges missing from a demo ledger saved before they existed. */
+export function withDemoExtraordinaryCharges(
+  state: CollectionsState,
+): CollectionsState {
+  const have = new Set(state.charges.map((charge) => charge.id));
+  const missing = [
+    ...mockExtraordinaryCharges(),
+    ...mockExtraordinaryMoraCharges(),
+    ...mockServiceCharges(),
+    ...mockServiceCredits(),
+  ].filter((charge) => !have.has(charge.id));
+  if (missing.length === 0) return state;
+  return normalizeLedger({
+    ...state,
+    charges: [...state.charges, ...missing.map((charge) => ({ ...charge }))],
+  });
+}
+
+/** Backfill Ana's two paid extraordinary installments when the ledger predates them. */
+export function withDemoExtraordinaryPayments(
+  state: CollectionsState,
+): CollectionsState {
+  let receiptSeqByYear = { ...state.receiptSeqByYear };
+  const receipts = [...state.receipts];
+  let changed = false;
+  for (const payment of [
+    ...mockExtraordinaryPaymentSpecs(),
+    ...mockServicePaymentSpecs(),
+  ]) {
+    const year = Number(payment.date.slice(0, 4));
+    const index = receipts.findIndex((receipt) => receipt.id === payment.id);
+    if (index === -1) {
+      const issued = nextSequence(receiptSeqByYear, year);
+      receiptSeqByYear = issued.seqByYear;
+      receipts.push({
+        id: payment.id,
+        ownerId: payment.ownerId,
+        condominiumId: payment.condominiumId,
+        date: payment.date,
+        amount: payment.amount,
+        paymentMethod: "Bank Transfer",
+        notes: payment.notes,
+        year,
+        sequence: issued.sequence,
+        number: formatReceiptNumber(year, issued.sequence),
+        quotaId: null,
+        chargeId: payment.chargeId,
+      });
+      changed = true;
+      continue;
+    }
+    const current = receipts[index];
+    if (
+      current.amount === payment.amount &&
+      current.date === payment.date &&
+      current.notes === payment.notes &&
+      current.chargeId === payment.chargeId
+    ) {
+      continue;
+    }
+    receipts[index] = {
+      ...current,
+      date: payment.date,
+      amount: payment.amount,
+      notes: payment.notes,
+      year,
+      chargeId: payment.chargeId,
+    };
+    changed = true;
+  }
+  if (!changed) return state;
+  return { ...state, receipts, receiptSeqByYear };
 }
 
 export function buildDemoFinance(): FinanceState {

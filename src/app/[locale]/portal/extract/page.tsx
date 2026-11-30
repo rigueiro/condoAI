@@ -5,6 +5,7 @@ import CurrentAccountExtract from "@/app/[locale]/owners-management/components/c
 import type { LedgerMovement } from "@/lib/collections";
 import type { OwnerQuota } from "@/lib/collections/quota-progress";
 import PortalShell from "../components/portal-shell";
+import ChargeSummary from "../components/charge-summary";
 import QuotaProgress from "../components/quota-progress";
 import PageState from "../components/page-state";
 import { usePortalCondo, usePortalFetch } from "../components/use-portal-condo";
@@ -37,6 +38,7 @@ export default function PortalExtractPage() {
       ) : data ? (
         <div className="space-y-4">
           <QuotaProgress quotas={data.quotas} />
+          <ChargeSummary movements={data.movements} />
           <CurrentAccountExtract
             movements={data.movements}
             ownerName={data.ownerName}
