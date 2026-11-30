@@ -30,7 +30,7 @@ type Props = {
   className?: string;
 };
 
-const MENU_WIDTH = 240;
+const MENU_WIDTH = 272;
 const MENU_GAP = 8;
 
 const ITEM_BASE =
@@ -150,7 +150,7 @@ export default function ActionMenu({
                 )}
                 <span className="flex-1">{item.label}</span>
                 {item.hint && (
-                  <span className="text-xs text-text-secondary">
+                  <span className="shrink-0 whitespace-nowrap text-xs text-text-secondary">
                     {item.hint}
                   </span>
                 )}
