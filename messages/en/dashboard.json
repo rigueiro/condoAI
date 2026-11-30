@@ -1,19 +1,19 @@
 {
   "title": "Dashboard",
   "welcome": "Welcome, {name}. Here is an overview of your condominiums.",
+  "welcomeAnonymous": "Here is an overview of your condominiums.",
   "stats": {
     "totalProperties": "Total Properties",
     "totalUnits": "Total Units",
     "collectionRate": "Collection Rate",
     "outstandingPayments": "Overdue Payments",
-    "addedThisMonth": "+2 this month",
-    "occupancy": "95% occupied",
     "occupancyDynamic": "{rate}% occupied",
-    "portfolioReady": "Your portfolio",
     "noPaymentsYet": "No payments yet",
     "noOutstanding": "None overdue",
     "aboveTarget": "Above target",
-    "overdueCount": "{count} overdue"
+    "overdueCount": "{count} overdue",
+    "belowTarget": "Below {target}% target",
+    "ownersCount": "{count, plural, one {# owner} other {# owners}}"
   },
   "charts": {
     "collectionTrends": "Monthly Collection Trends",
@@ -33,10 +33,10 @@
   "recentActivity": {
     "title": "Recent Activity",
     "viewAll": "View all",
-    "viewMore": "View more activities",
-    "minutesAgo": "{count} minutes ago",
-    "hoursAgo": "{count} hours ago",
-    "daysAgo": "{count} days ago"
+    "minutesAgo": "{count, plural, one {# minute ago} other {# minutes ago}}",
+    "hoursAgo": "{count, plural, one {# hour ago} other {# hours ago}}",
+    "daysAgo": "{count, plural, one {# day ago} other {# days ago}}",
+    "empty": "No payments or overdue quotas yet."
   },
   "quickActions": {
     "title": "Quick Actions",
@@ -49,19 +49,6 @@
     "generateReport": "Generate Financial Report",
     "generateReportDesc": "Create financial reports",
     "manageOwners": "Manage Owners"
-  },
-  "mockActivities": {
-    "paymentReceived": "Payment Received",
-    "newOwner": "New Owner Added",
-    "propertyUpdated": "Property Updated",
-    "paymentOverdue": "Overdue Payment",
-    "maintenanceRequest": "Maintenance Request"
-  },
-  "portfolioActivities": {
-    "orgCreated": "Organization created",
-    "condoAdded": "Condomínio added",
-    "ownersImported": "Owners imported",
-    "ownersImportedDesc": "{count} owners / frações"
   },
   "emptyImport": {
     "title": "Import owners and frações next",
@@ -131,5 +118,9 @@
       "subject": "{count, plural, one {Collections digest: # overdue quota} other {Collections digest: # overdue quotas}}",
       "body": "You have {count, plural, one {# overdue quota} other {# overdue quotas}} needing attention:\n\n{list}\n\nOpen CondoAI → Dashboard to remind, escalate, or record payments."
     }
+  },
+  "activity": {
+    "paymentReceived": "Payment received",
+    "paymentOverdue": "Overdue payment"
   }
 }

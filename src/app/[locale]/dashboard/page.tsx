@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo } from "react";
 import dynamic from "next/dynamic";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
 import { useUser } from "@/lib/auth";
 import { usePortfolio } from "@/lib/portfolio";
@@ -17,14 +17,27 @@ import QuickActions from "./components/quick-actions";
 import OverdueCollections from "./components/overdue-collections";
 import MandateAttention from "./components/mandate-attention";
 import { useCollections } from "@/lib/collections";
+import {
+  collectionRate,
+  monthlyCollections,
+  recentActivity as buildRecentActivity,
+} from "@/lib/collections/dashboard-metrics";
+
+/** Collection rate (%) the portfolio is measured against. */
+const COLLECTION_TARGET = 90;
 
 const CollectionTrendsChart = dynamic(
-  () => import("./components/dashboard-charts").then((m) => m.CollectionTrendsChart),
+  () =>
+    import("./components/dashboard-charts").then(
+      (m) => m.CollectionTrendsChart,
+    ),
   { ssr: false },
 );
 const PropertyDistributionChart = dynamic(
   () =>
-    import("./components/dashboard-charts").then((m) => m.PropertyDistributionChart),
+    import("./components/dashboard-charts").then(
+      (m) => m.PropertyDistributionChart,
+    ),
   { ssr: false },
 );
 
@@ -41,9 +54,9 @@ function Dashboard() {
   } = usePortfolio();
   const { mode: accessMode, isReady: accessReady } = useMemberships();
   const condominiums = portfolio.condominiums;
-  const { overdueItems, ownersWithBalances } = useCollections();
-
-  const [now] = useState(() => Date.now());
+  const locale = useLocale();
+  const { overdueItems, ownersWithBalances, quotas, receipts } =
+    useCollections();
 
   useEffect(() => {
     if (accessReady && accessMode === "portal") {
@@ -68,67 +81,57 @@ function Dashboard() {
       : t("stats.noOutstanding");
 
   const dashboardStats = useMemo(() => {
-    if (isDemo) {
-      return {
-        totalProperties: 24,
-        totalUnits: 486,
-        monthlyCollectionRate: 92.5,
-        outstandingPayments: overdueTotal,
-        occupancyLabel: t("stats.occupancy"),
-        addedLabel: t("stats.addedThisMonth"),
-        collectionHint: t("stats.aboveTarget"),
-        overdueHint,
-      };
-    }
-
-    const totalProperties = condominiums.length;
     const totalUnits = condominiums.reduce(
       (sum, c) => sum + c.numberOfUnits,
       0,
     );
-    const occupied = displayOwners.length;
     const occupancy =
-      totalUnits > 0 ? Math.round((occupied / totalUnits) * 100) : 0;
+      totalUnits > 0
+        ? Math.min(100, Math.round((displayOwners.length / totalUnits) * 100))
+        : 0;
+    const rate = collectionRate(quotas);
+
+    let collectionHint = t("stats.noPaymentsYet");
+    let collectionTone: "success" | "warning" | "neutral" = "neutral";
+    if (rate !== null) {
+      collectionTone = rate >= COLLECTION_TARGET ? "success" : "warning";
+      collectionHint =
+        rate >= COLLECTION_TARGET
+          ? t("stats.aboveTarget")
+          : t("stats.belowTarget", { target: COLLECTION_TARGET });
+    }
 
     return {
-      totalProperties,
+      totalProperties: condominiums.length,
       totalUnits,
-      monthlyCollectionRate: 0,
+      monthlyCollectionRate: rate ?? 0,
       outstandingPayments: overdueTotal,
+      ownersLabel: t("stats.ownersCount", { count: displayOwners.length }),
       occupancyLabel: t("stats.occupancyDynamic", { rate: occupancy }),
-      addedLabel: t("stats.portfolioReady"),
-      collectionHint: t("stats.noPaymentsYet"),
+      collectionHint,
+      collectionTone,
       overdueHint,
     };
-  }, [isDemo, condominiums, displayOwners, overdueTotal, overdueHint, t]);
+  }, [condominiums, displayOwners, quotas, overdueTotal, overdueHint, t]);
+
   const collectionTrends = useMemo(() => {
-    if (isDemo) {
-      return [
-        { month: "Jan", collected: 450000, target: 500000 },
-        { month: "Feb", collected: 480000, target: 500000 },
-        { month: "Mar", collected: 465000, target: 500000 },
-        { month: "Apr", collected: 520000, target: 500000 },
-        { month: "May", collected: 495000, target: 500000 },
-        { month: "Jun", collected: 510000, target: 500000 },
-      ];
-    }
-    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
-    const target = displayOwners.reduce((s, o) => s + o.owner.monthlyQuota, 0);
-    return months.map((month) => ({
-      month,
-      collected: 0,
-      target,
-    }));
-  }, [isDemo, displayOwners]);
+    const rows = monthlyCollections(quotas, receipts);
+    const spansYears =
+      rows[0].key.slice(0, 4) !== rows[rows.length - 1].key.slice(0, 4);
+    return rows.map((row) => {
+      const [year, month] = row.key.split("-").map(Number);
+      return {
+        month: new Date(year, month - 1, 1).toLocaleDateString(locale, {
+          month: "short",
+          ...(spansYears ? { year: "2-digit" as const } : {}),
+        }),
+        collected: row.collected,
+        target: row.target,
+      };
+    });
+  }, [quotas, receipts, locale]);
 
   const propertyDistribution = useMemo(() => {
-    if (isDemo) {
-      return [
-        { name: t("distribution.large"), value: 12, color: "#2563EB" },
-        { name: t("distribution.medium"), value: 8, color: "#0891B2" },
-        { name: t("distribution.small"), value: 4, color: "#059669" },
-      ];
-    }
     const buckets = { large: 0, medium: 0, small: 0 };
     for (const c of condominiums) {
       if (c.numberOfUnits > 60) buckets.large += 1;
@@ -144,104 +147,39 @@ function Dashboard() {
       },
       { name: t("distribution.small"), value: buckets.small, color: "#059669" },
     ];
-  }, [isDemo, condominiums, t]);
+  }, [condominiums, t]);
   const nonEmptyDistribution = useMemo(
     () => propertyDistribution.filter((d) => d.value > 0),
     [propertyDistribution],
   );
 
   const recentActivities = useMemo(() => {
-    if (isDemo) {
-      return [
-        {
-          id: 1,
-          type: "payment",
-          title: t("mockActivities.paymentReceived"),
-          description: `Fração A-101 - ${displayOwners[0]?.condominiumName ?? ""} - Quota mensal`,
-          amount: displayOwners[0]?.owner.monthlyQuota,
-          timestamp: new Date(now - 300000),
-          icon: "CreditCard",
-          iconColor: "var(--color-success)",
-        },
-        {
-          id: 2,
-          type: "owner",
-          title: t("mockActivities.newOwner"),
-          description: `${displayOwners[1]?.owner.fullName ?? ""} - Fração ${displayOwners[1]?.unitLabel ?? ""} - ${displayOwners[1]?.condominiumName ?? ""}`,
-          timestamp: new Date(now - 1800000),
-          icon: "UserPlus",
-          iconColor: "var(--color-primary)",
-        },
-        {
-          id: 3,
-          type: "property",
-          title: t("mockActivities.propertyUpdated"),
-          description: `${condominiums[1]?.name ?? ""} - Regulamento interno atualizado`,
-          timestamp: new Date(now - 3600000),
-          icon: "Building2",
-          iconColor: "var(--color-accent)",
-        },
-        {
-          id: 4,
-          type: "payment",
-          title: t("mockActivities.paymentOverdue"),
-          description: `Fração ${displayOwners[4]?.unitLabel ?? ""} - ${displayOwners[4]?.condominiumName ?? ""} - Quota em atraso`,
-          timestamp: new Date(now - 7200000),
-          icon: "AlertTriangle",
-          iconColor: "var(--color-warning)",
-        },
-        {
-          id: 5,
-          type: "maintenance",
-          title: t("mockActivities.maintenanceRequest"),
-          description: "Manutenção do elevador agendada - Torre do Tejo",
-          timestamp: new Date(now - 10800000),
-          icon: "Wrench",
-          iconColor: "var(--color-secondary)",
-        },
-      ];
-    }
-
-    const activities = [];
-    const orgName = portfolio.organization?.name;
-    if (orgName) {
-      activities.push({
-        id: 1,
-        type: "org",
-        title: t("portfolioActivities.orgCreated"),
-        description: orgName,
-        timestamp: new Date(now - 600000),
-        icon: "Building",
-        iconColor: "var(--color-primary)",
-      });
-    }
-    const condo = portfolio.condominiums[0];
-    if (condo) {
-      activities.push({
-        id: 2,
-        type: "property",
-        title: t("portfolioActivities.condoAdded"),
-        description: condo.name,
-        timestamp: new Date(now - 300000),
-        icon: "Building2",
-        iconColor: "var(--color-accent)",
-      });
-    }
-    if (displayOwners.length > 0) {
-      activities.push({
-        id: 3,
-        type: "owner",
-        title: t("portfolioActivities.ownersImported"),
-        description: t("portfolioActivities.ownersImportedDesc", {
-          count: displayOwners.length,
-        }),
-        timestamp: new Date(now - 60000),
-        icon: "UserPlus",
-        iconColor: "var(--color-success)",
-      });
-    }
-    return activities;
-  }, [isDemo, portfolio, displayOwners, condominiums, now, t]);
+    const ownerById = new Map(
+      ownersWithBalances.map((row) => [row.owner.id, row]),
+    );
+    return buildRecentActivity(receipts, overdueItems, (ownerId) => {
+      const row = ownerById.get(ownerId);
+      if (!row) return undefined;
+      return {
+        name: row.owner.fullName,
+        place: [row.unitLabel, row.condominiumName].filter(Boolean).join(" · "),
+      };
+    }).map((item) => {
+      const isPayment = item.type === "payment";
+      return {
+        id: item.id,
+        type: isPayment ? "payment" : "overdue",
+        title: t(
+          isPayment ? "activity.paymentReceived" : "activity.paymentOverdue",
+        ),
+        description: [item.ownerName, item.place].filter(Boolean).join(" — "),
+        amount: isPayment ? item.amount : undefined,
+        timestamp: new Date(`${item.date}T12:00:00`),
+        icon: isPayment ? "CreditCard" : "AlertTriangle",
+        iconColor: isPayment ? "var(--color-success)" : "var(--color-warning)",
+      };
+    });
+  }, [receipts, overdueItems, ownersWithBalances, t]);
 
   const showEmptyCta = !isDemo && displayOwners.length === 0;
 
@@ -260,7 +198,9 @@ function Dashboard() {
               {t("title")}
             </h1>
             <p className="text-text-secondary">
-              {t("welcome", { name: user?.name ?? "" })}
+              {user?.name
+                ? t("welcome", { name: user.name })
+                : t("welcomeAnonymous")}
             </p>
           </div>
 
@@ -312,12 +252,12 @@ function Dashboard() {
               </div>
               <div className="mt-4 flex items-center">
                 <Icon
-                  name="TrendingUp"
+                  name="Users"
                   size={16}
-                  color="var(--color-success)"
+                  color="var(--color-text-secondary)"
                 />
-                <span className="text-success text-sm font-medium ml-1">
-                  {dashboardStats.addedLabel}
+                <span className="text-text-secondary text-sm ml-1">
+                  {dashboardStats.ownersLabel}
                 </span>
               </div>
             </div>
@@ -367,8 +307,26 @@ function Dashboard() {
                 </div>
               </div>
               <div className="mt-4 flex items-center">
-                <Icon name="Target" size={16} color="var(--color-success)" />
-                <span className="text-success text-sm font-medium ml-1">
+                <Icon
+                  name="Target"
+                  size={16}
+                  color={
+                    dashboardStats.collectionTone === "success"
+                      ? "var(--color-success)"
+                      : dashboardStats.collectionTone === "warning"
+                        ? "var(--color-warning)"
+                        : "var(--color-text-secondary)"
+                  }
+                />
+                <span
+                  className={`text-sm font-medium ml-1 ${
+                    dashboardStats.collectionTone === "success"
+                      ? "text-success"
+                      : dashboardStats.collectionTone === "warning"
+                        ? "text-warning"
+                        : "text-text-secondary"
+                  }`}
+                >
                   {dashboardStats.collectionHint}
                 </span>
               </div>

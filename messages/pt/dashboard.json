@@ -1,19 +1,19 @@
 {
   "title": "Painel",
   "welcome": "Bem-vindo, {name}. Aqui está uma análise dos seus condomínios.",
+  "welcomeAnonymous": "Aqui está uma análise dos seus condomínios.",
   "stats": {
     "totalProperties": "Total de Condomínios",
     "totalUnits": "Total de Frações",
     "collectionRate": "Taxa de cobrança",
     "outstandingPayments": "Pagamentos em atraso",
-    "addedThisMonth": "+2 este mês",
-    "occupancy": "95% ocupado",
     "occupancyDynamic": "{rate}% ocupado",
-    "portfolioReady": "O seu portefólio",
     "noPaymentsYet": "Sem pagamentos ainda",
     "noOutstanding": "Sem atrasos",
     "aboveTarget": "Acima da meta",
-    "overdueCount": "{count} fora de prazo"
+    "overdueCount": "{count} fora de prazo",
+    "belowTarget": "Abaixo da meta de {target}%",
+    "ownersCount": "{count, plural, one {# proprietário} other {# proprietários}}"
   },
   "charts": {
     "collectionTrends": "Tendências Mensais de Cobrança",
@@ -33,10 +33,10 @@
   "recentActivity": {
     "title": "Actividades recentes",
     "viewAll": "Ver todos",
-    "viewMore": "Ver mais actividades",
-    "minutesAgo": "há {count} minutos",
-    "hoursAgo": "há {count} horas",
-    "daysAgo": "há {count} dias"
+    "minutesAgo": "{count, plural, one {há # minuto} other {há # minutos}}",
+    "hoursAgo": "{count, plural, one {há # hora} other {há # horas}}",
+    "daysAgo": "{count, plural, one {há # dia} other {há # dias}}",
+    "empty": "Ainda não há pagamentos nem quotas em atraso."
   },
   "quickActions": {
     "title": "Acções",
@@ -49,19 +49,6 @@
     "generateReport": "Gerar Relatório Financeiro",
     "generateReportDesc": "Crie relatórios financeiros",
     "manageOwners": "Gerir Proprietários"
-  },
-  "mockActivities": {
-    "paymentReceived": "Pagamento Recebido",
-    "newOwner": "Novo Proprietário Adicionado",
-    "propertyUpdated": "Propriedade Atualizada",
-    "paymentOverdue": "Pagamento Fora de Prazo",
-    "maintenanceRequest": "Pedido de Manutenção"
-  },
-  "portfolioActivities": {
-    "orgCreated": "Organização criada",
-    "condoAdded": "Condomínio adicionado",
-    "ownersImported": "Proprietários importados",
-    "ownersImportedDesc": "{count} proprietários / frações"
   },
   "emptyImport": {
     "title": "Importe proprietários e frações a seguir",
@@ -131,5 +118,9 @@
       "subject": "{count, plural, one {Resumo de cobranças: # quota em atraso} other {Resumo de cobranças: # quotas em atraso}}",
       "body": "Tem {count, plural, one {# quota em atraso} other {# quotas em atraso}} que precisam de atenção:\n\n{list}\n\nAbra o CondoAI → Painel para avisar, escalonar ou registar pagamentos."
     }
+  },
+  "activity": {
+    "paymentReceived": "Pagamento recebido",
+    "paymentOverdue": "Pagamento em atraso"
   }
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import Icon from "@/components/icon";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
 
@@ -18,6 +19,7 @@ type Activity = {
 
 function RecentActivity({ activities }: { activities: Activity[] }) {
   const t = useTranslations("dashboard.recentActivity");
+  const locale = useLocale();
   const { formatCurrency } = useFormatCurrency();
 
   const formatTimeAgo = (timestamp: number | Date) => {
@@ -37,7 +39,14 @@ function RecentActivity({ activities }: { activities: Activity[] }) {
     if (hours < 24) {
       return t("hoursAgo", { count: hours });
     }
-    return t("daysAgo", { count: days });
+    if (days < 30) {
+      return t("daysAgo", { count: days });
+    }
+    return new Date(timestamp).toLocaleDateString(locale, {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
   };
 
   const getActivityTypeColor = (type: string) => {
@@ -61,10 +70,19 @@ function RecentActivity({ activities }: { activities: Activity[] }) {
         <h2 className="text-xl font-semibold text-text-primary">
           {t("title")}
         </h2>
-        <button className="text-primary hover:text-primary-700 text-sm font-medium transition-smooth">
+        <Link
+          href="/payment-tracking"
+          className="text-primary hover:text-primary-700 text-sm font-medium transition-smooth"
+        >
           {t("viewAll")}
-        </button>
+        </Link>
       </div>
+
+      {activities.length === 0 && (
+        <p className="py-6 text-center text-sm text-text-secondary">
+          {t("empty")}
+        </p>
+      )}
 
       <div className="space-y-4">
         {activities.map((activity) => (
@@ -102,12 +120,6 @@ function RecentActivity({ activities }: { activities: Activity[] }) {
             </div>
           </div>
         ))}
-      </div>
-
-      <div className="mt-6 pt-4 border-t border-border-light">
-        <button className="w-full text-center text-primary hover:text-primary-700 text-sm font-medium py-2 transition-smooth">
-          {t("viewMore")}
-        </button>
       </div>
     </div>
   );
