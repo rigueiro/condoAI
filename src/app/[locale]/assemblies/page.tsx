@@ -47,11 +47,16 @@ function AssembliesContent() {
   const [flash, setFlash] = useState<string | null>(null);
   const dismissFlash = useCallback(() => setFlash(null), []);
 
-  useEffect(() => {
-    if (!openNew) return;
-    setEditing(null);
-    setModalOpen(true);
-  }, [openNew]);
+  // Open the form whenever `?new=1` appears (adjusting state during render
+  // instead of in an effect avoids a cascading re-render).
+  const [seenOpenNew, setSeenOpenNew] = useState(false);
+  if (openNew !== seenOpenNew) {
+    setSeenOpenNew(openNew);
+    if (openNew) {
+      setEditing(null);
+      setModalOpen(true);
+    }
+  }
 
   const closeModal = () => {
     setModalOpen(false);

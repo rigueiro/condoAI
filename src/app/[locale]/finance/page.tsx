@@ -94,7 +94,10 @@ function FinancePage() {
     setFlash(text);
   };
 
-  const nameOf = (id: string) => condoNameById.get(id) ?? id;
+  const nameOf = useCallback(
+    (id: string) => condoNameById.get(id) ?? id,
+    [condoNameById],
+  );
   const searchLower = search.trim().toLowerCase();
 
   const totalBankBalance = useMemo(
@@ -111,7 +114,7 @@ function FinancePage() {
       (b) =>
         `${b.year} ${b.status} ${nameOf(b.condominiumId)} ${Object.keys(b.valuesByCategory).join(" ")}`,
     );
-  }, [budgets, searchLower, tab, condoNameById]);
+  }, [budgets, searchLower, tab, nameOf]);
 
   const filteredExpenses = useMemo(() => {
     if (tab !== "expense") return expenses;
@@ -121,7 +124,7 @@ function FinancePage() {
       (e) =>
         `${e.category} ${expenseSupplierLabel(e)} ${nameOf(e.condominiumId)}`,
     );
-  }, [expenses, searchLower, tab, condoNameById, expenseSupplierLabel]);
+  }, [expenses, searchLower, tab, nameOf, expenseSupplierLabel]);
 
   const filteredAccounts = useMemo(() => {
     if (tab !== "bank") return accounts;
@@ -130,7 +133,7 @@ function FinancePage() {
       searchLower,
       (a) => `${a.bank} ${a.iban} ${nameOf(a.condominiumId)}`,
     );
-  }, [accounts, searchLower, tab, condoNameById]);
+  }, [accounts, searchLower, tab, nameOf]);
 
   const filteredExtras = useMemo(() => {
     if (tab !== "extraordinary") return extraordinaryQuotas;
@@ -139,7 +142,7 @@ function FinancePage() {
       searchLower,
       (item) => `${item.description} ${nameOf(item.condominiumId)}`,
     );
-  }, [extraordinaryQuotas, searchLower, tab, condoNameById]);
+  }, [extraordinaryQuotas, searchLower, tab, nameOf]);
 
   const tabs: { key: FinanceTab; count: number }[] = [
     { key: "attention", count: draftItems.length },

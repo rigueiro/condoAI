@@ -80,7 +80,10 @@ function CompliancePage() {
     [condoOptions],
   );
 
-  const nameOf = (id: string) => condoNameById.get(id) ?? id;
+  const nameOf = useCallback(
+    (id: string) => condoNameById.get(id) ?? id,
+    [condoNameById],
+  );
   const searchLower = search.trim().toLowerCase();
 
   const filteredPolicies = useMemo(
@@ -90,7 +93,7 @@ function CompliancePage() {
         searchLower,
         (p) => `${p.insurer} ${p.number} ${nameOf(p.condominiumId)}`,
       ),
-    [policies, searchLower, condoNameById],
+    [policies, searchLower, nameOf],
   );
 
   const filteredCertificates = useMemo(
@@ -100,7 +103,7 @@ function CompliancePage() {
         searchLower,
         (c) => `${c.type} ${nameOf(c.condominiumId)}`,
       ),
-    [certificates, searchLower, condoNameById],
+    [certificates, searchLower, nameOf],
   );
 
   const tabs: { key: ComplianceTab; count: number }[] = [

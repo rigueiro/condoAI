@@ -42,11 +42,16 @@ function UnitRegistry({
     tone: ToastTone;
   } | null>(null);
 
-  useEffect(() => {
-    if (!openAddSignal) return;
-    setEditingUnit(null);
-    setIsModalOpen(true);
-  }, [openAddSignal]);
+  // Open the add form each time the parent bumps `openAddSignal` (adjusting
+  // state during render instead of in an effect avoids a cascading re-render).
+  const [seenAddSignal, setSeenAddSignal] = useState(0);
+  if (openAddSignal !== seenAddSignal) {
+    setSeenAddSignal(openAddSignal);
+    if (openAddSignal) {
+      setEditingUnit(null);
+      setIsModalOpen(true);
+    }
+  }
 
   const sortedUnits = useMemo(
     () => [...units].sort(compareUnits),

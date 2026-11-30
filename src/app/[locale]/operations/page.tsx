@@ -105,7 +105,10 @@ function OperationsPage() {
 
   const vendorNames = useMemo(() => vendorNameById(vendors), [vendors]);
 
-  const nameOf = (id: string) => condoNameById.get(id) ?? id;
+  const nameOf = useCallback(
+    (id: string) => condoNameById.get(id) ?? id,
+    [condoNameById],
+  );
   const searchLower = search.trim().toLowerCase();
 
   const vendorReferenceCounts = useMemo(
@@ -127,7 +130,7 @@ function OperationsPage() {
         (v) =>
           `${v.name} ${v.nif} ${v.services} ${v.email} ${nameOf(v.condominiumId)}`,
       ),
-    [vendors, searchLower, condoNameById],
+    [vendors, searchLower, nameOf],
   );
 
   const filteredContracts = useMemo(
@@ -138,7 +141,7 @@ function OperationsPage() {
         (c) =>
           `${vendorNames.get(c.vendorId) ?? ""} ${c.service} ${nameOf(c.condominiumId)}`,
       ),
-    [contracts, searchLower, condoNameById, vendorNames],
+    [contracts, searchLower, nameOf, vendorNames],
   );
 
   const filteredEquipment = useMemo(
@@ -149,7 +152,7 @@ function OperationsPage() {
         (e) =>
           `${e.type} ${e.brand} ${e.location} ${nameOf(e.condominiumId)}`,
       ),
-    [equipment, searchLower, condoNameById],
+    [equipment, searchLower, nameOf],
   );
 
   const tabs: { key: OperationsTab; count: number }[] = [
