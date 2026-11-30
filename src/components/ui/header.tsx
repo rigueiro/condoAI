@@ -60,18 +60,21 @@ function Header() {
               <BrandMark label={t("brand")} />
             </Link>
 
-            <nav className="hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex">
-              <DesktopNav
-                nav={nav}
-                isPortal={isPortal}
-                pathname={pathname}
-                openDropdownId={openDropdownId}
-                onToggleDropdown={(id) =>
-                  setOpenDropdownId((current) => (current === id ? null : id))
-                }
-                onCloseDropdown={() => setOpenDropdownId(null)}
-              />
-            </nav>
+            {/* The portal has its own role-aware tab bar under the page title. */}
+            {!isPortal && (
+              <nav className="hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex">
+                <DesktopNav
+                  nav={nav}
+                  isPortal={isPortal}
+                  pathname={pathname}
+                  openDropdownId={openDropdownId}
+                  onToggleDropdown={(id) =>
+                    setOpenDropdownId((current) => (current === id ? null : id))
+                  }
+                  onCloseDropdown={() => setOpenDropdownId(null)}
+                />
+              </nav>
+            )}
 
             <div className="flex shrink-0 items-center gap-1 sm:gap-2">
               <button
@@ -87,42 +90,40 @@ function Header() {
                 </kbd>
               </button>
 
-              <UserProfileDropdown
-                currentUser={user}
-                onLogout={handleLogout}
-              />
+              <UserProfileDropdown currentUser={user} onLogout={handleLogout} />
 
-              <button
-                type="button"
-                onClick={() => setIsMobileMenuOpen((open) => !open)}
-                className="rounded-lg p-2 text-text-secondary transition-smooth hover:bg-secondary-50 hover:text-text-primary lg:hidden"
-                aria-label={tNav("toggleMobileMenu")}
-                aria-expanded={isMobileMenuOpen}
-              >
-                <Icon name={isMobileMenuOpen ? "X" : "Menu"} size={20} />
-              </button>
+              {!isPortal && (
+                <button
+                  type="button"
+                  onClick={() => setIsMobileMenuOpen((open) => !open)}
+                  className="rounded-lg p-2 text-text-secondary transition-smooth hover:bg-secondary-50 hover:text-text-primary lg:hidden"
+                  aria-label={tNav("toggleMobileMenu")}
+                  aria-expanded={isMobileMenuOpen}
+                >
+                  <Icon name={isMobileMenuOpen ? "X" : "Menu"} size={20} />
+                </button>
+              )}
             </div>
           </div>
         </div>
         {!isPortal && <CondominiumSwitcher />}
       </header>
 
-      <MobileNavigationDrawer
-        isOpen={isMobileMenuOpen}
-        onClose={() => setIsMobileMenuOpen(false)}
-        nav={nav}
-        currentPath={pathname}
-        onOpenSearch={() => {
-          setIsMobileMenuOpen(false);
-          commandPalette.open();
-        }}
-      />
+      {!isPortal && (
+        <MobileNavigationDrawer
+          isOpen={isMobileMenuOpen}
+          onClose={() => setIsMobileMenuOpen(false)}
+          nav={nav}
+          currentPath={pathname}
+          onOpenSearch={() => {
+            setIsMobileMenuOpen(false);
+            commandPalette.open();
+          }}
+        />
+      )}
 
       {commandPalette.isOpen && (
-        <CommandPalette
-          onClose={commandPalette.close}
-          items={commandItems}
-        />
+        <CommandPalette onClose={commandPalette.close} items={commandItems} />
       )}
     </>
   );
