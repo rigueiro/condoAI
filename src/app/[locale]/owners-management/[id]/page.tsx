@@ -23,7 +23,11 @@ import AgreementPanel from "../components/agreement-panel";
 import Toast, { type ToastTone } from "@/components/ui/toast";
 import type { TransferInput } from "@/lib/portfolio/transfer";
 import PaymentStatusBadge from "../components/payment-status-badge";
-import { ownerFromFormSave, usePortfolio } from "@/lib/portfolio";
+import {
+  formatPermillage,
+  ownerFromFormSave,
+  usePortfolio,
+} from "@/lib/portfolio";
 import {
   AGREEMENT_ERROR_CODES,
   useCollections,
@@ -463,7 +467,7 @@ function OwnerDetailPage() {
                       {t("permillage")}
                       {": "}
                       <span className="font-medium text-text-primary">
-                        {row.unitPermillage}‰
+                        {formatPermillage(row.unitPermillage)}
                       </span>
                     </p>
                   )}

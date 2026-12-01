@@ -1,11 +1,13 @@
 "use client";
 
-import React, { useCallback, useMemo, useState } from "react";
+import React, { Suspense, useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import Header from "@/components/ui/header";
 import BreadcrumbNavigation from "@/components/ui/breadcrumb";
 import Icon from "@/components/icon";
 import { downloadCsv } from "@/lib/export-csv";
+import { useRouter } from "@/i18n/navigation";
 import { usePortfolio } from "@/lib/portfolio";
 import { useOccurrences } from "@/lib/occurrences";
 import { useResolveVendorLabel } from "@/lib/operations";
@@ -26,13 +28,37 @@ import {
 } from "./types";
 
 function OccurrencesPage() {
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-7xl px-6 py-8">
+            <div className="h-40 rounded-lg border border-border-light bg-surface" />
+          </div>
+        }
+      >
+        <OccurrencesContent />
+      </Suspense>
+    </div>
+  );
+}
+
+function OccurrencesContent() {
   const t = useTranslations("occurrences");
   const tState = useTranslations("occurrences.states");
   const tCategory = useTranslations("occurrences.categories");
   const tPriority = useTranslations("occurrences.priorities");
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const { portfolio } = usePortfolio();
   const { condominiums, owners, units } = portfolio;
-  const preferredId = condominiums[0]?.id ?? "";
+  const condoFromQuery = searchParams.get("condo");
+  const preferredId =
+    condoFromQuery && condominiums.some((condo) => condo.id === condoFromQuery)
+      ? condoFromQuery
+      : (condominiums[0]?.id ?? "");
+  const openNew = searchParams.get("new") === "1";
   const {
     occurrences,
     upsertOccurrence,
@@ -53,6 +79,17 @@ function OccurrencesPage() {
     state: "",
     priority: "",
   });
+
+  // Open the form whenever `?new=1` appears (adjusting state during render
+  // instead of in an effect avoids a cascading re-render).
+  const [seenOpenNew, setSeenOpenNew] = useState(false);
+  if (openNew !== seenOpenNew) {
+    setSeenOpenNew(openNew);
+    if (openNew) {
+      setEditingOccurrence(null);
+      setIsModalOpen(true);
+    }
+  }
 
   const occurrenceRows = useMemo(
     () => toOccurrenceRows(occurrences, condominiums, owners),
@@ -91,13 +128,20 @@ function OccurrencesPage() {
     [t, removeOccurrences],
   );
 
+  const closeModal = useCallback(() => {
+    setIsModalOpen(false);
+    setEditingOccurrence(null);
+    if (openNew || condoFromQuery) {
+      router.replace("/occurrences");
+    }
+  }, [openNew, condoFromQuery, router]);
+
   const handleSaveOccurrence = useCallback(
     (occurrence: Occurrence) => {
       upsertOccurrence(occurrence);
-      setIsModalOpen(false);
-      setEditingOccurrence(null);
+      closeModal();
     },
-    [upsertOccurrence],
+    [upsertOccurrence, closeModal],
   );
 
   const handleOccurrenceSelect = useCallback(
@@ -159,61 +203,60 @@ function OccurrencesPage() {
   }, [selectedOccurrences, t, removeOccurrences]);
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-
+    <>
       <div className="max-w-7xl mx-auto px-6 py-8">
-          <BreadcrumbNavigation />
+        <BreadcrumbNavigation />
 
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-8">
-            <div>
-              <h1 className="text-3xl font-semibold tracking-tight text-text-primary mb-2">
-                {t("title")}
-              </h1>
-              <p className="text-text-secondary">{t("subtitle")}</p>
-            </div>
-            <div className="mt-4 lg:mt-0 flex flex-col sm:flex-row gap-3">
-              <button
-                onClick={handleAddOccurrence}
-                className="inline-flex items-center justify-center space-x-2 bg-primary text-white px-6 py-3 rounded-lg font-medium hover:bg-primary-700 transition-smooth"
-              >
-                <Icon name="Plus" size={20} />
-                <span>{t("addOccurrence")}</span>
-              </button>
-            </div>
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-semibold tracking-tight text-text-primary mb-2">
+              {t("title")}
+            </h1>
+            <p className="text-text-secondary">{t("subtitle")}</p>
+          </div>
+          <div className="mt-4 lg:mt-0 flex flex-col sm:flex-row gap-3">
+            <button
+              type="button"
+              onClick={handleAddOccurrence}
+              className="inline-flex items-center justify-center space-x-2 bg-primary text-white px-6 py-3 rounded-lg font-medium hover:bg-primary-700 transition-smooth"
+            >
+              <Icon name="Plus" size={20} />
+              <span>{t("addOccurrence")}</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          <div className="lg:col-span-1">
+            <OccurrenceStatistics rows={occurrenceRows} />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-            <div className="lg:col-span-1">
-              <OccurrenceStatistics rows={occurrenceRows} />
-            </div>
+          <div className="lg:col-span-3 space-y-6">
+            <OccurrenceFilters
+              filters={filters}
+              onFiltersChange={setFilters}
+            />
 
-            <div className="lg:col-span-3 space-y-6">
-              <OccurrenceFilters
-                filters={filters}
-                onFiltersChange={setFilters}
+            {selectedOccurrences.length > 0 && (
+              <BulkOperations
+                selectedCount={selectedOccurrences.length}
+                onClearSelection={() => setSelectedOccurrences([])}
+                onMarkResolved={handleBulkMarkResolved}
+                onExportSelected={handleBulkExport}
+                onDeleteSelected={handleBulkDelete}
               />
+            )}
 
-              {selectedOccurrences.length > 0 && (
-                <BulkOperations
-                  selectedCount={selectedOccurrences.length}
-                  onClearSelection={() => setSelectedOccurrences([])}
-                  onMarkResolved={handleBulkMarkResolved}
-                  onExportSelected={handleBulkExport}
-                  onDeleteSelected={handleBulkDelete}
-                />
-              )}
-
-              <OccurrenceTable
-                rows={filteredRows}
-                selectedOccurrences={selectedOccurrences}
-                onOccurrenceSelect={handleOccurrenceSelect}
-                onSelectAll={handleSelectAll}
-                onEditOccurrence={handleEditOccurrence}
-                onDeleteOccurrence={handleDeleteOccurrence}
-              />
-            </div>
+            <OccurrenceTable
+              rows={filteredRows}
+              selectedOccurrences={selectedOccurrences}
+              onOccurrenceSelect={handleOccurrenceSelect}
+              onSelectAll={handleSelectAll}
+              onEditOccurrence={handleEditOccurrence}
+              onDeleteOccurrence={handleDeleteOccurrence}
+            />
           </div>
+        </div>
       </div>
 
       {isModalOpen && (
@@ -223,14 +266,11 @@ function OccurrencesPage() {
           owners={owners}
           units={units}
           defaultCondominiumId={preferredId}
-          onClose={() => {
-            setIsModalOpen(false);
-            setEditingOccurrence(null);
-          }}
+          onClose={closeModal}
           onSave={handleSaveOccurrence}
         />
       )}
-    </div>
+    </>
   );
 }
 

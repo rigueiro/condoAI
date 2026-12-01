@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import Icon from "@/components/icon";
@@ -12,6 +12,7 @@ import {
   indexOccupantsByUnitId,
   permillageSummary,
 } from "@/lib/portfolio";
+import BulkUnitEditor from "./bulk-unit-editor";
 import UnitModal from "./unit-modal";
 
 interface UnitRegistryProps {
@@ -33,9 +34,11 @@ function UnitRegistry({
 }: UnitRegistryProps) {
   const t = useTranslations("propertiesManagement.units");
   const tModal = useTranslations("propertiesManagement.unitModal");
+  const tBulk = useTranslations("propertiesManagement.bulkUnitEditor");
   const tRole = useTranslations("ownersManagement.roles");
   const locale = useLocale();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isBulkOpen, setIsBulkOpen] = useState(false);
   const [editingUnit, setEditingUnit] = useState<Unit | null>(null);
   const [flash, setFlash] = useState<{
     message: string;
@@ -48,6 +51,7 @@ function UnitRegistry({
   if (openAddSignal !== seenAddSignal) {
     setSeenAddSignal(openAddSignal);
     if (openAddSignal) {
+      setIsBulkOpen(false);
       setEditingUnit(null);
       setIsModalOpen(true);
     }
@@ -83,18 +87,27 @@ function UnitRegistry({
     : summary.isOver
       ? "text-error"
       : "text-warning";
+  const totalLabel = formatPermillage(summary.total, locale);
   const statusLabel = summary.isComplete
-    ? t("permillageComplete")
+    ? t("permillageComplete", { total: totalLabel })
     : summary.isOver
-      ? t("permillageOver")
+      ? t("permillageOver", { total: totalLabel })
       : t("permillageUnder");
 
   const openAdd = () => {
+    setIsBulkOpen(false);
     setEditingUnit(null);
     setIsModalOpen(true);
   };
 
+  const openBulk = () => {
+    setIsModalOpen(false);
+    setEditingUnit(null);
+    setIsBulkOpen(true);
+  };
+
   const openEdit = (unit: Unit) => {
+    setIsBulkOpen(false);
     setEditingUnit(unit);
     setIsModalOpen(true);
   };
@@ -109,6 +122,14 @@ function UnitRegistry({
     closeModal();
     setFlash({
       message: editingUnit ? t("updated") : t("created"),
+      tone: "success",
+    });
+  };
+
+  const handleBulkComplete = (savedCount: number) => {
+    setIsBulkOpen(false);
+    setFlash({
+      message: tBulk("created", { count: savedCount }),
       tone: "success",
     });
   };
@@ -140,6 +161,30 @@ function UnitRegistry({
     }
   };
 
+  if (isBulkOpen) {
+    return (
+      <section id="unit-registry" className="space-y-3">
+        {flash && (
+          <Toast
+            message={flash.message}
+            tone={flash.tone}
+            onDismiss={() => setFlash(null)}
+          />
+        )}
+        <BulkUnitEditor
+          condominiumId={condominium.id}
+          numberOfUnits={condominium.numberOfUnits}
+          existingUnits={units}
+          totalPermillage={summary.total}
+          remainingPermillage={summary.remaining}
+          onCancel={() => setIsBulkOpen(false)}
+          onUpsert={onUpsert}
+          onComplete={handleBulkComplete}
+        />
+      </section>
+    );
+  }
+
   return (
     <section id="unit-registry" className="space-y-3">
       {flash && (
@@ -158,17 +203,29 @@ function UnitRegistry({
             </h2>
             <p className="text-sm text-text-secondary mt-0.5">
               {t("count", { count: units.length })}
+              {" · "}
+              {t("permillageTotal", { total: totalLabel })}
             </p>
           </div>
-          <button
-            type="button"
-            data-add-unit
-            onClick={openAdd}
-            className="inline-flex items-center justify-center space-x-2 bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-700 transition-smooth"
-          >
-            <Icon name="Plus" size={16} />
-            <span>{t("add")}</span>
-          </button>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <button
+              type="button"
+              onClick={openBulk}
+              className="inline-flex items-center justify-center space-x-2 border border-border-light text-text-primary px-4 py-2 rounded-lg text-sm font-medium hover:bg-secondary-50 transition-smooth"
+            >
+              <Icon name="LayoutGrid" size={16} />
+              <span>{t("addBulk")}</span>
+            </button>
+            <button
+              type="button"
+              data-add-unit
+              onClick={openAdd}
+              className="inline-flex items-center justify-center space-x-2 bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-700 transition-smooth"
+            >
+              <Icon name="Plus" size={16} />
+              <span>{t("add")}</span>
+            </button>
+          </div>
         </div>
 
         <div className="px-6 py-4 border-b border-border-light bg-secondary-50/60">
@@ -203,6 +260,7 @@ function UnitRegistry({
                     Math.abs(summary.remaining),
                     locale,
                   ),
+                  total: totalLabel,
                 })
               : t("permillageRemaining", {
                   remaining: formatPermillage(summary.remaining, locale),
@@ -220,7 +278,26 @@ function UnitRegistry({
             <p className="font-medium text-text-primary mb-1">
               {t("emptyTitle")}
             </p>
-            <p className="text-sm">{t("emptyHint")}</p>
+            <p className="text-sm mb-4">
+              {t("emptyHint", { total: totalLabel })}
+            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={openBulk}
+                className="inline-flex items-center justify-center space-x-2 bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-700 transition-smooth"
+              >
+                <Icon name="LayoutGrid" size={16} />
+                <span>{t("addBulk")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={openAdd}
+                className="text-sm font-medium text-primary hover:text-primary-700 transition-smooth"
+              >
+                {t("addOneInstead")}
+              </button>
+            </div>
           </div>
         ) : (
           <div className="overflow-x-auto">

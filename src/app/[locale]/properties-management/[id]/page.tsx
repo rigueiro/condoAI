@@ -43,9 +43,11 @@ import {
   usePortfolio,
   type BuildingWorkspaceTab,
 } from "@/lib/portfolio";
+import { mockCondominiums } from "@/fixtures";
 import { mockCondoStats } from "@/fixtures/views";
 
 const NO_SELECTION: ReadonlySet<number> = new Set();
+const FIXTURE_CONDO_IDS = new Set(mockCondominiums.map((c) => c.id));
 
 function PropertyDetailPage() {
   return (
@@ -67,6 +69,7 @@ function PropertyDetailPage() {
 function PropertyDetailContent() {
   const t = useTranslations("propertiesManagement.detail");
   const tModal = useTranslations("propertiesManagement.modal");
+  const tOcc = useTranslations("occurrences");
   const tOccCategory = useTranslations("occurrences.categories");
   const tOccState = useTranslations("occurrences.states");
   const tOccPriority = useTranslations("occurrences.priorities");
@@ -113,7 +116,8 @@ function PropertyDetailContent() {
 
   const stats = useMemo(() => {
     if (!condo) return null;
-    return isDemo
+    // Demo fixtures only cover seed condo ids; live portfolio stats for the rest.
+    return isDemo && FIXTURE_CONDO_IDS.has(condo.id)
       ? mockCondoStats(condo)
       : condoStats(condo, portfolio, quotas);
   }, [condo, isDemo, portfolio, quotas]);
@@ -290,7 +294,7 @@ function PropertyDetailContent() {
                       <dd className="font-medium text-text-primary">
                         {propertyPermillage
                           ? `${formatPermillage(propertyPermillage.allocated)} / ${formatPermillage(propertyPermillage.total)}`
-                          : `${condo.totalPermillage}‰`}
+                          : formatPermillage(condo.totalPermillage)}
                       </dd>
                     </div>
                     <div>
@@ -530,6 +534,17 @@ function PropertyDetailContent() {
 
           {tab === "occurrences" && (
             <section>
+              <div className="mb-4 flex justify-end">
+                <Link
+                  href={
+                    id ? `/occurrences?new=1&condo=${id}` : "/occurrences"
+                  }
+                  className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+                >
+                  <Icon name="Plus" size={16} />
+                  <span>{tOcc("addOccurrence")}</span>
+                </Link>
+              </div>
               <div className="bg-surface rounded-lg border border-border-light overflow-hidden">
                 {propertyOccurrenceRows.length === 0 ? (
                   <div className="p-8 text-center text-text-secondary">
