@@ -7,6 +7,21 @@
   "empty": "Ainda não existem movimentos nesta conta corrente.",
   "printHeading": "Extrato de conta corrente",
   "asOf": "À data de {date}",
+  "closingBalance": "Saldo atual",
+  "balanceStatus": {
+    "outstanding": "Em dívida",
+    "settled": "Em dia",
+    "credit": "A seu favor"
+  },
+  "badges": {
+    "quota": "Quota mensal",
+    "receipt": "Recibo"
+  },
+  "filters": {
+    "typeGroup": "Filtrar por tipo",
+    "all": "Todos",
+    "empty": "Não existem movimentos deste tipo."
+  },
   "columns": {
     "date": "Data",
     "description": "Descrição",

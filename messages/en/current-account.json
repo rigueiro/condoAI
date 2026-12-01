@@ -7,6 +7,21 @@
   "empty": "No movements on this current account yet.",
   "printHeading": "Current-account extract",
   "asOf": "As of {date}",
+  "closingBalance": "Closing balance",
+  "balanceStatus": {
+    "outstanding": "Outstanding",
+    "settled": "Settled",
+    "credit": "Credit balance"
+  },
+  "badges": {
+    "quota": "Monthly quota",
+    "receipt": "Receipt"
+  },
+  "filters": {
+    "typeGroup": "Filter by type",
+    "all": "All",
+    "empty": "No movements of this type."
+  },
   "columns": {
     "date": "Date",
     "description": "Description",
