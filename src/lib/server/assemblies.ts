@@ -287,6 +287,17 @@ export function recordAssemblyDelivery(
   return mutate(email, (current) => {
     const assembly = requireAssembly(current, input.id);
     if (!assembly.summons) throw new Error("summonsRequired");
+    const recipients = Array.isArray(input.recipients)
+      ? input.recipients.map((row) => ({
+          ownerId: row.ownerId,
+          name: row.name ?? row.ownerId,
+          email: row.email ?? "",
+          status: row.status === "sent" ? ("sent" as const) : ("skipped" as const),
+          at: row.at ?? null,
+          messageId: row.messageId ?? null,
+        }))
+      : assembly.summons.delivery?.recipients;
+
     return upsertAssembly(current, {
       ...assembly,
       summons: {
@@ -295,6 +306,7 @@ export function recordAssemblyDelivery(
           emailed: Math.max(0, Math.floor(input.emailed)),
           skipped: Math.max(0, Math.floor(input.skipped)),
           lastAt: input.lastAt ?? new Date().toISOString(),
+          recipients,
         },
       },
     });

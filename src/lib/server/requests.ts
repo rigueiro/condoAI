@@ -1,12 +1,14 @@
 import { isDemoEmail } from "@/lib/auth/constants";
 import {
   cancelRequest,
+  updateRequestStatus,
   upsertRequest,
 } from "@/lib/requests/storage";
 import {
   EMPTY_REQUESTS,
   type RequestsState,
   type ResidentRequest,
+  type ResidentRequestStatus,
 } from "@/lib/requests/types";
 import { buildDemoRequests } from "./demo";
 import { readStore, writeStore } from "./store";
@@ -84,5 +86,17 @@ export function cancelResidentRequest(
 ): RequestsState {
   return mutateRequests(email, (current) =>
     cancelRequest(current, id, updatedAt),
+  );
+}
+
+export function setRequestStatus(
+  email: string,
+  id: string,
+  status: ResidentRequestStatus,
+  responseNote: string | null | undefined,
+  updatedAt = new Date().toISOString(),
+): RequestsState {
+  return mutateRequests(email, (current) =>
+    updateRequestStatus(current, id, status, responseNote, updatedAt),
   );
 }

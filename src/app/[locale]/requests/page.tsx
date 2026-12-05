@@ -1,0 +1,373 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import Header from "@/components/ui/header";
+import Breadcrumb from "@/components/ui/breadcrumb";
+import Button from "@/components/ui/button";
+import Select from "@/components/ui/select";
+import StatusBadge, { type StatusTone } from "@/components/ui/status-badge";
+import Toast, { type ToastTone } from "@/components/ui/toast";
+import { formatIsoDate } from "@/lib/collections/dates";
+import { usePortfolio } from "@/lib/portfolio";
+import {
+  isOpenRequestStatus,
+  REQUEST_STATUSES,
+  useRequests,
+  type ResidentRequest,
+  type ResidentRequestStatus,
+} from "@/lib/requests";
+
+const STATUS_TONE: Record<ResidentRequestStatus, StatusTone> = {
+  pending: "warning",
+  "in-review": "primary",
+  approved: "success",
+  completed: "success",
+  rejected: "error",
+  cancelled: "neutral",
+};
+
+const MANAGER_STATUSES: ResidentRequestStatus[] = [
+  "pending",
+  "in-review",
+  "approved",
+  "completed",
+  "rejected",
+];
+
+function requestTitle(
+  request: ResidentRequest,
+  t: ReturnType<typeof useTranslations<"requests">>,
+): string {
+  if (request.subject.trim()) return request.subject;
+  if (request.type === "facility-booking" && request.facility) {
+    return `${t(`types.${request.type}`)} · ${t(`facilities.${request.facility}`)}`;
+  }
+  return t(`types.${request.type}`);
+}
+
+export default function RequestsPage() {
+  const t = useTranslations("requests");
+  const locale = useLocale();
+  const { portfolio } = usePortfolio();
+  const { requests, isReady, updateStatus } = useRequests();
+
+  const [statusFilter, setStatusFilter] = useState("");
+  const [condoFilter, setCondoFilter] = useState("");
+  const [search, setSearch] = useState("");
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [draftStatus, setDraftStatus] = useState<ResidentRequestStatus>("pending");
+  const [draftNote, setDraftNote] = useState("");
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [flash, setFlash] = useState<{ message: string; tone: ToastTone } | null>(
+    null,
+  );
+
+  const condoName = useMemo(() => {
+    const map = new Map(
+      portfolio.condominiums.map((condo) => [condo.id, condo.name]),
+    );
+    return (id: string) => map.get(id) ?? id;
+  }, [portfolio.condominiums]);
+
+  const stats = useMemo(() => {
+    let open = 0;
+    let pending = 0;
+    let inReview = 0;
+    for (const request of requests) {
+      if (isOpenRequestStatus(request.status)) open += 1;
+      if (request.status === "pending") pending += 1;
+      if (request.status === "in-review") inReview += 1;
+    }
+    return { open, pending, inReview, total: requests.length };
+  }, [requests]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return requests.filter((request) => {
+      if (statusFilter && request.status !== statusFilter) return false;
+      if (condoFilter && request.condominiumId !== condoFilter) return false;
+      if (!q) return true;
+      const haystack = [
+        request.requesterName,
+        request.requesterEmail,
+        request.unit ?? "",
+        request.notes,
+        request.subject,
+        requestTitle(request, t),
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [requests, statusFilter, condoFilter, search, t]);
+
+  const openRow = (request: ResidentRequest) => {
+    setExpandedId(request.id);
+    setDraftStatus(
+      request.status === "cancelled" ? "in-review" : request.status,
+    );
+    setDraftNote(request.responseNote ?? "");
+  };
+
+  const handleSave = async (request: ResidentRequest) => {
+    setBusyId(request.id);
+    const ok = await updateStatus(request.id, draftStatus, draftNote);
+    setBusyId(null);
+    setFlash({
+      message: ok ? t("detail.saved") : t("detail.saveFailed"),
+      tone: ok ? "success" : "warning",
+    });
+    if (ok) setExpandedId(null);
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      <main className="mx-auto max-w-7xl px-6 py-8">
+        <Breadcrumb />
+
+        <div className="mb-8">
+          <h1 className="text-3xl font-semibold tracking-tight text-text-primary">
+            {t("title")}
+          </h1>
+          <p className="mt-1 max-w-2xl text-sm text-text-secondary sm:text-base">
+            {t("subtitle")}
+          </p>
+        </div>
+
+        <div className="mb-6 grid gap-3 sm:grid-cols-4">
+          {[
+            ["open", stats.open],
+            ["pending", stats.pending],
+            ["inReview", stats.inReview],
+            ["total", stats.total],
+          ].map(([key, value]) => (
+            <div
+              key={key}
+              className="rounded-xl border border-border-light bg-surface px-4 py-3"
+            >
+              <p className="text-xs uppercase tracking-wide text-text-secondary">
+                {t(`stats.${key}`)}
+              </p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums text-text-primary">
+                {value}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row">
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={t("filters.search")}
+            className="w-full rounded-lg border border-border-light bg-surface px-3 py-2 text-sm text-text-primary"
+          />
+          <Select
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+            className="sm:w-48"
+          >
+            <option value="">{t("filters.allStatuses")}</option>
+            {REQUEST_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {t(`statuses.${status}`)}
+              </option>
+            ))}
+          </Select>
+          <Select
+            value={condoFilter}
+            onChange={(event) => setCondoFilter(event.target.value)}
+            className="sm:w-56"
+          >
+            <option value="">{t("filters.allProperties")}</option>
+            {portfolio.condominiums.map((condo) => (
+              <option key={condo.id} value={condo.id}>
+                {condo.name}
+              </option>
+            ))}
+          </Select>
+        </div>
+
+        {!isReady ? (
+          <div className="rounded-xl border border-border-light bg-surface px-4 py-10 text-center text-sm text-text-secondary">
+            {t("loading")}
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="rounded-xl border border-border-light bg-surface px-4 py-10 text-center text-sm text-text-secondary">
+            {requests.length === 0 ? t("empty") : t("emptyFiltered")}
+          </div>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-border-light bg-surface">
+            <table className="min-w-full text-left text-sm">
+              <thead className="border-b border-border-light bg-secondary-50 text-text-secondary">
+                <tr>
+                  <th className="px-4 py-3 font-medium">{t("table.created")}</th>
+                  <th className="px-4 py-3 font-medium">{t("table.property")}</th>
+                  <th className="px-4 py-3 font-medium">{t("table.requester")}</th>
+                  <th className="px-4 py-3 font-medium">{t("table.type")}</th>
+                  <th className="px-4 py-3 font-medium">{t("table.unit")}</th>
+                  <th className="px-4 py-3 font-medium">{t("table.status")}</th>
+                  <th className="px-4 py-3 font-medium">{t("table.actions")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border-light">
+                {filtered.map((request) => {
+                  const expanded = expandedId === request.id;
+                  return (
+                    <tr key={request.id} className="align-top">
+                      <td className="px-4 py-3 text-text-secondary tabular-nums">
+                        {formatIsoDate(request.createdAt.slice(0, 10), locale)}
+                      </td>
+                      <td className="px-4 py-3 text-text-primary">
+                        {condoName(request.condominiumId)}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="font-medium text-text-primary">
+                          {request.requesterName}
+                        </div>
+                        <div className="text-xs text-text-secondary">
+                          {request.requesterEmail}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-text-primary">
+                        {requestTitle(request, t)}
+                      </td>
+                      <td className="px-4 py-3 text-text-secondary">
+                        {request.unit ?? "—"}
+                      </td>
+                      <td className="px-4 py-3">
+                        <StatusBadge tone={STATUS_TONE[request.status]}>
+                          {t(`statuses.${request.status}`)}
+                        </StatusBadge>
+                      </td>
+                      <td className="px-4 py-3">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            expanded ? setExpandedId(null) : openRow(request)
+                          }
+                        >
+                          {expanded ? t("table.close") : t("table.open")}
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+
+            {filtered.map((request) => {
+              if (expandedId !== request.id) return null;
+              return (
+                <div
+                  key={`${request.id}-detail`}
+                  className="border-t border-border-light px-4 py-4"
+                >
+                  <div className="grid gap-4 lg:grid-cols-2">
+                    <div className="space-y-2 text-sm">
+                      <p>
+                        <span className="text-text-secondary">
+                          {t("detail.notes")}:{" "}
+                        </span>
+                        <span className="text-text-primary">
+                          {request.notes || "—"}
+                        </span>
+                      </p>
+                      {request.facility && (
+                        <p>
+                          <span className="text-text-secondary">
+                            {t("detail.facility")}:{" "}
+                          </span>
+                          {t(`facilities.${request.facility}`)}
+                        </p>
+                      )}
+                      {request.requestedDate && (
+                        <p>
+                          <span className="text-text-secondary">
+                            {t("detail.date")}:{" "}
+                          </span>
+                          {formatIsoDate(request.requestedDate, locale)}
+                        </p>
+                      )}
+                      {request.endDate && (
+                        <p>
+                          <span className="text-text-secondary">
+                            {t("detail.endDate")}:{" "}
+                          </span>
+                          {formatIsoDate(request.endDate, locale)}
+                        </p>
+                      )}
+                      {request.timeSlot && (
+                        <p>
+                          <span className="text-text-secondary">
+                            {t("detail.timeSlot")}:{" "}
+                          </span>
+                          {request.timeSlot}
+                        </p>
+                      )}
+                    </div>
+                    <div className="space-y-3">
+                      <label className="block text-sm">
+                        <span className="mb-1 block text-text-secondary">
+                          {t("table.status")}
+                        </span>
+                        <Select
+                          value={draftStatus}
+                          onChange={(event) =>
+                            setDraftStatus(
+                              event.target.value as ResidentRequestStatus,
+                            )
+                          }
+                        >
+                          {MANAGER_STATUSES.map((status) => (
+                            <option key={status} value={status}>
+                              {t(`statuses.${status}`)}
+                            </option>
+                          ))}
+                        </Select>
+                      </label>
+                      <label className="block text-sm">
+                        <span className="mb-1 block text-text-secondary">
+                          {t("detail.response")}
+                        </span>
+                        <textarea
+                          value={draftNote}
+                          onChange={(event) => setDraftNote(event.target.value)}
+                          rows={3}
+                          placeholder={t("detail.responsePlaceholder")}
+                          className="w-full rounded-lg border border-border-light bg-surface px-3 py-2 text-sm text-text-primary"
+                        />
+                      </label>
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        disabled={busyId === request.id}
+                        onClick={() => void handleSave(request)}
+                      >
+                        {busyId === request.id
+                          ? t("detail.saving")
+                          : t("detail.save")}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </main>
+
+      {flash && (
+        <Toast
+          message={flash.message}
+          tone={flash.tone}
+          onDismiss={() => setFlash(null)}
+        />
+      )}
+    </div>
+  );
+}

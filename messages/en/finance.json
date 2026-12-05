@@ -1,6 +1,7 @@
 {
-  "title": "Finance",
-  "subtitle": "Annual budgets from draft to approved, fundo de reserva, extraordinary quotas, expenses, and bank balances.",
+  "title": "Budgets & accounts",
+  "subtitle": "Plan the annual budget, issue extraordinary quotas, record expenses, and track bank balances. Ordinary monthly quotas are billed under Payments.",
+  "crossLinkPayments": "Go to Payments to issue monthly quotas and record collections",
   "add": "Add record",
   "addExtraordinary": "Issue extraordinary quota",
   "tabs": {
@@ -56,7 +57,7 @@
     "approved": "Approved"
   },
   "accountPurposes": {
-    "current": "Current account",
+    "current": "Operating account",
     "reserve": "Reserve fund",
     "other": "Other account"
   },

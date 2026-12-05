@@ -1,0 +1,68 @@
+{
+  "title": "Requests",
+  "subtitle": "Triage resident and board requests submitted from the portal.",
+  "loading": "Loading requests…",
+  "empty": "No requests yet.",
+  "emptyFiltered": "No requests match these filters.",
+  "filters": {
+    "allStatuses": "All statuses",
+    "allProperties": "All condominiums",
+    "search": "Search requester, unit, or notes…"
+  },
+  "stats": {
+    "open": "Open",
+    "pending": "Pending",
+    "inReview": "In review",
+    "total": "Total"
+  },
+  "table": {
+    "created": "Submitted",
+    "property": "Condominium",
+    "requester": "Requester",
+    "type": "Type",
+    "status": "Status",
+    "unit": "Unit",
+    "actions": "Actions",
+    "open": "Triage",
+    "close": "Close"
+  },
+  "detail": {
+    "notes": "Notes",
+    "response": "Manager response",
+    "responsePlaceholder": "Optional note for the requester",
+    "facility": "Facility",
+    "date": "Requested date",
+    "endDate": "End date",
+    "timeSlot": "Time slot",
+    "email": "Email",
+    "save": "Update request",
+    "saving": "Saving…",
+    "saved": "Request updated.",
+    "saveFailed": "Could not update the request."
+  },
+  "types": {
+    "sale-statement": "Quota payment confirmation",
+    "facility-booking": "Common-area booking",
+    "access-credentials": "Access credentials",
+    "unit-works": "Unit works",
+    "move-in-out": "Move in / out",
+    "general": "General request"
+  },
+  "facilities": {
+    "sports-court": "Sports court",
+    "tennis-court": "Tennis court",
+    "condo-room": "Condo room",
+    "terrace": "Terrace",
+    "pool": "Pool",
+    "gym": "Gym",
+    "other": "Other"
+  },
+  "statuses": {
+    "pending": "Pending",
+    "in-review": "In review",
+    "approved": "Approved",
+    "completed": "Completed",
+    "rejected": "Rejected",
+    "cancelled": "Cancelled"
+  }
+}

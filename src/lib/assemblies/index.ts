@@ -31,5 +31,14 @@ export {
   defaultMinutesNotes,
 } from "./minutes";
 export type { MinutesPackage, MinutesPackageAttendance } from "./minutes";
+export {
+  assemblyCloseChecklist,
+  closeChecklistBlocking,
+  recipientDeliveryStatus,
+} from "./close-checklist";
+export type {
+  CloseChecklistItem,
+  CloseChecklistItemId,
+} from "./close-checklist";
 export { assemblyErrorKey, isAssemblyErrorCode } from "./errors";
 export { AssembliesProvider, useAssemblies } from "./assemblies-provider";

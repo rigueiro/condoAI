@@ -93,6 +93,7 @@
     "openSecondCall": "Open on second call",
     "close": "Close and record resolutions",
     "closeBlockedQuorum": "Quorum is required to close and record resolutions.",
+    "closeBlockedChecklist": "Finish the close checklist before recording the acta.",
     "closedHint": "This assembly is closed. Resolutions are locked.",
     "draftHint": "Finish the agenda, then send the summons with at least {days} days’ notice.",
     "summonedHint": "Owners have been summoned. Open the session on the meeting day to take attendance and vote.",
@@ -124,7 +125,14 @@
     "outboxHint": "Email delivery is simulated in the local outbox until a provider is connected.",
     "signer": "Signed by",
     "signerHint": "The president (or another designated seat) signs the meeting notice. The firm signs if there is no active board term.",
-    "signerFirm": "Administrator (firm)"
+    "signerFirm": "Administrator (firm)",
+    "deliveryStatus": {
+      "sent": "Sent",
+      "skipped": "Not sent",
+      "pending": "Pending"
+    },
+    "deliveryLedger": "Delivery log",
+    "deliveryAt": "at {time}"
   },
   "agenda": {
     "title": "Agenda",
@@ -174,7 +182,19 @@
     "file": "Signed minutes scan",
     "fileHint": "Optional attachment of the signed acta PDF or scan.",
     "viewPackage": "View / print package",
-    "packageHint": "Attendance, resolutions, and narrative in one printable acta."
+    "packageHint": "Attendance, resolutions, and narrative in one printable acta.",
+    "checklistTitle": "Close checklist",
+    "checklistHint": "Confirm notice, delivery, quorum, attendance, and the signed scan before locking resolutions.",
+    "checklist": {
+      "notice": "Legal notice period met",
+      "delivery": "Summons delivery covered",
+      "quorum": "Quorum met",
+      "attendance": "Attendance taken for every owner",
+      "signedMinutes": "Signed minutes scan attached"
+    },
+    "acknowledgeUnsigned": "Close without a signed scan (draft acta only)",
+    "ok": "Done",
+    "missing": "Missing"
   },
   "package": {
     "title": "Minutes package",

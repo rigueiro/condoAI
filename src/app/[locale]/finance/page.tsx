@@ -6,6 +6,7 @@ import Header from "@/components/ui/header";
 import Breadcrumb from "@/components/ui/breadcrumb";
 import Button from "@/components/ui/button";
 import Icon from "@/components/icon";
+import { Link } from "@/i18n/navigation";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
 import { usePortfolio } from "@/lib/portfolio";
 import {
@@ -258,6 +259,15 @@ function FinancePage() {
               </h1>
               <p className="mt-1 max-w-2xl text-sm text-text-secondary sm:text-base">
                 {t("subtitle")}
+              </p>
+              <p className="mt-2 text-sm">
+                <Link
+                  href="/payment-tracking"
+                  className="inline-flex items-center gap-1 text-primary hover:underline"
+                >
+                  {t("crossLinkPayments")}
+                  <Icon name="ArrowRight" size={14} />
+                </Link>
               </p>
             </div>
             <Button

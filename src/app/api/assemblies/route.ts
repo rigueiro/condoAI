@@ -135,6 +135,9 @@ export const PATCH = apiRoute(async function PATCH(request: Request) {
                 emailed: body.emailed,
                 skipped: body.skipped,
                 lastAt: body.lastAt,
+                recipients: Array.isArray(body.recipients)
+                  ? body.recipients
+                  : undefined,
               }),
             })
           : jsonError("badRequest");

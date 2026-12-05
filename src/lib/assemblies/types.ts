@@ -47,10 +47,23 @@ export interface ItemVotes {
   ballots: Record<string, VoteChoice>;
 }
 
+export type SummonsRecipientDeliveryStatus = "sent" | "skipped";
+
+export type SummonsRecipientDelivery = {
+  ownerId: string;
+  name: string;
+  email: string;
+  status: SummonsRecipientDeliveryStatus;
+  at: string | null;
+  messageId: string | null;
+};
+
 export type SummonsDelivery = {
   emailed: number;
   skipped: number;
   lastAt: string | null;
+  /** Per-owner fan-out ledger for audit (optional on legacy rows). */
+  recipients?: SummonsRecipientDelivery[];
 };
 
 export interface AssemblySummons {
@@ -146,6 +159,7 @@ export type RecordDeliveryInput = {
   emailed: number;
   skipped: number;
   lastAt?: string | null;
+  recipients?: SummonsRecipientDelivery[];
 };
 
 export type VotingShare = {

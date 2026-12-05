@@ -1,6 +1,7 @@
 {
-  "title": "Gestão de Pagamentos",
-  "subtitle": "Monitorizar cobranças e histórico de pagamentos",
+  "title": "Pagamentos",
+  "subtitle": "Emita quotas mensais ordinárias, registe cobranças, faça matching de extractos e cobre atrasos. Orçamentos e quotas extraordinárias estão em Orçamentos e contas.",
+  "crossLinkFinance": "Ir a Orçamentos e contas para orçamentos anuais e quotas extraordinárias",
   "recordPayment": "Registar Pagamento",
   "bulkImport": "Importar por CSV",
   "bulkImportResultOk": "Importados {imported} pagamentos.",

@@ -98,6 +98,7 @@ export const MANAGER_NAV: NavEntryDef[] = [
       "readOperations",
     ),
     item("announcements", "/announcements", "Mail", "readAnnouncements"),
+    item("requestsInbox", "/requests", "Inbox", "readRequests"),
   ]),
   group("governance", "groups.governance", "ScrollText", [
     item("assemblies", "/assemblies", "Gavel", "readAssemblies"),

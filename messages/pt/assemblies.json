@@ -93,6 +93,7 @@
     "openSecondCall": "Abrir em segunda convocatória",
     "close": "Encerrar e lavrar deliberações",
     "closeBlockedQuorum": "É preciso quórum para encerrar e lavrar deliberações.",
+    "closeBlockedChecklist": "Conclua a checklist de encerramento antes de registar a acta.",
     "closedHint": "Esta assembleia está encerrada. As deliberações estão bloqueadas.",
     "draftHint": "Feche a ordem de trabalhos e envie a convocatória com pelo menos {days} dias de antecedência.",
     "summonedHint": "Os condóminos já foram convocados. No dia da reunião, abra a sessão para passar lista e votar.",
@@ -124,7 +125,14 @@
     "outboxHint": "O envio por email é simulado na caixa de saída local até haver um fornecedor.",
     "signer": "Assinado por",
     "signerHint": "O presidente (ou outro lugar designado) assina a convocatória. A firma assina se não houver mandato em vigor.",
-    "signerFirm": "Administrador (firma)"
+    "signerFirm": "Administrador (firma)",
+    "deliveryStatus": {
+      "sent": "Enviado",
+      "skipped": "Não enviado",
+      "pending": "Pendente"
+    },
+    "deliveryLedger": "Registo de entrega",
+    "deliveryAt": "às {time}"
   },
   "agenda": {
     "title": "Ordem de trabalhos",
@@ -174,7 +182,19 @@
     "file": "Acta assinada (digitalização)",
     "fileHint": "Anexo opcional do PDF ou digitalização da acta assinada.",
     "viewPackage": "Ver / imprimir pacote",
-    "packageHint": "Presenças, deliberações e narrativa numa acta imprimível."
+    "packageHint": "Presenças, deliberações e narrativa numa acta imprimível.",
+    "checklistTitle": "Checklist de encerramento",
+    "checklistHint": "Confirme prazo, entrega, quórum, presenças e a digitalização assinada antes de bloquear as deliberações.",
+    "checklist": {
+      "notice": "Prazo legal de convocatória cumprido",
+      "delivery": "Entrega da convocatória coberta",
+      "quorum": "Quórum atingido",
+      "attendance": "Presenças registadas para todos os condóminos",
+      "signedMinutes": "Digitalização da acta assinada anexada"
+    },
+    "acknowledgeUnsigned": "Encerrar sem digitalização assinada (apenas rascunho da acta)",
+    "ok": "Concluído",
+    "missing": "Em falta"
   },
   "package": {
     "title": "Pacote da acta",

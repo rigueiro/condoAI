@@ -1,0 +1,68 @@
+{
+  "title": "Pedidos",
+  "subtitle": "Triagem dos pedidos enviados pelo portal de condóminos e administração.",
+  "loading": "A carregar pedidos…",
+  "empty": "Ainda não há pedidos.",
+  "emptyFiltered": "Nenhum pedido corresponde a estes filtros.",
+  "filters": {
+    "allStatuses": "Todos os estados",
+    "allProperties": "Todos os condomínios",
+    "search": "Pesquisar pedinte, fração ou notas…"
+  },
+  "stats": {
+    "open": "Abertos",
+    "pending": "Pendentes",
+    "inReview": "Em análise",
+    "total": "Total"
+  },
+  "table": {
+    "created": "Submetido",
+    "property": "Condomínio",
+    "requester": "Pedinte",
+    "type": "Tipo",
+    "status": "Estado",
+    "unit": "Fração",
+    "actions": "Acções",
+    "open": "Triagem",
+    "close": "Fechar"
+  },
+  "detail": {
+    "notes": "Notas",
+    "response": "Resposta do administrador",
+    "responsePlaceholder": "Nota opcional para o pedinte",
+    "facility": "Espaço",
+    "date": "Data pedida",
+    "endDate": "Data de fim",
+    "timeSlot": "Horário",
+    "email": "E-mail",
+    "save": "Actualizar pedido",
+    "saving": "A guardar…",
+    "saved": "Pedido actualizado.",
+    "saveFailed": "Não foi possível actualizar o pedido."
+  },
+  "types": {
+    "sale-statement": "Confirmação de pagamento de quotas",
+    "facility-booking": "Reserva de espaço comum",
+    "access-credentials": "Credenciais de acesso",
+    "unit-works": "Obras na fração",
+    "move-in-out": "Mudança",
+    "general": "Pedido geral"
+  },
+  "facilities": {
+    "sports-court": "Campo desportivo",
+    "tennis-court": "Campo de ténis",
+    "condo-room": "Salão de condomínio",
+    "terrace": "Terraço",
+    "pool": "Piscina",
+    "gym": "Ginásio",
+    "other": "Outro"
+  },
+  "statuses": {
+    "pending": "Pendente",
+    "in-review": "Em análise",
+    "approved": "Aprovado",
+    "completed": "Concluído",
+    "rejected": "Recusado",
+    "cancelled": "Cancelado"
+  }
+}

@@ -1,7 +1,7 @@
 import type { Owner, Unit } from "@/types";
 import { deliver } from "@/lib/delivery";
 import { votingRoll } from "./rules";
-import type { SummonsDelivery } from "./types";
+import type { SummonsDelivery, SummonsRecipientDelivery } from "./types";
 
 export type SummonsRecipient = {
   ownerId: string;
@@ -33,7 +33,7 @@ export type SummonsEmailPayload = {
 };
 
 /**
- * Fan-out summons emails into the client outbox (simulated provider).
+ * Fan-out summons emails into the workspace outbox (simulated provider).
  * Does not change legal notice dates — call after sendSummons / resendSummons.
  */
 export function deliverAssemblySummonsEmails(
@@ -41,20 +41,41 @@ export function deliverAssemblySummonsEmails(
   payload: SummonsEmailPayload,
   recipients: SummonsRecipient[],
 ): SummonsDelivery {
-  if (typeof window === "undefined") {
-    return { emailed: 0, skipped: recipients.length, lastAt: null };
-  }
-
   const subject = payload.title.trim();
   const body = payload.content.trim();
   let emailed = 0;
   let skipped = 0;
   let lastAt: string | null = null;
+  const ledger: SummonsRecipientDelivery[] = [];
+
+  if (typeof window === "undefined") {
+    return {
+      emailed: 0,
+      skipped: recipients.length,
+      lastAt: null,
+      recipients: recipients.map((recipient) => ({
+        ownerId: recipient.ownerId,
+        name: recipient.name,
+        email: recipient.email,
+        status: "skipped",
+        at: null,
+        messageId: null,
+      })),
+    };
+  }
 
   for (const recipient of recipients) {
     const to = recipient.email.trim();
     if (!to) {
       skipped += 1;
+      ledger.push({
+        ownerId: recipient.ownerId,
+        name: recipient.name,
+        email: recipient.email,
+        status: "skipped",
+        at: null,
+        messageId: null,
+      });
       continue;
     }
     const message = deliver(accountEmail, {
@@ -67,11 +88,27 @@ export function deliverAssemblySummonsEmails(
     });
     if (!message) {
       skipped += 1;
+      ledger.push({
+        ownerId: recipient.ownerId,
+        name: recipient.name,
+        email: to,
+        status: "skipped",
+        at: null,
+        messageId: null,
+      });
       continue;
     }
     emailed += 1;
     lastAt = message.createdAt;
+    ledger.push({
+      ownerId: recipient.ownerId,
+      name: recipient.name,
+      email: to,
+      status: "sent",
+      at: message.createdAt,
+      messageId: message.id,
+    });
   }
 
-  return { emailed, skipped, lastAt };
+  return { emailed, skipped, lastAt, recipients: ledger };
 }

@@ -5,7 +5,11 @@ import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth";
-import { useOccurrences } from "@/lib/occurrences";
+import {
+  applyOccurrenceStatus,
+  nextOccurrenceStatuses,
+  useOccurrences,
+} from "@/lib/occurrences";
 import { useResolveVendorLabel } from "@/lib/operations";
 import Header from "@/components/ui/header";
 import Breadcrumb from "@/components/ui/breadcrumb";
@@ -14,7 +18,6 @@ import Select from "@/components/ui/select";
 import { usePortfolio } from "@/lib/portfolio";
 import NewOccurrenceModal from "../components/new-occurrence-modal";
 import {
-  OCCURRENCE_STATE_KEYS,
   PRIORITY_BADGE,
   STATE_BADGE,
 } from "../components/occurrence-meta";
@@ -97,6 +100,30 @@ function OccurrenceDetailPage() {
     return events;
   }, [occurrence, row, dateLabel, t]);
 
+  const statusOptions = useMemo(() => {
+    if (!occurrence) return [];
+    const next = nextOccurrenceStatuses(occurrence.status);
+    return [
+      occurrence.status,
+      ...next.filter((status) => status !== occurrence.status),
+    ];
+  }, [occurrence]);
+
+  const handleStateChange = (status: string) => {
+    if (!occurrence) return;
+    try {
+      upsertOccurrence(
+        applyOccurrenceStatus(
+          occurrence,
+          status as Occurrence["status"],
+          user?.name ?? t("you"),
+        ),
+      );
+    } catch {
+      /* invalid transition ignored */
+    }
+  };
+
   if (!isReady) {
     return <DetailFrame />;
   }
@@ -129,13 +156,6 @@ function OccurrenceDetailPage() {
   const stateBadge = STATE_BADGE[occurrence.status] ?? STATE_BADGE.Open;
   const priorityBadge =
     PRIORITY_BADGE[occurrence.priority] ?? PRIORITY_BADGE.LOW;
-
-  const handleStateChange = (status: string) => {
-    upsertOccurrence({
-      ...occurrence,
-      status: status as Occurrence["status"],
-    });
-  };
 
   const handleAddComment = () => {
     const message = newComment.trim();
@@ -364,7 +384,7 @@ function OccurrenceDetailPage() {
                   value={occurrence.status}
                   onChange={(e) => handleStateChange(e.target.value)}
                 >
-                  {OCCURRENCE_STATE_KEYS.map((state) => (
+                  {statusOptions.map((state) => (
                     <option key={state} value={state}>
                       {tState(state)}
                     </option>

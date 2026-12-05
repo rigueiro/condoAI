@@ -15,6 +15,7 @@ import { OperationsProvider } from "@/lib/operations";
 import { WorksProvider } from "@/lib/works";
 import { BoardProvider } from "@/lib/board";
 import { MembershipsProvider } from "@/lib/memberships";
+import { RequestsProvider } from "@/lib/requests";
 import { ThemeProvider, ThemeScript } from "@/lib/theme";
 import { PlaygroundProvider } from "@/lib/playground";
 import { isPlaygroundMode } from "@/lib/server/playground-mode";
@@ -83,7 +84,9 @@ export default async function LocaleLayout({
                             <OperationsProvider>
                               <WorksProvider>
                                 <BoardProvider>
-                                  <RouteAccessGuard>{children}</RouteAccessGuard>
+                                  <RequestsProvider>
+                                    <RouteAccessGuard>{children}</RouteAccessGuard>
+                                  </RequestsProvider>
                                 </BoardProvider>
                               </WorksProvider>
                             </OperationsProvider>

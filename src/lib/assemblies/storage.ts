@@ -24,6 +24,16 @@ function normalizeSummons(
           emailed: Number(summons.delivery.emailed) || 0,
           skipped: Number(summons.delivery.skipped) || 0,
           lastAt: summons.delivery.lastAt ?? null,
+          recipients: Array.isArray(summons.delivery.recipients)
+            ? summons.delivery.recipients.map((row) => ({
+                ownerId: row.ownerId,
+                name: row.name ?? row.ownerId,
+                email: row.email ?? "",
+                status: row.status === "sent" ? ("sent" as const) : ("skipped" as const),
+                at: row.at ?? null,
+                messageId: row.messageId ?? null,
+              }))
+            : undefined,
         }
       : null,
     signedByOwnerId: summons.signedByOwnerId ?? null,

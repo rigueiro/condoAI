@@ -26,7 +26,9 @@ const CollectionAnalytics = dynamic(
 import Header from "@/components/ui/header";
 import Breadcrumb from "@/components/ui/breadcrumb";
 import Button from "@/components/ui/button";
+import Icon from "@/components/icon";
 import Toast, { type ToastTone } from "@/components/ui/toast";
+import { Link } from "@/i18n/navigation";
 import {
   isEscalationEligible,
   useCollections,
@@ -513,6 +515,15 @@ function PaymentTracking() {
                 {t("title")}
               </h1>
               <p className="text-text-secondary">{t("subtitle")}</p>
+              <p className="mt-2 text-sm">
+                <Link
+                  href="/finance"
+                  className="inline-flex items-center gap-1 text-primary hover:underline"
+                >
+                  {t("crossLinkFinance")}
+                  <Icon name="ArrowRight" size={14} />
+                </Link>
+              </p>
             </div>
             <div className="mt-4 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1">
               <Button

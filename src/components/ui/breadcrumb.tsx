@@ -33,6 +33,10 @@ function Breadcrumb() {
       labelKey: "announcements" as const,
       parent: "/dashboard",
     },
+    "/requests": {
+      labelKey: "requestsInbox" as const,
+      parent: "/dashboard",
+    },
     "/reports-analytics": { labelKey: "reports" as const, parent: "/dashboard" },
     "/portal": { labelKey: "portal" as const, parent: null },
     "/portal/extract": { labelKey: "extract" as const, parent: "/portal" },
@@ -41,6 +45,7 @@ function Breadcrumb() {
       labelKey: "occurrences" as const,
       parent: "/portal",
     },
+    "/portal/requests": { labelKey: "requests" as const, parent: "/portal" },
     "/portal/announcements": {
       labelKey: "announcements" as const,
       parent: "/portal",

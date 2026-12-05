@@ -1,6 +1,7 @@
 {
-  "title": "Payment Tracking",
-  "subtitle": "Monitor collections and payment history",
+  "title": "Payments",
+  "subtitle": "Issue ordinary monthly quotas, record collections, match bank credits, and chase overdue balances. Budgets and extraordinary quotas live under Budgets & accounts.",
+  "crossLinkFinance": "Go to Budgets & accounts for annual budgets and extraordinary quotas",
   "recordPayment": "Record Payment",
   "bulkImport": "Bulk Import",
   "bulkImportResultOk": "Imported {imported} payments.",

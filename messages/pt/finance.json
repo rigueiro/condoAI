@@ -1,6 +1,7 @@
 {
-  "title": "Finanças",
-  "subtitle": "Orçamentos anuais de rascunho a aprovado, fundo de reserva, quotas extraordinárias, despesas e saldos bancários.",
+  "title": "Orçamentos e contas",
+  "subtitle": "Planeie o orçamento anual, emita quotas extraordinárias, registe despesas e acompanhe saldos bancários. As quotas mensais ordinárias cobram-se em Pagamentos.",
+  "crossLinkPayments": "Ir a Pagamentos para emitir quotas mensais e registar cobranças",
   "add": "Adicionar registo",
   "addExtraordinary": "Emitir quota extraordinária",
   "tabs": {
@@ -56,7 +57,7 @@
     "approved": "Aprovado"
   },
   "accountPurposes": {
-    "current": "Conta corrente",
+    "current": "Conta à ordem",
     "reserve": "Fundo de reserva",
     "other": "Outra conta"
   },

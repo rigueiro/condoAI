@@ -8,6 +8,7 @@ import Breadcrumb from "@/components/ui/breadcrumb";
 import Button from "@/components/ui/button";
 import Icon from "@/components/icon";
 import Select from "@/components/ui/select";
+import StatusBadge from "@/components/ui/status-badge";
 import { Link } from "@/i18n/navigation";
 import { useUser } from "@/lib/auth";
 import { formatPermillage, usePortfolio } from "@/lib/portfolio";
@@ -18,9 +19,11 @@ import {
   LEGAL_NOTICE_DAYS,
   MAJORITY_RULES,
   VOTE_CHOICES,
+  assemblyCloseChecklist,
   attendingPermillage,
   buildMinutesPackage,
   canVote,
+  closeChecklistBlocking,
   defaultMinutesNotes,
   defaultSummonsContent,
   deliverAssemblySummonsEmails,
@@ -29,6 +32,7 @@ import {
   noticeSatisfied,
   projectedNoticeDays,
   quorumMet,
+  recipientDeliveryStatus,
   summonsRecipients,
   tallyItem,
   useAssemblies,
@@ -108,6 +112,7 @@ function AssemblyDetailPage() {
   const [packageOpen, setPackageOpen] = useState(false);
   const [mandateOpen, setMandateOpen] = useState(false);
   const [signerOwnerId, setSignerOwnerId] = useState<string>("");
+  const [acknowledgeUnsigned, setAcknowledgeUnsigned] = useState(false);
 
   const assembly = assemblies.find((row) => row.id === id);
   const condo = portfolio.condominiums.find(
@@ -185,6 +190,15 @@ function AssemblyDetailPage() {
   const method = assembly.summons?.method ?? summonsMethod;
   const attending = attendingPermillage(assembly, roll);
   const hasQuorum = quorumMet(assembly, roll, condo?.totalPermillage);
+  const closeItems = assemblyCloseChecklist(
+    assembly,
+    roll,
+    condo?.totalPermillage,
+  );
+  const closeBlocked = closeChecklistBlocking(
+    closeItems,
+    acknowledgeUnsigned || Boolean(assembly.minutes.file?.trim()),
+  );
   const votesOpen = inSession && hasQuorum;
   const days = noticeDays(assembly);
   const daysFromToday = projectedNoticeDays(assembly.scheduledDate);
@@ -222,6 +236,7 @@ function AssemblyDetailPage() {
       emailed: delivery.emailed,
       skipped: delivery.skipped,
       lastAt: delivery.lastAt,
+      recipients: delivery.recipients,
     });
     if (!recorded.ok) {
       showFlash(recorded.code);
@@ -407,8 +422,14 @@ function AssemblyDetailPage() {
             {inSession && (
               <Button
                 variant="success"
-                disabled={!hasQuorum}
-                title={hasQuorum ? undefined : t("detail.closeBlockedQuorum")}
+                disabled={closeBlocked}
+                title={
+                  closeBlocked
+                    ? !hasQuorum
+                      ? t("detail.closeBlockedQuorum")
+                      : t("detail.closeBlockedChecklist")
+                    : undefined
+                }
                 onClick={async () => {
                   const result = await closeSession(assembly.id);
                   await run(result);
@@ -615,17 +636,52 @@ function AssemblyDetailPage() {
                 </p>
               ) : (
                 <ul className="divide-y divide-border-light rounded-lg border border-border-light text-sm">
-                  {recipients.map((recipient) => (
-                    <li
-                      key={recipient.ownerId}
-                      className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
-                    >
-                      <span className="text-text-primary">{recipient.name}</span>
-                      <span className="text-text-secondary">
-                        {recipient.email || t("summons.noEmail")}
-                      </span>
-                    </li>
-                  ))}
+                  {recipients.map((recipient) => {
+                    const deliveryRow = recipientDeliveryStatus(
+                      assembly.summons?.delivery?.recipients,
+                      recipient.ownerId,
+                    );
+                    const statusKey = deliveryRow
+                      ? deliveryRow.status
+                      : assembly.summons
+                        ? "pending"
+                        : null;
+                    return (
+                      <li
+                        key={recipient.ownerId}
+                        className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-text-primary">{recipient.name}</p>
+                          <p className="text-text-secondary">
+                            {recipient.email || t("summons.noEmail")}
+                          </p>
+                        </div>
+                        {statusKey && (
+                          <div className="flex flex-col items-end gap-1">
+                            <StatusBadge
+                              tone={
+                                statusKey === "sent"
+                                  ? "success"
+                                  : statusKey === "skipped"
+                                    ? "warning"
+                                    : "neutral"
+                              }
+                            >
+                              {t(`summons.deliveryStatus.${statusKey}`)}
+                            </StatusBadge>
+                            {deliveryRow?.at && (
+                              <span className="text-xs text-text-secondary">
+                                {t("summons.deliveryAt", {
+                                  time: deliveryRow.at.slice(11, 16) || deliveryRow.at,
+                                })}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>
@@ -1035,6 +1091,44 @@ function AssemblyDetailPage() {
                   )
                 )}
               </div>
+              {inSession && (
+                <div className="mt-5 rounded-lg border border-border-light bg-background px-4 py-3">
+                  <p className="text-sm font-medium text-text-primary">
+                    {t("minutes.checklistTitle")}
+                  </p>
+                  <p className="mb-3 text-xs text-text-secondary">
+                    {t("minutes.checklistHint")}
+                  </p>
+                  <ul className="space-y-2">
+                    {closeItems.map((item) => (
+                      <li
+                        key={item.id}
+                        className="flex flex-wrap items-center justify-between gap-2 text-sm"
+                      >
+                        <span className="text-text-primary">
+                          {t(`minutes.checklist.${item.id}`)}
+                        </span>
+                        <StatusBadge tone={item.ok ? "success" : "warning"}>
+                          {item.ok ? t("minutes.ok") : t("minutes.missing")}
+                        </StatusBadge>
+                      </li>
+                    ))}
+                  </ul>
+                  {!assembly.minutes.file?.trim() && (
+                    <label className="mt-3 flex items-start gap-2 text-sm text-text-primary">
+                      <input
+                        type="checkbox"
+                        className="mt-1"
+                        checked={acknowledgeUnsigned}
+                        onChange={(event) =>
+                          setAcknowledgeUnsigned(event.target.checked)
+                        }
+                      />
+                      <span>{t("minutes.acknowledgeUnsigned")}</span>
+                    </label>
+                  )}
+                </div>
+              )}
             </section>
           )}
 
