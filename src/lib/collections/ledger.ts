@@ -83,6 +83,9 @@ export function emptyLedgerFields(): Pick<
   | "creditNoteSeqByYear"
   | "certificateSeqByYear"
   | "agreementSeqByYear"
+  | "contactAttempts"
+  | "collectionsDigestDate"
+  | "batchIdempotency"
 > {
   return {
     charges: [],
@@ -93,6 +96,9 @@ export function emptyLedgerFields(): Pick<
     creditNoteSeqByYear: {},
     certificateSeqByYear: {},
     agreementSeqByYear: {},
+    contactAttempts: [],
+    collectionsDigestDate: null,
+    batchIdempotency: {},
   };
 }
 
@@ -199,6 +205,17 @@ export function normalizeLedger(state: CollectionsState): CollectionsState {
     creditNoteSeqByYear,
     certificateSeqByYear,
     agreementSeqByYear,
+    contactAttempts: Array.isArray(state.contactAttempts)
+      ? state.contactAttempts
+      : [],
+    collectionsDigestDate:
+      typeof state.collectionsDigestDate === "string"
+        ? state.collectionsDigestDate
+        : null,
+    batchIdempotency:
+      state.batchIdempotency && typeof state.batchIdempotency === "object"
+        ? state.batchIdempotency
+        : {},
   };
 }
 

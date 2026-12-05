@@ -1,8 +1,11 @@
 import type { QuotaPayment } from "@/types";
+import type { ContactAttempt } from "@/lib/collections/types";
 import {
   createQuota,
   getCollections,
   issueOrdinaryQuotas,
+  markCollectionsDigestSent,
+  recordContactAttempts,
   setQuotasDisputed,
 } from "@/lib/server/collections";
 import { requireManagerAccess } from "@/lib/server/manager-access";
@@ -52,6 +55,7 @@ export const PATCH = apiRoute(async function PATCH(request: Request) {
       monthYear?: string;
       quotaIds?: string[];
       disputed?: boolean;
+      attempts?: ContactAttempt[];
     };
 
     if (body.action === "setDisputed") {
@@ -63,6 +67,19 @@ export const PATCH = apiRoute(async function PATCH(request: Request) {
         body.quotaIds,
         body.disputed,
       );
+      return jsonOk({ state, quotas: state.quotas });
+    }
+
+    if (body.action === "recordContacts") {
+      if (!Array.isArray(body.attempts) || body.attempts.length === 0) {
+        return jsonError("badRequest");
+      }
+      const state = recordContactAttempts(workspaceEmail, body.attempts);
+      return jsonOk({ state, quotas: state.quotas });
+    }
+
+    if (body.action === "markDigestSent") {
+      const state = markCollectionsDigestSent(workspaceEmail);
       return jsonOk({ state, quotas: state.quotas });
     }
 

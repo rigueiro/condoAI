@@ -60,6 +60,38 @@ function normalizeContacts(parsed: ReminderStore): ContactAttempt[] {
   return [];
 }
 
+/** Keep attempts whose timestamp falls on `today` (local calendar day). */
+export function contactsForToday(
+  contacts: ContactAttempt[],
+  today = todayKey(),
+): ContactAttempt[] {
+  return contacts.filter((c) => String(c.at).slice(0, 10) === today);
+}
+
+/**
+ * Merge by quotaId+day so re-sends the same day replace the prior attempt,
+ * while older days remain for audit.
+ */
+export function mergeContactAttemptLists(
+  existing: ContactAttempt[],
+  next: ContactAttempt[],
+  retainDays = 90,
+): ContactAttempt[] {
+  const keyOf = (c: ContactAttempt) =>
+    `${c.quotaId}:${String(c.at).slice(0, 10)}`;
+  const map = new Map<string, ContactAttempt>();
+  for (const c of existing) map.set(keyOf(c), c);
+  for (const c of next) map.set(keyOf(c), c);
+
+  const cutoff = new Date(`${todayKey()}T00:00:00`);
+  cutoff.setDate(cutoff.getDate() - retainDays);
+  const cutoffKey = cutoff.toISOString().slice(0, 10);
+
+  return [...map.values()]
+    .filter((c) => String(c.at).slice(0, 10) >= cutoffKey)
+    .sort((a, b) => a.at.localeCompare(b.at));
+}
+
 export function readContactAttempts(email: string): ContactAttempt[] {
   if (typeof window === "undefined") return [];
   try {

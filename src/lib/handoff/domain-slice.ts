@@ -176,6 +176,9 @@ export function sliceCollections(
       creditNoteSeqByYear: { ...current.creditNoteSeqByYear },
       certificateSeqByYear: { ...current.certificateSeqByYear },
       agreementSeqByYear: { ...current.agreementSeqByYear },
+      contactAttempts: [...(current.contactAttempts ?? [])],
+      collectionsDigestDate: current.collectionsDigestDate ?? null,
+      batchIdempotency: { ...(current.batchIdempotency ?? {}) },
     },
     move: {
       quotas: moveQuotas,
@@ -197,6 +200,9 @@ export function sliceCollections(
       creditNoteSeqByYear: { ...current.creditNoteSeqByYear },
       certificateSeqByYear: { ...current.certificateSeqByYear },
       agreementSeqByYear: { ...current.agreementSeqByYear },
+      contactAttempts: [],
+      collectionsDigestDate: null,
+      batchIdempotency: {},
     },
   };
 }
@@ -229,6 +235,16 @@ export function mergeCollections(
       base.agreementSeqByYear,
       incoming.agreementSeqByYear,
     ),
+    contactAttempts: [
+      ...(base.contactAttempts ?? []),
+      ...(incoming.contactAttempts ?? []),
+    ],
+    collectionsDigestDate:
+      incoming.collectionsDigestDate ?? base.collectionsDigestDate ?? null,
+    batchIdempotency: {
+      ...(base.batchIdempotency ?? {}),
+      ...(incoming.batchIdempotency ?? {}),
+    },
   };
 }
 

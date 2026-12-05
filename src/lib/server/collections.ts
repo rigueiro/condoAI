@@ -8,9 +8,11 @@ import {
   type AccountCharge,
   type AddChargeInput,
   type CollectionsState,
+  type ContactAttempt,
   type CreateAgreementInput,
   type IssueCertificateInput,
   type PayInstallmentInput,
+  type PaymentBatchIdempotencyEntry,
   type PaymentBatchRowResult,
   type RecordPaymentInput,
   type RecordPaymentsBatchInput,
@@ -18,6 +20,7 @@ import {
   type VoidReceiptInput,
 } from "@/lib/collections/types";
 import { MAX_PAYMENT_IMPORT_ROWS } from "@/lib/collections/payment-import";
+import { mergeContactAttemptLists } from "@/lib/collections/reminders";
 import {
   addChargeToState,
   buildCertificateView,
@@ -70,10 +73,19 @@ export type {
   VoidReceiptInput,
 };
 
-const paymentBatchIdempotency = new Map<string, RecordPaymentsBatchResult>();
+const MAX_BATCH_IDEMPOTENCY_ENTRIES = 100;
 
 function normalizeCollections(parsed: CollectionsState): CollectionsState {
   return normalizeLedger(parsed);
+}
+
+function pruneBatchIdempotency(
+  entries: Record<string, PaymentBatchIdempotencyEntry>,
+): Record<string, PaymentBatchIdempotencyEntry> {
+  const sorted = Object.entries(entries).sort((a, b) =>
+    b[1].at.localeCompare(a[1].at),
+  );
+  return Object.fromEntries(sorted.slice(0, MAX_BATCH_IDEMPOTENCY_ENTRIES));
 }
 
 function saveCollections(
@@ -188,6 +200,35 @@ export function setQuotasDisputed(
   return saveCollections(email, { ...current, quotas });
 }
 
+/** Persist chase attempts into the workspace ledger (multi-device). */
+export function recordContactAttempts(
+  email: string,
+  attempts: ContactAttempt[],
+): CollectionsState {
+  if (!Array.isArray(attempts) || attempts.length === 0) {
+    return getCollections(email);
+  }
+  const current = getCollections(email);
+  return saveCollections(email, {
+    ...current,
+    contactAttempts: mergeContactAttemptLists(
+      current.contactAttempts ?? [],
+      attempts,
+    ),
+  });
+}
+
+export function markCollectionsDigestSent(
+  email: string,
+  date = todayKey(),
+): CollectionsState {
+  const current = getCollections(email);
+  return saveCollections(email, {
+    ...current,
+    collectionsDigestDate: date,
+  });
+}
+
 export function deleteQuota(
   email: string,
   quotaId: string,
@@ -288,18 +329,21 @@ export function recordPaymentsBatch(
   if (payments.length === 0) throw new Error("badRequest");
   if (payments.length > MAX_PAYMENT_IMPORT_ROWS) throw new Error("tooManyRows");
 
-  const key = email.trim().toLowerCase();
-  const idem =
-    input.idempotencyKey?.trim()
-      ? `${key}:${input.idempotencyKey.trim()}`
-      : null;
-  if (idem) {
-    const cached = paymentBatchIdempotency.get(idem);
-    if (cached) return cached;
+  const idemKey = input.idempotencyKey?.trim() || null;
+  let state = getCollections(email);
+  if (idemKey) {
+    const cached = state.batchIdempotency?.[idemKey];
+    if (cached) {
+      return {
+        state,
+        results: cached.results,
+        imported: cached.imported,
+        failed: cached.failed,
+      };
+    }
   }
 
   const portfolio = getPortfolio(email);
-  let state = getCollections(email);
   const results: PaymentBatchRowResult[] = [];
 
   for (let index = 0; index < payments.length; index++) {
@@ -323,15 +367,28 @@ export function recordPaymentsBatch(
 
   const imported = results.filter((r) => r.ok).length;
   const failed = results.length - imported;
+  if (idemKey) {
+    const entry: PaymentBatchIdempotencyEntry = {
+      results,
+      imported,
+      failed,
+      at: new Date().toISOString(),
+    };
+    state = {
+      ...state,
+      batchIdempotency: pruneBatchIdempotency({
+        ...(state.batchIdempotency ?? {}),
+        [idemKey]: entry,
+      }),
+    };
+  }
   const saved = saveCollections(email, state);
-  const result: RecordPaymentsBatchResult = {
+  return {
     state: saved,
     results,
     imported,
     failed,
   };
-  if (idem) paymentBatchIdempotency.set(idem, result);
-  return result;
 }
 
 export function voidPaymentReceipt(

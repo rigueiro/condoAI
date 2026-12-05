@@ -141,6 +141,14 @@ export type LedgerMovement = {
   receiptKind?: ReceiptKind;
 };
 
+/** Cached batch import result without embedding the full ledger snapshot. */
+export type PaymentBatchIdempotencyEntry = {
+  results: PaymentBatchRowResult[];
+  imported: number;
+  failed: number;
+  at: string;
+};
+
 export interface CollectionsState {
   quotas: QuotaPayment[];
   details: Record<string, PaymentDetails>;
@@ -152,6 +160,12 @@ export interface CollectionsState {
   creditNoteSeqByYear: Record<string, number>;
   certificateSeqByYear: Record<string, number>;
   agreementSeqByYear: Record<string, number>;
+  /** Durable chase log (reminders/escalations); filtered to today in the UI. */
+  contactAttempts: ContactAttempt[];
+  /** Calendar day (`YYYY-MM-DD`) when the manager collections digest was sent. */
+  collectionsDigestDate: string | null;
+  /** Workspace-persisted payment batch idempotency keys. */
+  batchIdempotency: Record<string, PaymentBatchIdempotencyEntry>;
 }
 
 export const EMPTY_COLLECTIONS: CollectionsState = {
@@ -165,6 +179,9 @@ export const EMPTY_COLLECTIONS: CollectionsState = {
   creditNoteSeqByYear: {},
   certificateSeqByYear: {},
   agreementSeqByYear: {},
+  contactAttempts: [],
+  collectionsDigestDate: null,
+  batchIdempotency: {},
 };
 
 export type AllocationInput = {

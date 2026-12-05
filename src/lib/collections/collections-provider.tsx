@@ -18,6 +18,7 @@ import type { OwnerRow } from "@/app/[locale]/owners-management/components/types
 import type { QuotaPayment } from "@/types";
 import { OWNER_AVATARS } from "@/fixtures/views";
 import {
+  contactsForToday,
   daysOverdue,
   deliverCollectionsDigest,
   deliverPaymentEscalations,
@@ -29,6 +30,7 @@ import {
   writeContactAttempts,
   type SendResult,
 } from "./reminders";
+import { todayKey } from "./dates";
 import {
   EMPTY_COLLECTIONS,
   type AccountCharge,
@@ -184,17 +186,23 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
           details: CollectionsState["details"];
         }>("/api/quotas");
         if (cancelled) return;
-        setState(
-          normalizeLedger(
-            data.state ?? {
-              ...EMPTY_COLLECTIONS,
-              quotas: data.quotas,
-              details: data.details ?? {},
-            },
-          ),
+        const next = normalizeLedger(
+          data.state ?? {
+            ...EMPTY_COLLECTIONS,
+            quotas: data.quotas,
+            details: data.details ?? {},
+          },
         );
-        setContactAttempts(readContactAttempts(email));
-        setDigestSentToday(readCollectionsDigestSentToday(email));
+        setState(next);
+        const serverToday = contactsForToday(next.contactAttempts ?? []);
+        const localToday = readContactAttempts(email);
+        setContactAttempts(
+          serverToday.length > 0 ? serverToday : localToday,
+        );
+        setDigestSentToday(
+          next.collectionsDigestDate === todayKey() ||
+            readCollectionsDigestSentToday(email),
+        );
         setLoadedKey(desiredKey);
       } catch {
         if (cancelled) return;
@@ -316,6 +324,19 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
         writeContactAttempts(email, merged);
         return merged;
       });
+      void apiFetch<{ state: CollectionsState }>("/api/quotas", {
+        method: "PATCH",
+        body: JSON.stringify({
+          action: "recordContacts",
+          attempts: nextAttempts,
+        }),
+      })
+        .then((data) => {
+          setState(data.state);
+        })
+        .catch(() => {
+          /* local chase state already updated */
+        });
     },
     [email],
   );
@@ -659,6 +680,16 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
       if (result.sent) {
         writeCollectionsDigestSentToday(email);
         setDigestSentToday(true);
+        void apiFetch<{ state: CollectionsState }>("/api/quotas", {
+          method: "PATCH",
+          body: JSON.stringify({ action: "markDigestSent" }),
+        })
+          .then((data) => {
+            setState(data.state);
+          })
+          .catch(() => {
+            /* local digest flag already set */
+          });
       }
       return result;
     },

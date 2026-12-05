@@ -100,6 +100,17 @@ export function readCollections(email: string): CollectionsState | null {
         parsed.agreementSeqByYear && typeof parsed.agreementSeqByYear === "object"
           ? parsed.agreementSeqByYear
           : {},
+      contactAttempts: Array.isArray(parsed.contactAttempts)
+        ? parsed.contactAttempts
+        : [],
+      collectionsDigestDate:
+        typeof parsed.collectionsDigestDate === "string"
+          ? parsed.collectionsDigestDate
+          : null,
+      batchIdempotency:
+        parsed.batchIdempotency && typeof parsed.batchIdempotency === "object"
+          ? parsed.batchIdempotency
+          : {},
     };
   } catch {
     window.localStorage.removeItem(storageKey(email));
