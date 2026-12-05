@@ -61,9 +61,10 @@ import {
 import {
   buildExtract,
   normalizeLedger,
+  quotaDueDate,
   type CertificateView,
 } from "./ledger";
-import { openDebitLines } from "./receipt";
+import { openDebitLines, quotaRemaining } from "./receipt";
 
 export type { SendResult };
 export type { AddChargeInput, IssueCertificateInput, RecordPaymentInput };
@@ -271,13 +272,15 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
           (q) =>
             idSet.has(q.id) &&
             q.disputed !== true &&
-            (q.status === "overdue" || q.status === "pending"),
+            (q.status === "overdue" ||
+              q.status === "pending" ||
+              q.status === "partial"),
         )
         .map((q) => {
           const owner = ownerById.get(q.ownerId);
           const row = rowByOwnerId.get(q.ownerId);
           const overdue = overdueById.get(q.id);
-          const dueDate = overdue?.dueDate ?? `${q.monthYear}-08`;
+          const dueDate = overdue?.dueDate ?? quotaDueDate(q.monthYear);
           return {
             id: q.id,
             email:
@@ -292,7 +295,7 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
               owner?.fullName || overdue?.ownerName || row?.owner.fullName || "",
             unit: row?.unitLabel || overdue?.unit || "",
             property: row?.condominiumName || overdue?.property || "",
-            amount: q.amount,
+            amount: quotaRemaining(q),
             monthYear: q.monthYear,
             dueDate,
           };

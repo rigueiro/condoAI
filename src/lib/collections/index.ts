@@ -61,6 +61,7 @@ export {
   isEscalationEligible,
 } from "./reminders";
 export type { PaymentRow } from "./views";
+export { isQuotaCollectibleOverdue, quotasToOverdueItems } from "./views";
 export {
   CHARGE_KINDS,
   isChargeKind,

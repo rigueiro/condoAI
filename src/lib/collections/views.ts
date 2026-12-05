@@ -21,7 +21,12 @@ import type {
 } from "./types";
 import { buildExtract, closingBalance, groupByOwnerId, quotaDueDate } from "./ledger";
 import { activeCoveredQuotaIds, ownersOnActivePlan } from "./agreement";
-import { isQuotaDisputed } from "./receipt";
+import { todayKey } from "./dates";
+import {
+  isQuotaDisputed,
+  isQuotaOpen,
+  quotaRemaining,
+} from "./receipt";
 
 const QUOTA_TO_PAYMENT_STATUS: Record<
   QuotaPayment["status"],
@@ -124,20 +129,30 @@ export function quotasToPaymentRows(
   });
 }
 
+/** Open quota past its due date — includes overdue and past-due partials. */
+export function isQuotaCollectibleOverdue(
+  quota: QuotaPayment,
+  today = todayKey(),
+): boolean {
+  return (
+    isQuotaOpen(quota) &&
+    !isQuotaDisputed(quota) &&
+    today > quotaDueDate(quota.monthYear)
+  );
+}
+
 export function quotasToOverdueItems(
   quotas: QuotaPayment[],
   portfolio: Portfolio,
   agreements: PaymentAgreement[] = [],
+  today = todayKey(),
 ): OverdueItem[] {
   const { ownerById, displayFor } = portfolioLookup(portfolio);
   const covered = activeCoveredQuotaIds(agreements);
 
   return quotas
     .filter(
-      (q) =>
-        q.status === "overdue" &&
-        !isQuotaDisputed(q) &&
-        !covered.has(q.id),
+      (q) => isQuotaCollectibleOverdue(q, today) && !covered.has(q.id),
     )
     .map((q) => {
       const owner = ownerById.get(q.ownerId);
@@ -151,7 +166,7 @@ export function quotasToOverdueItems(
         unit: display?.unitLabel ?? "",
         property: display?.condominiumName ?? "",
         propertyId: display?.condominiumId,
-        amount: q.amount,
+        amount: quotaRemaining(q),
         dueDate: quotaDueDate(q.monthYear),
         monthYear: q.monthYear,
       };
