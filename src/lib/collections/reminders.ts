@@ -37,6 +37,10 @@ export function daysOverdue(dueDate: string, now = new Date()): number {
   );
 }
 
+/**
+ * @deprecated Chase + digest flags live on CollectionsState in the workspace
+ * store. localStorage helpers below are quarantined.
+ */
 function remindersKey(email: string): string {
   return `condoai.collections.reminded.${email.trim().toLowerCase()}`;
 }

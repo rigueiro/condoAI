@@ -46,11 +46,7 @@ import {
   usePortfolio,
   type BuildingWorkspaceTab,
 } from "@/lib/portfolio";
-import { mockCondominiums } from "@/fixtures";
-import { mockCondoStats } from "@/fixtures/views";
-
 const NO_SELECTION: ReadonlySet<number> = new Set();
-const FIXTURE_CONDO_IDS = new Set(mockCondominiums.map((c) => c.id));
 
 function PropertyDetailPage() {
   return (
@@ -84,7 +80,7 @@ function PropertyDetailContent() {
   const router = useRouter();
   const id = typeof params.id === "string" ? params.id : params.id?.[0];
 
-  const { portfolio, isDemo, upsertCondominium, upsertUnit, removeUnit } =
+  const { portfolio, upsertCondominium, upsertUnit, removeUnit } =
     usePortfolio();
   const { teamRole } = useMemberships();
   const { quotas, payments, recordPayment, ownersWithBalances, receiptForQuota } =
@@ -125,11 +121,8 @@ function PropertyDetailContent() {
 
   const stats = useMemo(() => {
     if (!condo) return null;
-    // Demo fixtures only cover seed condo ids; live portfolio stats for the rest.
-    return isDemo && FIXTURE_CONDO_IDS.has(condo.id)
-      ? mockCondoStats(condo)
-      : condoStats(condo, portfolio, quotas);
-  }, [condo, isDemo, portfolio, quotas]);
+    return condoStats(condo, portfolio, quotas);
+  }, [condo, portfolio, quotas]);
 
   const propertyOwners = useMemo(() => {
     if (!id) return [];

@@ -22,6 +22,10 @@ export type DigestItemLabels = {
   certificateTypeLabel: (type: string) => string;
 };
 
+/**
+ * @deprecated Compliance digest flags live on `ComplianceState.complianceDigestDate`
+ * in the workspace store. These localStorage helpers are quarantined.
+ */
 function digestsKey(email: string): string {
   return `condoai.compliance.digest.${email.trim().toLowerCase()}`;
 }
@@ -30,6 +34,7 @@ function todayKey(date = new Date()): string {
   return date.toISOString().slice(0, 10);
 }
 
+/** @deprecated Prefer ComplianceState.complianceDigestDate via the API. */
 export function readDigestSentToday(email: string, now = new Date()): boolean {
   if (typeof window === "undefined") return false;
   try {
@@ -42,6 +47,7 @@ export function readDigestSentToday(email: string, now = new Date()): boolean {
   }
 }
 
+/** @deprecated Prefer PATCH /api/compliance markDigestSent. */
 export function writeDigestSentToday(email: string, now = new Date()): void {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(

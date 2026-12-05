@@ -4,6 +4,7 @@ import {
   deletePolicy,
   getCompliance,
   markCertificateRenewed,
+  markComplianceDigestSent,
   markPolicyRenewed,
   putCertificate,
   putPolicy,
@@ -31,6 +32,7 @@ const PATCH_PERMISSION: Record<string, ManagerAction> = {
   upsertCertificate: "writeCompliance",
   removeCertificate: "writeCompliance",
   renewCertificate: "writeCompliance",
+  markDigestSent: "writeCompliance",
   openLegalProcess: "manageLegal",
   updateLegalProcess: "manageLegal",
 };
@@ -96,6 +98,8 @@ export const PATCH = apiRoute(async function PATCH(request: Request) {
         return body.id
           ? jsonOk({ state: markCertificateRenewed(workspaceEmail, body.id) })
           : jsonError("badRequest");
+      case "markDigestSent":
+        return jsonOk({ state: markComplianceDigestSent(workspaceEmail) });
       case "openLegalProcess":
         return body.ownerId
           ? jsonOk({

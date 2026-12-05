@@ -1,3 +1,18 @@
+/**
+ * Demo scenario catalog (seed → live UI metrics; no page-level KPI mocks).
+ *
+ * | Condo | Role in demos |
+ * |-------|----------------|
+ * | 1 Jardins da Amoreira | Mature + messy ledger (Ana): overdue, partial, disputed, extraordinary, mora, certidão, tenant |
+ * | 2 Torre do Tejo | High collection rate; Inês overdue → acordo de pagamento |
+ * | 3 Vale Verde | Newer / sparse history; vacant fractions |
+ * | 4 Metropolitano | Porto mid-portfolio; shop + parking |
+ * | 5 Quinta das Lagoas | Townhouse roster built from scratch |
+ * | 6 Mega 8 | Large building (51 units), board/assemblies/works spine |
+ *
+ * Occupancy cases: vacant, tenant, representative, shop/garage/parking.
+ * Finance: approved 2026 + draft 2027 budgets on condos 1–2.
+ */
 import type {
   AnnualBudget,
   BankAccount,
@@ -26,6 +41,11 @@ import {
 import type { ExtraordinaryQuota } from "@/lib/finance/types";
 import { DEMO_PDF } from "./demo-files";
 import {
+  allDensityUnits,
+  DEMO_UNIT_COUNTS,
+  densityOwnerSeeds,
+} from "./portfolio-density";
+import {
   buildMega8OwnerSeeds,
   buildMega8Quotas,
   buildMega8Units,
@@ -52,7 +72,7 @@ export const mockCondominiums: Condominium[] = [
     taxId: "509442013",
     deedDate: "2018-03-15",
     propertyRegistryNumber: "CRT-LX-2018-04521",
-    numberOfUnits: 48,
+    numberOfUnits: DEMO_UNIT_COUNTS["1"],
     totalPermillage: 1000,
     commonAreas: ["elevators", "garden", "parking", "gym", "pool"],
     buildingType: "mid-rise",
@@ -76,7 +96,7 @@ export const mockCondominiums: Condominium[] = [
     taxId: "514887291",
     deedDate: "2020-06-01",
     propertyRegistryNumber: "CRT-LX-2020-11803",
-    numberOfUnits: 72,
+    numberOfUnits: DEMO_UNIT_COUNTS["2"],
     totalPermillage: 1000,
     commonAreas: ["elevators", "parking", "gym", "concierge", "security"],
     buildingType: "high-rise",
@@ -100,7 +120,7 @@ export const mockCondominiums: Condominium[] = [
     taxId: "507331648",
     deedDate: "2015-09-20",
     propertyRegistryNumber: "CRT-CSC-2015-00914",
-    numberOfUnits: 24,
+    numberOfUnits: DEMO_UNIT_COUNTS["3"],
     totalPermillage: 1000,
     commonAreas: ["parking", "garden", "playground"],
     buildingType: "low-rise",
@@ -124,7 +144,7 @@ export const mockCondominiums: Condominium[] = [
     taxId: "516203774",
     deedDate: "2022-02-14",
     propertyRegistryNumber: "CRT-PRT-2022-03301",
-    numberOfUnits: 96,
+    numberOfUnits: DEMO_UNIT_COUNTS["4"],
     totalPermillage: 1000,
     commonAreas: [
       "elevators",
@@ -155,7 +175,7 @@ export const mockCondominiums: Condominium[] = [
     taxId: "508119356",
     deedDate: "2017-05-08",
     propertyRegistryNumber: "CRT-MTS-2017-07255",
-    numberOfUnits: 36,
+    numberOfUnits: DEMO_UNIT_COUNTS["5"],
     totalPermillage: 1000,
     commonAreas: ["parking", "garden", "security", "lake-access"],
     buildingType: "townhouse",
@@ -259,6 +279,7 @@ export const mockUnits: Unit[] = [
     areaSqm: 145,
     occupancies: [{ ownerId: "4", role: "owner" }],
   },
+  ...allDensityUnits(),
   ...buildMega8Units(),
 ];
 
@@ -473,6 +494,7 @@ const ownerSeeds: OwnerSeed[] = [
     entryDate: "2025-09-01",
     exitDate: null,
   },
+  ...densityOwnerSeeds,
   ...buildMega8OwnerSeeds(),
 ];
 
@@ -546,10 +568,10 @@ const otherQuotaPayments: QuotaPayment[] = [
  * Jardins da Amoreira, 2026.
  * Ana Sofia Martins (owner@condoai.pt, owner 1) is the messy account:
  * she pays most months, skips August, pays September anyway, leaves October
- * overdue, still owes November, and December is already issued. She has also
- * paid part of the roof extraordinary quota, a key copy, and not the hall
- * booking; a hall deposit was refunded. The other billed owners are paid
- * through November.
+ * overdue (disputed), pays only part of November, and December is issued.
+ * She has also paid part of the roof extraordinary quota, a key copy, and
+ * not the hall booking; a hall deposit was refunded. Core billed owners 3/6
+ * are paid through November; density owners on condo 1 are mostly current.
  */
 function jardinsDaAmoreiraQuotas(): QuotaPayment[] {
   const owners = [
@@ -558,7 +580,9 @@ function jardinsDaAmoreiraQuotas(): QuotaPayment[] {
       index: 0,
       lastMonth: 12,
       overdue: new Set(["2026-08", "2026-10"]),
-      pending: new Set(["2026-11", "2026-12"]),
+      pending: new Set(["2026-12"]),
+      partial: new Set(["2026-11"]),
+      disputed: new Set(["2026-10"]),
     },
     {
       id: "3",
@@ -566,6 +590,8 @@ function jardinsDaAmoreiraQuotas(): QuotaPayment[] {
       lastMonth: 11,
       overdue: new Set<string>(),
       pending: new Set<string>(),
+      partial: new Set<string>(),
+      disputed: new Set<string>(),
     },
     {
       id: "6",
@@ -573,6 +599,8 @@ function jardinsDaAmoreiraQuotas(): QuotaPayment[] {
       lastMonth: 11,
       overdue: new Set<string>(),
       pending: new Set<string>(),
+      partial: new Set<string>(),
+      disputed: new Set<string>(),
     },
   ];
   const rows: QuotaPayment[] = [];
@@ -581,17 +609,62 @@ function jardinsDaAmoreiraQuotas(): QuotaPayment[] {
     for (let month = 1; month <= owner.lastMonth; month += 1) {
       const monthYear = `2026-${String(month).padStart(2, "0")}`;
       const status = owner.overdue.has(monthYear)
-        ? "overdue"
-        : owner.pending.has(monthYear)
-          ? "pending"
-          : "paid";
+        ? ("overdue" as const)
+        : owner.partial.has(monthYear)
+          ? ("partial" as const)
+          : owner.pending.has(monthYear)
+            ? ("pending" as const)
+            : ("paid" as const);
+      const paidAmount =
+        status === "partial" ? roundCurrency(amount * 0.4) : undefined;
       rows.push({
         id: `q-c1-${owner.id}-${monthYear}`,
         ownerId: owner.id,
         monthYear,
         amount,
         status,
-        paymentDate: status === "paid" ? `${monthYear}-05` : null,
+        paymentDate:
+          status === "paid" || status === "partial" ? `${monthYear}-05` : null,
+        ...(paidAmount != null ? { paidAmount } : {}),
+        ...(owner.disputed.has(monthYear) ? { disputed: true } : {}),
+      });
+    }
+  }
+  return rows;
+}
+
+/** Paid (or lightly overdue) history for density owners on condos 1–5. */
+function densityOwnerQuotas(): QuotaPayment[] {
+  const ownerIds = new Set(densityOwnerSeeds.map((owner) => owner.id));
+  const rows: QuotaPayment[] = [];
+  for (const owner of mockDomainOwners) {
+    if (!ownerIds.has(owner.id) || owner.monthlyQuota <= 0) continue;
+    const condoIds = new Set(
+      mockUnits
+        .filter((unit) =>
+          (unit.occupancies ?? []).some(
+            (item) => item.ownerId === owner.id && item.role === "owner",
+          ),
+        )
+        .map((unit) => unit.condominiumId),
+    );
+    // Condo 3 = sparse (only two months). Others = Jul–Nov paid, Dec pending.
+    const sparse = condoIds.has("3") && !condoIds.has("1") && !condoIds.has("2");
+    const months = sparse
+      ? ["2026-11", "2026-12"]
+      : ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"];
+    for (const monthYear of months) {
+      const isDecember = monthYear === "2026-12";
+      const isSparsePending = sparse && monthYear === "2026-12";
+      const status =
+        isDecember || isSparsePending ? ("pending" as const) : ("paid" as const);
+      rows.push({
+        id: `q-den-${owner.id}-${monthYear}`,
+        ownerId: owner.id,
+        monthYear,
+        amount: owner.monthlyQuota,
+        status,
+        paymentDate: status === "paid" ? `${monthYear}-08` : null,
       });
     }
   }
@@ -601,6 +674,7 @@ function jardinsDaAmoreiraQuotas(): QuotaPayment[] {
 export const mockQuotaPayments: QuotaPayment[] = [
   ...otherQuotaPayments,
   ...jardinsDaAmoreiraQuotas(),
+  ...densityOwnerQuotas(),
   ...buildMega8Quotas(mockDomainOwners),
 ];
 
@@ -911,6 +985,9 @@ export function mockExtraordinaryPaymentSpecs(): {
     (item) => item.id === "chg-xq-roof-1-1",
   );
   if (!charge) return [];
+  // Leave ~30% open so mora still applies after the late second payment.
+  const first = roundCurrency(charge.amount * 0.4);
+  const second = roundCurrency(charge.amount * 0.3);
   return [
     {
       id: "rcpt-xq-roof-1-1",
@@ -918,7 +995,7 @@ export function mockExtraordinaryPaymentSpecs(): {
       condominiumId: charge.condominiumId,
       chargeId: charge.id,
       date: "2026-07-20",
-      amount: 2_000,
+      amount: first,
       notes: "Pagamento parcial — impermeabilização da cobertura",
     },
     {
@@ -927,7 +1004,7 @@ export function mockExtraordinaryPaymentSpecs(): {
       condominiumId: charge.condominiumId,
       chargeId: charge.id,
       date: "2026-10-15",
-      amount: 1_500,
+      amount: second,
       notes: "Segundo pagamento parcial — impermeabilização da cobertura",
     },
   ];

@@ -1,11 +1,13 @@
 import type { QuotaPayment } from "@/types";
 import type { ContactAttempt } from "@/lib/collections/types";
+import type { BankCsvColumnMapState } from "@/lib/collections/types";
 import {
   createQuota,
   getCollections,
   issueOrdinaryQuotas,
   markCollectionsDigestSent,
   recordContactAttempts,
+  saveBankCsvColumnMap,
   setQuotasDisputed,
 } from "@/lib/server/collections";
 import { requireManagerAccess } from "@/lib/server/manager-access";
@@ -56,6 +58,7 @@ export const PATCH = apiRoute(async function PATCH(request: Request) {
       quotaIds?: string[];
       disputed?: boolean;
       attempts?: ContactAttempt[];
+      bankCsvColumnMap?: BankCsvColumnMapState | null;
     };
 
     if (body.action === "setDisputed") {
@@ -80,6 +83,20 @@ export const PATCH = apiRoute(async function PATCH(request: Request) {
 
     if (body.action === "markDigestSent") {
       const state = markCollectionsDigestSent(workspaceEmail);
+      return jsonOk({ state, quotas: state.quotas });
+    }
+
+    if (body.action === "saveBankCsvMap") {
+      const map = body.bankCsvColumnMap;
+      if (
+        map != null &&
+        (typeof map.date !== "number" ||
+          typeof map.amount !== "number" ||
+          typeof map.description !== "number")
+      ) {
+        return jsonError("badRequest");
+      }
+      const state = saveBankCsvColumnMap(workspaceEmail, map ?? null);
       return jsonOk({ state, quotas: state.quotas });
     }
 

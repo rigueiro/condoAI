@@ -1,21 +1,11 @@
-import type { Condominium, QuotaPayment } from "@/types";
-import { roundCurrency } from "@/lib/quota";
-import { collectableBudgetTotal } from "@/lib/finance/budget";
+import type { QuotaPayment } from "@/types";
 import type { Portfolio } from "@/lib/portfolio/types";
+import { ownerDisplay } from "@/lib/portfolio/mappers";
 import {
-  breakdownFromStats,
-  condoStats,
-  ownerDisplay,
-  summarizeCollection,
-  type CondoStats,
-  type CollectionSummaryData,
-} from "@/lib/portfolio/mappers";
-import {
-  approvedBudgetsForYear,
-  mockCondominiums,
   mockDomainOwners,
   mockQuotaPayments,
   mockUnits,
+  mockCondominiums,
 } from "./domain";
 
 export interface PaymentView {
@@ -53,11 +43,8 @@ export const OWNER_AVATARS: Record<string, string> = {
 };
 
 const ownerById = new Map(mockDomainOwners.map((o) => [o.id, o]));
-const budgetByCondoId = new Map(
-  approvedBudgetsForYear().map((b) => [b.condominiumId, b]),
-);
 
-/** Demo portfolio assembled from domain fixtures. */
+/** Demo portfolio assembled from domain fixtures (tests / seeds only). */
 export const mockPortfolio: Portfolio = {
   organization: null,
   condominiums: mockCondominiums,
@@ -65,39 +52,6 @@ export const mockPortfolio: Portfolio = {
   owners: mockDomainOwners,
   onboardingStep: "complete",
 };
-
-function feeRange(min: number, max: number): string {
-  return `€${Math.round(min)} - €${Math.round(max)}`;
-}
-
-/** Demo-enriched condo stats (uses budgets when no owners yet). */
-export function mockCondoStats(condo: Condominium): CondoStats {
-  const estimatedOccupied = Math.round((condo.numberOfUnits ?? 0) * 0.92);
-  const base = condoStats(condo, mockPortfolio, mockQuotaPayments);
-
-  if (base.averageFee === 0 && base.occupiedUnits === 0) {
-    const budget = budgetByCondoId.get(condo.id);
-    const average =
-      budget != null
-        ? roundCurrency(
-            collectableBudgetTotal(budget) /
-              12 /
-              (condo.numberOfUnits || 1),
-          )
-        : 0;
-    return {
-      averageFee: average,
-      monthlyFeeRange: feeRange(average, average),
-      collectionRate: 88.9,
-      occupiedUnits: estimatedOccupied,
-    };
-  }
-
-  return {
-    ...base,
-    occupiedUnits: Math.max(base.occupiedUnits, estimatedOccupied),
-  };
-}
 
 const QUOTA_TO_PAYMENT_STATUS: Record<
   QuotaPayment["status"],
@@ -142,13 +96,4 @@ export function toPaymentView(
 export const mockPayments: PaymentView[] =
   mockQuotaPayments.map(toPaymentView);
 
-/** Demo collection aggregates from the mock portfolio. */
-export function buildMockCollectionSummary(): CollectionSummaryData {
-  return summarizeCollection(
-    mockCondominiums.map((condo) =>
-      breakdownFromStats(condo, mockCondoStats(condo)),
-    ),
-  );
-}
-
-export type { CondoStats, CollectionSummaryData };
+export type { CondoStats, CollectionSummaryData } from "@/lib/portfolio/mappers";

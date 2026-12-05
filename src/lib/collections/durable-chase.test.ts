@@ -75,5 +75,6 @@ describe("durable chase helpers", () => {
     expect(normalized.contactAttempts).toEqual([]);
     expect(normalized.collectionsDigestDate).toBeNull();
     expect(normalized.batchIdempotency).toEqual({});
+    expect(normalized.bankCsvColumnMap).toBeNull();
   });
 });

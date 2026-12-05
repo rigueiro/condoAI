@@ -4,4 +4,4 @@ export type {
   DeliveryKind,
   OutboundMessage,
 } from "./types";
-export { deliver, normalizePhone, readOutbox } from "./outbox";
+export { deliver, hydrateOutbox, normalizePhone, readOutbox } from "./outbox";

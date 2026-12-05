@@ -111,6 +111,14 @@ export function readCollections(email: string): CollectionsState | null {
         parsed.batchIdempotency && typeof parsed.batchIdempotency === "object"
           ? parsed.batchIdempotency
           : {},
+      bankCsvColumnMap:
+        parsed.bankCsvColumnMap &&
+        typeof parsed.bankCsvColumnMap === "object" &&
+        typeof parsed.bankCsvColumnMap.date === "number" &&
+        typeof parsed.bankCsvColumnMap.amount === "number" &&
+        typeof parsed.bankCsvColumnMap.description === "number"
+          ? parsed.bankCsvColumnMap
+          : null,
     };
   } catch {
     window.localStorage.removeItem(storageKey(email));
@@ -118,6 +126,10 @@ export function readCollections(email: string): CollectionsState | null {
   }
 }
 
+/**
+ * @deprecated Browser collections persistence is quarantined — the workspace
+ * store (`.data/store.json` / API) is authoritative. Kept for migration reads.
+ */
 export function writeCollections(
   email: string,
   state: CollectionsState,

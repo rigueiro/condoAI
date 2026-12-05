@@ -46,6 +46,7 @@ import type { AnnouncementsState } from "@/lib/announcements/types";
 import type { RequestsState } from "@/lib/requests/types";
 import type { OrgTeamMember } from "@/lib/team/types";
 import { DEMO_EMAIL, DEFAULT_PASSWORD, isDemoEmail } from "@/lib/auth/constants";
+import { roundCurrency } from "@/lib/quota";
 import { hashPassword, isPasswordHash, toPasswordHash } from "./password";
 import { seedDemoLegalProcesses, demoLegalSeedNeeded } from "./legal-processes";
 import { readStore, updateStore, type StoreDocument, type StoredAccount } from "./store";
@@ -88,6 +89,28 @@ export function buildDemoPortfolio(): Portfolio {
 }
 
 export function buildDemoCollections(): CollectionsState {
+  const anaOpen = mockQuotaPayments.filter(
+    (quota) =>
+      quota.ownerId === "1" &&
+      (quota.status === "overdue" ||
+        quota.status === "pending" ||
+        quota.status === "partial"),
+  );
+  const anaDue = roundCurrency(
+    anaOpen.reduce((sum, quota) => {
+      const paid =
+        typeof quota.paidAmount === "number" ? quota.paidAmount : 0;
+      return sum + Math.max(0, quota.amount - paid);
+    }, 0),
+  );
+  const inesQuota = mockQuotaPayments.find((quota) => quota.id === "q6");
+  const inesPrincipal = inesQuota?.amount ?? 0;
+  const inesInstallments = [
+    roundCurrency(inesPrincipal / 3),
+    roundCurrency(inesPrincipal / 3),
+    roundCurrency(inesPrincipal - 2 * roundCurrency(inesPrincipal / 3)),
+  ];
+
   return withDemoExtraordinaryPayments(
     normalizeLedger({
       quotas: mockQuotaPayments.map((q) => ({ ...q })),
@@ -99,6 +122,62 @@ export function buildDemoCollections(): CollectionsState {
         ...mockServiceCharges(),
         ...mockServiceCredits(),
       ].map((charge) => ({ ...charge })),
+      certificates:
+        anaDue > 0
+          ? [
+              {
+                id: "dc-demo-ana-1",
+                ownerId: "1",
+                condominiumId: "1",
+                issuedAt: "2026-11-20T10:00:00.000Z",
+                asOfDate: "2026-11-20",
+                year: 2026,
+                sequence: 1,
+                number: "CD-2026-0001",
+                totalDue: anaDue,
+              },
+            ]
+          : [],
+      agreements:
+        inesPrincipal > 0
+          ? [
+              {
+                id: "agr-demo-ines-1",
+                number: "AP-2026-0001",
+                ownerId: "5",
+                condominiumId: "2",
+                createdAt: "2026-11-05T09:00:00.000Z",
+                startDate: "2026-11-10",
+                status: "active" as const,
+                principal: inesPrincipal,
+                moraRateAnnual: 4,
+                moraAmount: 0,
+                total: inesPrincipal,
+                installmentCount: 3,
+                notes: "Acordo de pagamento — quotas em atraso Torre do Tejo",
+                quotaIds: ["q6"],
+                moraChargeId: null,
+                installments: inesInstallments.map((amount, index) => {
+                  const due = new Date(2026, 10 + index, 10); // Nov 2026 + n months
+                  const dueDate = `${due.getFullYear()}-${String(due.getMonth() + 1).padStart(2, "0")}-10`;
+                  return {
+                    id: `agr-demo-ines-1-i${index + 1}`,
+                    sequence: index + 1,
+                    dueDate,
+                    amount,
+                    status: "pending" as const,
+                    paidAt: null,
+                    receiptId: null,
+                  };
+                }),
+                defaultedAt: null,
+                completedAt: null,
+                cancelledAt: null,
+              },
+            ]
+          : [],
+      certificateSeqByYear: anaDue > 0 ? { "2026": 1 } : {},
+      agreementSeqByYear: inesPrincipal > 0 ? { "2026": 1 } : {},
     }),
   );
 }
@@ -119,7 +198,9 @@ export function withDemoQuotaEdgeCases(
     if (
       quota.status === next.status &&
       (quota.paymentDate ?? null) === (next.paymentDate ?? null) &&
-      quota.amount === next.amount
+      quota.amount === next.amount &&
+      (quota.paidAmount ?? 0) === (next.paidAmount ?? 0) &&
+      Boolean(quota.disputed) === Boolean(next.disputed)
     ) {
       return quota;
     }
@@ -256,6 +337,7 @@ export function buildDemoCompliance(): ComplianceState {
   return {
     policies: mockInsurancePolicies.map((p) => ({ ...p })),
     certificates: mockCertificates.map((c) => ({ ...c })),
+    complianceDigestDate: null,
   };
 }
 

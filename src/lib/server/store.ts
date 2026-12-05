@@ -16,6 +16,7 @@ import type { RequestsState } from "@/lib/requests/types";
 import type { CondoMembership } from "@/lib/memberships/types";
 import type { CondoHandoffOffer } from "@/lib/handoff/types";
 import type { OrgTeamMember } from "@/lib/team/types";
+import type { OutboundMessage } from "@/lib/delivery/types";
 import type { LegalProcess } from "@/types";
 import { DEFAULT_PASSWORD } from "@/lib/auth/constants";
 import { isPlaygroundMode } from "./playground-mode";
@@ -73,6 +74,8 @@ export interface StoreDocument {
   legalProcessesByHost: Record<string, LegalProcess[]>;
   /** Pending/completed condominium administration handoffs, keyed by source host. */
   condoHandoffs: Record<string, CondoHandoffOffer[]>;
+  /** Simulated outbound email/SMS log per host workspace. */
+  deliveryOutboxByHost: Record<string, OutboundMessage[]>;
 }
 
 const EMPTY_STORE: StoreDocument = {
@@ -95,6 +98,7 @@ const EMPTY_STORE: StoreDocument = {
   orgTeamsByHost: {},
   legalProcessesByHost: {},
   condoHandoffs: {},
+  deliveryOutboxByHost: {},
 };
 
 export interface PlaygroundStoreContext {
@@ -148,6 +152,7 @@ export function cloneEmptyStore(): StoreDocument {
     orgTeamsByHost: {},
     legalProcessesByHost: {},
     condoHandoffs: {},
+    deliveryOutboxByHost: {},
   };
 }
 
@@ -174,6 +179,7 @@ export function hydrateStoreDocument(
     orgTeamsByHost: parsed?.orgTeamsByHost ?? {},
     legalProcessesByHost: parsed?.legalProcessesByHost ?? {},
     condoHandoffs: parsed?.condoHandoffs ?? {},
+    deliveryOutboxByHost: parsed?.deliveryOutboxByHost ?? {},
   };
 }
 

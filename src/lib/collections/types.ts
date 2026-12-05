@@ -149,6 +149,15 @@ export type PaymentBatchIdempotencyEntry = {
   at: string;
 };
 
+/** Persisted bank CSV header → column index mapping. */
+export type BankCsvColumnMapState = {
+  date: number;
+  amount: number;
+  description: number;
+  iban?: number | null;
+  reference?: number | null;
+};
+
 export interface CollectionsState {
   quotas: QuotaPayment[];
   details: Record<string, PaymentDetails>;
@@ -166,6 +175,8 @@ export interface CollectionsState {
   collectionsDigestDate: string | null;
   /** Workspace-persisted payment batch idempotency keys. */
   batchIdempotency: Record<string, PaymentBatchIdempotencyEntry>;
+  /** Last CSV column map used in bank statement import (workspace-scoped). */
+  bankCsvColumnMap: BankCsvColumnMapState | null;
 }
 
 export const EMPTY_COLLECTIONS: CollectionsState = {
@@ -182,6 +193,7 @@ export const EMPTY_COLLECTIONS: CollectionsState = {
   contactAttempts: [],
   collectionsDigestDate: null,
   batchIdempotency: {},
+  bankCsvColumnMap: null,
 };
 
 export type AllocationInput = {

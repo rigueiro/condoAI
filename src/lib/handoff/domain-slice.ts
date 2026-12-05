@@ -179,6 +179,7 @@ export function sliceCollections(
       contactAttempts: [...(current.contactAttempts ?? [])],
       collectionsDigestDate: current.collectionsDigestDate ?? null,
       batchIdempotency: { ...(current.batchIdempotency ?? {}) },
+      bankCsvColumnMap: current.bankCsvColumnMap ?? null,
     },
     move: {
       quotas: moveQuotas,
@@ -203,6 +204,7 @@ export function sliceCollections(
       contactAttempts: [],
       collectionsDigestDate: null,
       batchIdempotency: {},
+      bankCsvColumnMap: null,
     },
   };
 }
@@ -245,6 +247,8 @@ export function mergeCollections(
       ...(base.batchIdempotency ?? {}),
       ...(incoming.batchIdempotency ?? {}),
     },
+    bankCsvColumnMap:
+      incoming.bankCsvColumnMap ?? base.bankCsvColumnMap ?? null,
   };
 }
 
@@ -263,8 +267,16 @@ export function sliceCompliance(
   const policies = byCondoId(current.policies, condominiumId);
   const certificates = byCondoId(current.certificates, condominiumId);
   return {
-    keep: { policies: policies.keep, certificates: certificates.keep },
-    move: { policies: policies.move, certificates: certificates.move },
+    keep: {
+      policies: policies.keep,
+      certificates: certificates.keep,
+      complianceDigestDate: current.complianceDigestDate ?? null,
+    },
+    move: {
+      policies: policies.move,
+      certificates: certificates.move,
+      complianceDigestDate: null,
+    },
   };
 }
 
@@ -276,6 +288,8 @@ export function mergeCompliance(
   return {
     policies: [...base.policies, ...incoming.policies],
     certificates: [...base.certificates, ...incoming.certificates],
+    complianceDigestDate:
+      incoming.complianceDigestDate ?? base.complianceDigestDate ?? null,
   };
 }
 

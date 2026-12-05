@@ -6,7 +6,6 @@ import { useFormatCurrency } from "@/hooks/use-format-currency";
 import Button from "@/components/ui/button";
 import Icon from "@/components/icon";
 import Select from "@/components/ui/select";
-import { useUser } from "@/lib/auth";
 import { usePortfolio } from "@/lib/portfolio";
 import { useCollections } from "@/lib/collections";
 import { EMPTY_COLLECTIONS } from "@/lib/collections/types";
@@ -45,10 +44,6 @@ type Props = {
   }) => void;
 };
 
-function mapStorageKey(email: string) {
-  return `condoai.bankCsvMap.${email.trim().toLowerCase()}`;
-}
-
 function needsReview(row: ReviewRow): boolean {
   return (
     row.confidence === "weak" ||
@@ -59,7 +54,6 @@ function needsReview(row: ReviewRow): boolean {
 function BankStatementModal({ isOpen, onClose, onImported }: Props) {
   const t = useTranslations("paymentTracking.bankStatementModal");
   const { formatCurrency } = useFormatCurrency();
-  const user = useUser();
   const { portfolio } = usePortfolio();
   const {
     quotas,
@@ -69,6 +63,8 @@ function BankStatementModal({ isOpen, onClose, onImported }: Props) {
     agreements,
     ownersWithBalances,
     recordPaymentsBatch,
+    bankCsvColumnMap,
+    saveBankCsvColumnMap,
   } = useCollections();
 
   const [step, setStep] = useState<"upload" | "map" | "review">("upload");
@@ -166,16 +162,7 @@ function BankStatementModal({ isOpen, onClose, onImported }: Props) {
       setError(t("noCredits"));
       return;
     }
-    if (user?.email) {
-      try {
-        window.localStorage.setItem(
-          mapStorageKey(user.email),
-          JSON.stringify(map),
-        );
-      } catch {
-        /* ignore */
-      }
-    }
+    void saveBankCsvColumnMap(map);
     const matches = matchBankTransactions(
       txns,
       portfolio,
@@ -241,22 +228,19 @@ function BankStatementModal({ isOpen, onClose, onImported }: Props) {
         reference: guessed.reference ?? null,
       };
     }
-    if (user?.email) {
-      try {
-        const raw = window.localStorage.getItem(mapStorageKey(user.email));
-        if (raw) {
-          const saved = JSON.parse(raw) as BankCsvColumnMap;
-          if (
-            typeof saved.date === "number" &&
-            typeof saved.amount === "number" &&
-            typeof saved.description === "number"
-          ) {
-            map = saved;
-          }
-        }
-      } catch {
-        /* ignore */
-      }
+    if (
+      bankCsvColumnMap &&
+      typeof bankCsvColumnMap.date === "number" &&
+      typeof bankCsvColumnMap.amount === "number" &&
+      typeof bankCsvColumnMap.description === "number"
+    ) {
+      map = {
+        date: bankCsvColumnMap.date,
+        amount: bankCsvColumnMap.amount,
+        description: bankCsvColumnMap.description,
+        iban: bankCsvColumnMap.iban ?? null,
+        reference: bankCsvColumnMap.reference ?? null,
+      };
     }
     setColumnMap(map);
     setStep("map");

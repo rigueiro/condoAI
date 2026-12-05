@@ -25,6 +25,11 @@ export {
   removeUnitInMemory,
 } from "./mutations";
 
+/**
+ * @deprecated Browser portfolio persistence is quarantined — providers use the
+ * server store via `/api/portfolio`. These helpers remain for one-off migration
+ * reads only; do not write from product UI.
+ */
 const STORAGE_PREFIX = "condoai.portfolio.";
 
 const isBrowser = (): boolean => typeof window !== "undefined";

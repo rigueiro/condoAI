@@ -24,10 +24,6 @@ import {
   deliverPaymentEscalations,
   deliverPaymentReminders,
   isEscalationEligible,
-  readCollectionsDigestSentToday,
-  readContactAttempts,
-  writeCollectionsDigestSentToday,
-  writeContactAttempts,
   type SendResult,
 } from "./reminders";
 import { todayKey } from "./dates";
@@ -37,6 +33,7 @@ import {
   type AccountReceipt,
   type AddChargeInput,
   type AllocationInput,
+  type BankCsvColumnMapState,
   type CollectionsState,
   type ContactAttempt,
   type CreateAgreementInput,
@@ -88,6 +85,8 @@ interface CollectionsContextValue {
   remindedIds: Set<string>;
   contactAttempts: ContactAttempt[];
   digestSentToday: boolean;
+  bankCsvColumnMap: BankCsvColumnMapState | null;
+  saveBankCsvColumnMap: (map: BankCsvColumnMapState) => Promise<void>;
   extractForOwner: (ownerId: string, asOfDate?: string) => ReturnType<typeof buildExtract>;
   receiptForQuota: (quotaId: string) => AccountReceipt | undefined;
   receiptsForQuota: (quotaId: string) => AccountReceipt[];
@@ -194,15 +193,8 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
           },
         );
         setState(next);
-        const serverToday = contactsForToday(next.contactAttempts ?? []);
-        const localToday = readContactAttempts(email);
-        setContactAttempts(
-          serverToday.length > 0 ? serverToday : localToday,
-        );
-        setDigestSentToday(
-          next.collectionsDigestDate === todayKey() ||
-            readCollectionsDigestSentToday(email),
-        );
+        setContactAttempts(contactsForToday(next.contactAttempts ?? []));
+        setDigestSentToday(next.collectionsDigestDate === todayKey());
         setLoadedKey(desiredKey);
       } catch {
         if (cancelled) return;
@@ -320,9 +312,7 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
         for (const attempt of nextAttempts) {
           byId.set(attempt.quotaId, attempt);
         }
-        const merged = [...byId.values()];
-        writeContactAttempts(email, merged);
-        return merged;
+        return [...byId.values()];
       });
       void apiFetch<{ state: CollectionsState }>("/api/quotas", {
         method: "PATCH",
@@ -333,9 +323,10 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
       })
         .then((data) => {
           setState(data.state);
+          setContactAttempts(contactsForToday(data.state.contactAttempts ?? []));
         })
         .catch(() => {
-          /* local chase state already updated */
+          /* optimistic chase state already updated */
         });
     },
     [email],
@@ -678,7 +669,6 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
         body: copy.digestBody,
       });
       if (result.sent) {
-        writeCollectionsDigestSentToday(email);
         setDigestSentToday(true);
         void apiFetch<{ state: CollectionsState }>("/api/quotas", {
           method: "PATCH",
@@ -686,14 +676,35 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
         })
           .then((data) => {
             setState(data.state);
+            setDigestSentToday(data.state.collectionsDigestDate === todayKey());
           })
           .catch(() => {
-            /* local digest flag already set */
+            /* optimistic digest flag already set */
           });
       }
       return result;
     },
     [email, overdueItems, buildRecipients],
+  );
+
+  const saveBankCsvColumnMap = useCallback(
+    async (map: BankCsvColumnMapState) => {
+      if (!email) return;
+      setState((prev) => ({ ...prev, bankCsvColumnMap: map }));
+      try {
+        const data = await apiFetch<{ state: CollectionsState }>("/api/quotas", {
+          method: "PATCH",
+          body: JSON.stringify({
+            action: "saveBankCsvMap",
+            bankCsvColumnMap: map,
+          }),
+        });
+        setState(data.state);
+      } catch {
+        /* keep optimistic map */
+      }
+    },
+    [email],
   );
 
   const isReady = Boolean(email) && loadedKey === desiredKey;
@@ -713,6 +724,8 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
       remindedIds,
       contactAttempts,
       digestSentToday,
+      bankCsvColumnMap: state.bankCsvColumnMap ?? null,
+      saveBankCsvColumnMap,
       extractForOwner,
       receiptForQuota,
       receiptsForQuota,
@@ -748,6 +761,8 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
       remindedIds,
       contactAttempts,
       digestSentToday,
+      state.bankCsvColumnMap,
+      saveBankCsvColumnMap,
       extractForOwner,
       receiptForQuota,
       receiptsForQuota,

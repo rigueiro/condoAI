@@ -46,7 +46,6 @@ import {
 import { useFinance } from "@/lib/finance";
 import type { IssueOrdinaryInput } from "@/lib/collections/quota-run";
 import MonthlyQuotaModal from "./components/monthly-quota-modal";
-import { buildMockCollectionSummary } from "@/fixtures/views";
 import ReceiptModal from "@/app/[locale]/owners-management/components/receipt-modal";
 
 function overdueDayCount(dueDate: string): number {
@@ -81,7 +80,7 @@ function PaymentTracking() {
   const t = useTranslations("paymentTracking");
   const tDash = useTranslations("dashboard.upcomingPayments");
   const tReceipt = useTranslations("currentAccount.receipt");
-  const { portfolio, isDemo } = usePortfolio();
+  const { portfolio } = usePortfolio();
   const { activeId } = useActiveCondominium();
   const { budgets } = useFinance();
   const reminderCopy = useReminderCopy();
@@ -150,11 +149,10 @@ function PaymentTracking() {
     };
   }, [viewingReceipt, paymentHistory, portfolio.owners]);
 
-  const collectionData = useMemo(() => {
-    return isDemo
-      ? buildMockCollectionSummary()
-      : buildCollectionFromPortfolio(portfolio, quotas);
-  }, [isDemo, portfolio, quotas]);
+  const collectionData = useMemo(
+    () => buildCollectionFromPortfolio(portfolio, quotas),
+    [portfolio, quotas],
+  );
 
   const openRecordModal = (payment?: PaymentRow) => {
     if (payment) {

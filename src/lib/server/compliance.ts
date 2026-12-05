@@ -21,6 +21,10 @@ function normalizeCompliance(parsed: ComplianceState): ComplianceState {
     certificates: Array.isArray(parsed.certificates)
       ? parsed.certificates
       : [],
+    complianceDigestDate:
+      typeof parsed.complianceDigestDate === "string"
+        ? parsed.complianceDigestDate
+        : null,
   };
 }
 
@@ -73,6 +77,16 @@ export function markPolicyRenewed(
   id: string,
 ): ComplianceState {
   return mutateCompliance(email, (current) => renewPolicy(current, id));
+}
+
+export function markComplianceDigestSent(
+  email: string,
+  date = new Date().toISOString().slice(0, 10),
+): ComplianceState {
+  return mutateCompliance(email, (current) => ({
+    ...current,
+    complianceDigestDate: date,
+  }));
 }
 
 export function putCertificate(

@@ -19,16 +19,10 @@ import {
   formatPortugueseAddress,
   usePortfolio,
 } from "@/lib/portfolio";
-import { mockCondominiums } from "@/fixtures";
-import { mockCondoStats } from "@/fixtures/views";
-
-const FIXTURE_CONDO_IDS = new Set(mockCondominiums.map((c) => c.id));
-
 function PropertiesManagement() {
   const t = useTranslations("propertiesManagement");
   const {
     portfolio,
-    isDemo,
     upsertCondominium,
     removeCondominium,
   } = usePortfolio();
@@ -38,12 +32,9 @@ function PropertiesManagement() {
     const statsFor = condoStatsResolver(portfolio, quotas);
     return portfolio.condominiums.map((condo) => ({
       condo,
-      stats:
-        isDemo && FIXTURE_CONDO_IDS.has(condo.id)
-          ? mockCondoStats(condo)
-          : statsFor(condo),
+      stats: statsFor(condo),
     }));
-  }, [portfolio, isDemo, quotas]);
+  }, [portfolio, quotas]);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [locationFilter, setLocationFilter] = useState("");

@@ -229,6 +229,17 @@ export function markCollectionsDigestSent(
   });
 }
 
+export function saveBankCsvColumnMap(
+  email: string,
+  map: CollectionsState["bankCsvColumnMap"],
+): CollectionsState {
+  const current = getCollections(email);
+  return saveCollections(email, {
+    ...current,
+    bankCsvColumnMap: map,
+  });
+}
+
 export function deleteQuota(
   email: string,
   quotaId: string,

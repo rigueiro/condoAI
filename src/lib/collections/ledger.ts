@@ -7,6 +7,7 @@ import { todayKey } from "./dates";
 import type {
   AccountCharge,
   AccountReceipt,
+  BankCsvColumnMapState,
   ChargeKind,
   CollectionsState,
   InstallmentStatus,
@@ -14,6 +15,29 @@ import type {
   PaymentAgreement,
   DebtCertificate,
 } from "./types";
+
+function normalizeBankCsvColumnMap(
+  value: CollectionsState["bankCsvColumnMap"] | undefined,
+): BankCsvColumnMapState | null {
+  if (!value || typeof value !== "object") return null;
+  if (
+    typeof value.date !== "number" ||
+    typeof value.amount !== "number" ||
+    typeof value.description !== "number"
+  ) {
+    return null;
+  }
+  return {
+    date: value.date,
+    amount: value.amount,
+    description: value.description,
+    iban: typeof value.iban === "number" ? value.iban : (value.iban ?? null),
+    reference:
+      typeof value.reference === "number"
+        ? value.reference
+        : (value.reference ?? null),
+  };
+}
 import {
   chargePaidByReceipts,
   issueReceipt as issueReceiptCore,
@@ -86,6 +110,7 @@ export function emptyLedgerFields(): Pick<
   | "contactAttempts"
   | "collectionsDigestDate"
   | "batchIdempotency"
+  | "bankCsvColumnMap"
 > {
   return {
     charges: [],
@@ -99,6 +124,7 @@ export function emptyLedgerFields(): Pick<
     contactAttempts: [],
     collectionsDigestDate: null,
     batchIdempotency: {},
+    bankCsvColumnMap: null,
   };
 }
 
@@ -216,6 +242,7 @@ export function normalizeLedger(state: CollectionsState): CollectionsState {
       state.batchIdempotency && typeof state.batchIdempotency === "object"
         ? state.batchIdempotency
         : {},
+    bankCsvColumnMap: normalizeBankCsvColumnMap(state.bankCsvColumnMap),
   };
 }
 

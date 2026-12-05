@@ -17,8 +17,6 @@ import { useDemand, useDemandGate } from "@/lib/demand";
 import type { Certificate, InsurancePolicy, LegalProcess } from "@/types";
 import {
   sendDeadlineDigestMessage,
-  readDigestSentToday,
-  writeDigestSentToday,
   type DigestCopy,
 } from "./digests";
 import {
@@ -27,6 +25,10 @@ import {
   type ComplianceState,
 } from "./types";
 import { buildAttentionItems } from "./views";
+
+function todayKey(date = new Date()): string {
+  return date.toISOString().slice(0, 10);
+}
 
 interface ComplianceContextValue {
   demand: () => void;
@@ -105,7 +107,7 @@ export function ComplianceProvider({ children }: { children: ReactNode }) {
         setState(data.state);
         setLegalProcesses(data.legalProcesses ?? []);
         setCanManageLegal(Boolean(data.canManageLegal));
-        setDigestSentToday(readDigestSentToday(email));
+        setDigestSentToday(data.state.complianceDigestDate === todayKey());
         setLoadedKey(key);
       } catch {
         if (cancelled) return;
@@ -211,8 +213,22 @@ export function ComplianceProvider({ children }: { children: ReactNode }) {
         return { sent: false, count: 0, reason: "no-email" as const };
       }
 
-      writeDigestSentToday(email);
       setDigestSentToday(true);
+      void apiFetch<{ state: ComplianceState }>("/api/compliance", {
+        method: "PATCH",
+        body: JSON.stringify({ action: "markDigestSent" }),
+      })
+        .then((data) => {
+          if (data.state) {
+            setState(data.state);
+            setDigestSentToday(
+              data.state.complianceDigestDate === todayKey(),
+            );
+          }
+        })
+        .catch(() => {
+          /* optimistic digest flag already set */
+        });
       return { sent: true, count: items.length };
     },
     [email],
