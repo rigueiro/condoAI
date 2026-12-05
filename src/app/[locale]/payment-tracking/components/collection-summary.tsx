@@ -172,56 +172,56 @@ function CollectionSummary({
               key={property.id}
               className="border border-border-light rounded-lg p-4"
             >
-              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-3">
-                <div className="flex-1">
-                  <div className="flex items-center justify-between mb-1">
-                    <h3 className="font-semibold text-text-primary">
-                      <Link
-                        href={`/properties-management/${property.id}`}
-                        className="hover:text-primary hover:underline transition-smooth"
-                      >
-                        {property.name}
-                      </Link>
-                    </h3>
-                    <span
-                      className={`text-sm mr-4 font-medium ${getCollectionRateColor(property.collectionRate)}`}
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between mb-3">
+                <div className="min-w-0">
+                  <h3 className="font-semibold text-text-primary">
+                    <Link
+                      href={`/properties-management/${property.id}`}
+                      className="hover:text-primary hover:underline transition-smooth"
                     >
-                      {formatPercentage(property.collectionRate)}
-                    </span>
-                  </div>
-                  <p className="text-sm text-text-secondary mb-2">
+                      {property.name}
+                    </Link>
+                  </h3>
+                  <p className="text-sm text-text-secondary mt-1">
                     {t("units", { count: property.unitsCount })}
                   </p>
                 </div>
-                <div className="flex items-center space-x-6 text-sm">
-                  <div className="text-center">
+                <div className="flex flex-wrap items-end gap-x-6 gap-y-2 text-sm">
+                  <div className="text-left lg:text-center">
                     <p className="text-text-secondary">{t("collected")}</p>
-                    <p className="font-semibold text-success">
+                    <p className="font-semibold text-success tabular-nums">
                       {formatCurrency(property.collected)}
                     </p>
                   </div>
-                  <div className="text-center">
+                  <div className="text-left lg:text-center">
                     <p className="text-text-secondary">{t("target")}</p>
-                    <p className="font-semibold text-text-primary">
+                    <p className="font-semibold text-text-primary tabular-nums">
                       {formatCurrency(property.target)}
                     </p>
                   </div>
-                  <div className="text-center">
+                  <div className="text-left lg:text-center">
                     <p className="text-text-secondary">{t("outstanding")}</p>
-                    <p className="font-semibold text-error">
+                    <p className="font-semibold text-error tabular-nums">
                       {formatCurrency(property.outstanding)}
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="w-full bg-secondary-100 rounded-full h-2">
-                <div
-                  className={`h-2 rounded-full transition-all duration-300 ${getProgressBarColor(property.collectionRate)}`}
-                  style={{
-                    width: `${Math.min(property.collectionRate, 100)}%`,
-                  }}
-                ></div>
+              <div className="flex items-center gap-3">
+                <div className="min-w-0 flex-1 bg-secondary-100 rounded-full h-2">
+                  <div
+                    className={`h-2 rounded-full transition-all duration-300 ${getProgressBarColor(property.collectionRate)}`}
+                    style={{
+                      width: `${Math.min(Math.max(property.collectionRate, 0), 100)}%`,
+                    }}
+                  />
+                </div>
+                <span
+                  className={`shrink-0 w-14 text-right text-sm font-medium tabular-nums ${getCollectionRateColor(property.collectionRate)}`}
+                >
+                  {formatPercentage(property.collectionRate)}
+                </span>
               </div>
             </div>
           ))}
