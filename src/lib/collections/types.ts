@@ -188,6 +188,32 @@ export type RecordPaymentInput = {
   allocations?: AllocationInput[];
 };
 
+export type RecordPaymentsBatchInput = {
+  payments: RecordPaymentInput[];
+  /** When repeated with the same key, returns the prior batch result. */
+  idempotencyKey?: string;
+};
+
+export type PaymentBatchRowResult =
+  | {
+      index: number;
+      ok: true;
+      receiptId: string;
+      quotaId: string | null;
+    }
+  | {
+      index: number;
+      ok: false;
+      error: string;
+    };
+
+export type RecordPaymentsBatchResult = {
+  state: CollectionsState;
+  results: PaymentBatchRowResult[];
+  imported: number;
+  failed: number;
+};
+
 export type VoidReceiptInput = {
   receiptId: string;
   /** Omit or equal to receipt amount for a full void. */

@@ -74,6 +74,8 @@ const ERROR_STATUS: Record<string, number> = {
   alreadyVoided: 409,
   allocationMismatch: 400,
   noAllocations: 400,
+  tooManyRows: 400,
+  badRequest: 400,
   projectNotFound: 404,
   quoteNotFound: 404,
   interventionNotFound: 404,

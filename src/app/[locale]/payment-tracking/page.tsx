@@ -122,9 +122,28 @@ function PaymentTracking() {
     if (result?.receipt) setViewingReceipt(result.receipt);
   };
 
-  const handleBulkImport = (importData: unknown) => {
-    console.log("Bulk import data:", importData);
+  const handleBulkImported = (result: {
+    imported: number;
+    failed: number;
+  }) => {
     setIsBulkImportModalOpen(false);
+    if (result.imported === 0 && result.failed > 0) {
+      setFlash({
+        message: t("bulkImportResultFailed", { failed: result.failed }),
+        tone: "warning",
+      });
+      return;
+    }
+    setFlash({
+      message:
+        result.failed > 0
+          ? t("bulkImportResultPartial", {
+              imported: result.imported,
+              failed: result.failed,
+            })
+          : t("bulkImportResultOk", { imported: result.imported }),
+      tone: result.failed > 0 ? "warning" : "success",
+    });
   };
 
   const filteredPayments = useMemo(() => {
@@ -331,7 +350,7 @@ function PaymentTracking() {
         <BulkImportModal
           isOpen={isBulkImportModalOpen}
           onClose={() => setIsBulkImportModalOpen(false)}
-          onSubmit={handleBulkImport}
+          onImported={handleBulkImported}
         />
 
         <ReceiptModal

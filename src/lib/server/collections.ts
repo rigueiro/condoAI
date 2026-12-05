@@ -11,9 +11,13 @@ import {
   type CreateAgreementInput,
   type IssueCertificateInput,
   type PayInstallmentInput,
+  type PaymentBatchRowResult,
   type RecordPaymentInput,
+  type RecordPaymentsBatchInput,
+  type RecordPaymentsBatchResult,
   type VoidReceiptInput,
 } from "@/lib/collections/types";
+import { MAX_PAYMENT_IMPORT_ROWS } from "@/lib/collections/payment-import";
 import {
   addChargeToState,
   buildCertificateView,
@@ -59,10 +63,14 @@ export type {
   AddChargeInput,
   IssueCertificateInput,
   RecordPaymentInput,
+  RecordPaymentsBatchInput,
+  RecordPaymentsBatchResult,
   CreateAgreementInput,
   PayInstallmentInput,
   VoidReceiptInput,
 };
+
+const paymentBatchIdempotency = new Map<string, RecordPaymentsBatchResult>();
 
 function normalizeCollections(parsed: CollectionsState): CollectionsState {
   return normalizeLedger(parsed);
@@ -179,24 +187,30 @@ export function deleteQuota(
   });
 }
 
-export function recordPayment(
-  email: string,
+function applyPaymentToState(
+  state: CollectionsState,
+  portfolio: ReturnType<typeof getPortfolio>,
   input: RecordPaymentInput,
-): { quotaId: string | null; receiptId: string; state: CollectionsState } | null {
+): {
+  state: CollectionsState;
+  quotaId: string | null;
+  receiptId: string;
+} {
   const amount =
     typeof input.amount === "string"
       ? parseFloat(input.amount)
       : input.amount;
-  if (!Number.isFinite(amount) || amount <= 0) return null;
-  if (!input.ownerId) return null;
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw new Error("invalidAmount");
+  }
+  if (!input.ownerId) throw new Error("badRequest");
 
-  const portfolio = getPortfolio(email);
   const owner = portfolio.owners.find((o: Owner) => o.id === input.ownerId);
-  if (!owner) return null;
+  if (!owner) throw new Error("notFound");
 
-  const state = getCollections(email);
   const paidOn = input.paymentDate ?? todayKey();
-  const condominiumId = condominiumIdForOwner(email, owner.id);
+  const condominiumId =
+    occupanciesForOwner(portfolio.units, owner.id)[0]?.unit.condominiumId ?? "";
 
   const preferQuotaId =
     input.quotaId && state.quotas.some((q) => q.id === input.quotaId)
@@ -208,28 +222,98 @@ export function recordPayment(
       ? input.allocations
       : fifoAllocations(state, owner.id, amount, preferQuotaId);
 
+  const issued = issueReceipt(state, {
+    ownerId: owner.id,
+    condominiumId,
+    date: paidOn,
+    amount,
+    paymentMethod: input.paymentMethod ?? "Bank Transfer",
+    notes: input.notes,
+    allocations,
+  });
+  const quotaId =
+    issued.receipt.allocations.find((a) => a.quotaId)?.quotaId ??
+    issued.receipt.quotaId ??
+    null;
+  return {
+    state: issued.state,
+    quotaId,
+    receiptId: issued.receipt.id,
+  };
+}
+
+export function recordPayment(
+  email: string,
+  input: RecordPaymentInput,
+): { quotaId: string | null; receiptId: string; state: CollectionsState } | null {
   try {
-    const issued = issueReceipt(state, {
-      ownerId: owner.id,
-      condominiumId,
-      date: paidOn,
-      amount,
-      paymentMethod: input.paymentMethod ?? "Bank Transfer",
-      notes: input.notes,
-      allocations,
-    });
-    const quotaId =
-      issued.receipt.allocations.find((a) => a.quotaId)?.quotaId ??
-      issued.receipt.quotaId ??
-      null;
+    const applied = applyPaymentToState(
+      getCollections(email),
+      getPortfolio(email),
+      input,
+    );
     return {
-      quotaId,
-      receiptId: issued.receipt.id,
-      state: saveCollections(email, issued.state),
+      quotaId: applied.quotaId,
+      receiptId: applied.receiptId,
+      state: saveCollections(email, applied.state),
     };
   } catch {
     return null;
   }
+}
+
+export function recordPaymentsBatch(
+  email: string,
+  input: RecordPaymentsBatchInput,
+): RecordPaymentsBatchResult {
+  const payments = Array.isArray(input.payments) ? input.payments : [];
+  if (payments.length === 0) throw new Error("badRequest");
+  if (payments.length > MAX_PAYMENT_IMPORT_ROWS) throw new Error("tooManyRows");
+
+  const key = email.trim().toLowerCase();
+  const idem =
+    input.idempotencyKey?.trim()
+      ? `${key}:${input.idempotencyKey.trim()}`
+      : null;
+  if (idem) {
+    const cached = paymentBatchIdempotency.get(idem);
+    if (cached) return cached;
+  }
+
+  const portfolio = getPortfolio(email);
+  let state = getCollections(email);
+  const results: PaymentBatchRowResult[] = [];
+
+  for (let index = 0; index < payments.length; index++) {
+    try {
+      const applied = applyPaymentToState(state, portfolio, payments[index]);
+      state = applied.state;
+      results.push({
+        index,
+        ok: true,
+        receiptId: applied.receiptId,
+        quotaId: applied.quotaId,
+      });
+    } catch (err) {
+      results.push({
+        index,
+        ok: false,
+        error: err instanceof Error ? err.message : "requestFailed",
+      });
+    }
+  }
+
+  const imported = results.filter((r) => r.ok).length;
+  const failed = results.length - imported;
+  const saved = saveCollections(email, state);
+  const result: RecordPaymentsBatchResult = {
+    state: saved,
+    results,
+    imported,
+    failed,
+  };
+  if (idem) paymentBatchIdempotency.set(idem, result);
+  return result;
 }
 
 export function voidPaymentReceipt(

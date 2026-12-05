@@ -21,12 +21,19 @@ export type {
   ReceiptKind,
   ReceiptStatus,
   RecordPaymentInput,
+  RecordPaymentsBatchInput,
+  RecordPaymentsBatchResult,
   ReminderCopy,
   ReminderRecipient,
   ReminderStage,
   VoidReceiptInput,
 } from "./types";
 export { EMPTY_COLLECTIONS } from "./types";
+export {
+  buildPaymentImportTemplateCsv,
+  validatePaymentImportCsv,
+  MAX_PAYMENT_IMPORT_ROWS,
+} from "./payment-import";
 export {
   CollectionsProvider,
   useCollections,

@@ -44,6 +44,8 @@ import {
   type PayInstallmentInput,
   type PaymentAgreement,
   type RecordPaymentInput,
+  type RecordPaymentsBatchInput,
+  type RecordPaymentsBatchResult,
   type ReminderCopy,
   type ReminderRecipient,
   type VoidReceiptInput,
@@ -89,6 +91,9 @@ interface CollectionsContextValue {
   recordPayment: (
     input: RecordPaymentInput,
   ) => Promise<{ quotaId: string | null; receipt?: AccountReceipt } | null>;
+  recordPaymentsBatch: (
+    input: RecordPaymentsBatchInput,
+  ) => Promise<Omit<RecordPaymentsBatchResult, "state"> | null>;
   voidReceipt: (input: VoidReceiptInput) => Promise<AccountReceipt | null>;
   openDebitsForOwner: (ownerId: string) => AllocationInput[];
   addCharge: (input: AddChargeInput) => Promise<boolean>;
@@ -404,6 +409,29 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const recordPaymentsBatch = useCallback(
+    async (input: RecordPaymentsBatchInput) => {
+      try {
+        const data = await apiFetch<RecordPaymentsBatchResult>(
+          "/api/quotas/record-payment/batch",
+          {
+            method: "POST",
+            body: JSON.stringify(input),
+          },
+        );
+        setState(data.state);
+        return {
+          results: data.results,
+          imported: data.imported,
+          failed: data.failed,
+        };
+      } catch {
+        return null;
+      }
+    },
+    [],
+  );
+
   const addCharge = useCallback(async (input: AddChargeInput) => {
     try {
       const data = await apiFetch<{ state: CollectionsState }>(
@@ -629,6 +657,7 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
       receiptForQuota,
       receiptsForQuota,
       recordPayment,
+      recordPaymentsBatch,
       voidReceipt,
       openDebitsForOwner,
       addCharge,
@@ -662,6 +691,7 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
       receiptForQuota,
       receiptsForQuota,
       recordPayment,
+      recordPaymentsBatch,
       voidReceipt,
       openDebitsForOwner,
       addCharge,
