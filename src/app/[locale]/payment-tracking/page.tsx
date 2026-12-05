@@ -157,7 +157,7 @@ function PaymentTracking() {
       setRecordQuotaId(payment.quotaId);
       setRecordInitial({
         ownerId: payment.ownerId,
-        amount: payment.amount,
+        amount: payment.openAmount ?? payment.amount,
         notes: payment.monthYear
           ? tDash("recordNotes", { month: payment.monthYear })
           : undefined,
@@ -295,8 +295,12 @@ function PaymentTracking() {
       if (filters.status && payment.status !== filters.status) return false;
       if (start && payment.date < start) return false;
       if (end && payment.date > end) return false;
-      if (min !== null && payment.amount < min) return false;
-      if (max !== null && payment.amount > max) return false;
+      const filterAmount =
+        payment.status === "completed"
+          ? payment.amount
+          : (payment.openAmount ?? payment.amount);
+      if (min !== null && filterAmount < min) return false;
+      if (max !== null && filterAmount > max) return false;
       const paymentProperty = payment.property.toLowerCase();
       if (property && !paymentProperty.includes(property)) return false;
       return (
@@ -414,6 +418,17 @@ function PaymentTracking() {
       "escalation",
     );
     setBulkBusy(false);
+  };
+
+  const handleEscalateRow = (payment: PaymentRow) => {
+    if (payment.disputed || payment.status === "disputed") {
+      setFlash({ message: t("disputedHeld"), tone: "warning" });
+      return;
+    }
+    flashForSendResult(
+      escalateOverdue([payment.quotaId], reminderCopy),
+      "escalation",
+    );
   };
 
   const handleBulkRecord = () => {
@@ -574,6 +589,8 @@ function PaymentTracking() {
                   setViewingReceipt(receipt);
                 }}
                 onSendReminder={handleSendReminder}
+                onRecordPayment={(payment) => openRecordModal(payment)}
+                onEscalate={handleEscalateRow}
                 onMarkDisputed={(payment) => {
                   void handleToggleDisputed(payment);
                 }}

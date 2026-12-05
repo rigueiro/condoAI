@@ -4,20 +4,38 @@ import { useLocale, useTranslations } from "next-intl";
 import { usePaymentMethodLabel } from "@/lib/collections/payment-methods";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
 import Icon from "@/components/icon";
-import type { MockPayment } from "../__fixtures__/mock-payments";
+import type { PaymentRow } from "@/lib/collections";
 
 interface PaymentHistoryTableProps {
-  payments: MockPayment[];
+  payments: PaymentRow[];
   selectedPayments: ReadonlySet<number>;
   onPaymentSelect: (paymentId: number, isSelected: boolean) => void;
   onSelectAll: (isSelected: boolean) => void;
-  onViewReceipt: (payment: any) => void;
-  onSendReminder: (payment: any) => void;
-  onMarkDisputed: (payment: any) => void;
+  onViewReceipt: (payment: PaymentRow) => void;
+  onSendReminder: (payment: PaymentRow) => void;
+  onMarkDisputed: (payment: PaymentRow) => void;
+  onRecordPayment?: (payment: PaymentRow) => void;
+  onEscalate?: (payment: PaymentRow) => void;
+}
+
+function displayAmount(payment: PaymentRow): number {
+  if (payment.status === "completed") return payment.amount;
+  return payment.openAmount ?? payment.amount;
+}
+
+function isOpenRow(payment: PaymentRow): boolean {
+  return (
+    payment.status === "pending" ||
+    payment.status === "failed" ||
+    payment.status === "disputed" ||
+    payment.quotaStatus === "partial" ||
+    payment.quotaStatus === "pending" ||
+    payment.quotaStatus === "overdue"
+  );
 }
 
 interface SortConfig {
-  key: keyof MockPayment | null;
+  key: keyof PaymentRow | null;
   direction: "asc" | "desc";
 }
 
@@ -29,10 +47,10 @@ function SortableHeader({
   onSort,
 }: {
   children: React.ReactNode;
-  sortKey: keyof MockPayment;
+  sortKey: keyof PaymentRow;
   className?: string;
   sortConfig: SortConfig;
-  onSort: (key: keyof MockPayment) => void;
+  onSort: (key: keyof PaymentRow) => void;
 }) {
   return (
     <th
@@ -66,6 +84,8 @@ function PaymentHistoryTable({
   onViewReceipt,
   onSendReminder,
   onMarkDisputed,
+  onRecordPayment,
+  onEscalate,
 }: PaymentHistoryTableProps) {
   const t = useTranslations("paymentTracking.paymentHistoryTable");
   const tCommonTable = useTranslations("common.table");
@@ -78,7 +98,7 @@ function PaymentHistoryTable({
     direction: "asc",
   });
 
-  const handleSort = (key: keyof MockPayment) => {
+  const handleSort = (key: keyof PaymentRow) => {
     let direction: "asc" | "desc" = "asc";
     if (sortConfig.key === key && sortConfig.direction === "asc") {
       direction = "desc";
@@ -91,8 +111,10 @@ function PaymentHistoryTable({
     if (!sortKey) return payments;
 
     return [...payments].sort((a, b) => {
-      const aValue = a[sortKey];
-      const bValue = b[sortKey];
+      const aValue =
+        sortKey === "amount" ? displayAmount(a) : a[sortKey];
+      const bValue =
+        sortKey === "amount" ? displayAmount(b) : b[sortKey];
 
       if (typeof aValue === "string" && typeof bValue === "string") {
         return sortConfig.direction === "asc"
@@ -120,9 +142,9 @@ function PaymentHistoryTable({
     });
   };
 
-  const getStatusBadge = (payment: MockPayment) => {
+  const getStatusBadge = (payment: PaymentRow) => {
     const statusConfig: Record<
-      MockPayment["status"],
+      PaymentRow["status"],
       { color: string; bg: string; label: string; icon: string }
     > = {
       completed: {
@@ -301,8 +323,16 @@ function PaymentHistoryTable({
                 </td>
                 <td className="px-6 py-4">
                   <div className="text-sm font-medium text-text-primary">
-                    {formatCurrency(payment.amount)}
+                    {formatCurrency(displayAmount(payment))}
                   </div>
+                  {isOpenRow(payment) &&
+                  (payment.openAmount ?? payment.amount) < payment.amount ? (
+                    <div className="text-xs text-text-secondary">
+                      {t("issuedAmount", {
+                        amount: formatCurrency(payment.amount),
+                      })}
+                    </div>
+                  ) : null}
                 </td>
                 <td className="px-6 py-4">
                   <div className="flex items-center space-x-2">
@@ -326,6 +356,15 @@ function PaymentHistoryTable({
                     >
                       <Icon name="FileText" size={16} />
                     </button>
+                    {isOpenRow(payment) && onRecordPayment ? (
+                      <button
+                        onClick={() => onRecordPayment(payment)}
+                        className="p-1 text-text-secondary hover:text-success transition-smooth"
+                        title={t("recordPayment")}
+                      >
+                        <Icon name="Plus" size={16} />
+                      </button>
+                    ) : null}
                     {(payment.status === "pending" ||
                       payment.status === "failed") && (
                       <button
@@ -336,6 +375,19 @@ function PaymentHistoryTable({
                         <Icon name="Mail" size={16} />
                       </button>
                     )}
+                    {(payment.status === "failed" ||
+                      payment.quotaStatus === "overdue" ||
+                      payment.quotaStatus === "partial") &&
+                    onEscalate &&
+                    payment.status !== "disputed" ? (
+                      <button
+                        onClick={() => onEscalate(payment)}
+                        className="p-1 text-text-secondary hover:text-warning transition-smooth"
+                        title={t("escalate")}
+                      >
+                        <Icon name="Flag" size={16} />
+                      </button>
+                    ) : null}
                     {payment.status !== "completed" && (
                       <button
                         onClick={() => onMarkDisputed(payment)}
@@ -392,11 +444,20 @@ function PaymentHistoryTable({
                   </div>
                   <div className="text-right">
                     <div className="text-sm font-medium text-text-primary">
-                      {formatCurrency(payment.amount)}
+                      {formatCurrency(displayAmount(payment))}
                     </div>
-                    <div className="text-xs text-text-secondary">
-                      {formatDate(payment.date)}
-                    </div>
+                    {isOpenRow(payment) &&
+                    (payment.openAmount ?? payment.amount) < payment.amount ? (
+                      <div className="text-xs text-text-secondary">
+                        {t("issuedAmount", {
+                          amount: formatCurrency(payment.amount),
+                        })}
+                      </div>
+                    ) : (
+                      <div className="text-xs text-text-secondary">
+                        {formatDate(payment.date)}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -425,6 +486,15 @@ function PaymentHistoryTable({
                     >
                       <Icon name="FileText" size={14} />
                     </button>
+                    {isOpenRow(payment) && onRecordPayment ? (
+                      <button
+                        onClick={() => onRecordPayment(payment)}
+                        className="p-1 text-text-secondary hover:text-success transition-smooth"
+                        title={t("recordPayment")}
+                      >
+                        <Icon name="Plus" size={14} />
+                      </button>
+                    ) : null}
                     {(payment.status === "pending" ||
                       payment.status === "failed") && (
                       <button
@@ -434,6 +504,19 @@ function PaymentHistoryTable({
                         <Icon name="Mail" size={14} />
                       </button>
                     )}
+                    {(payment.status === "failed" ||
+                      payment.quotaStatus === "overdue" ||
+                      payment.quotaStatus === "partial") &&
+                    onEscalate &&
+                    payment.status !== "disputed" ? (
+                      <button
+                        onClick={() => onEscalate(payment)}
+                        className="p-1 text-text-secondary hover:text-warning transition-smooth"
+                        title={t("escalate")}
+                      >
+                        <Icon name="Flag" size={14} />
+                      </button>
+                    ) : null}
                     {payment.status !== "completed" && (
                       <button
                         onClick={() => onMarkDisputed(payment)}

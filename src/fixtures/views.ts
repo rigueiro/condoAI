@@ -26,7 +26,12 @@ export interface PaymentView {
   property: string;
   propertyId?: string;
   unit: string;
+  /** Issued quota face amount. */
   amount: number;
+  /** Remaining open balance (0 when paid). */
+  openAmount?: number;
+  /** Cumulative amount already applied by receipts. */
+  paidAmount?: number;
   paymentMethod: string;
   status: "completed" | "pending" | "failed" | "disputed";
   receiptNumber: string;

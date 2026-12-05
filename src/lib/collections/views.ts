@@ -25,6 +25,7 @@ import { todayKey } from "./dates";
 import {
   isQuotaDisputed,
   isQuotaOpen,
+  quotaPaidAmount,
   quotaRemaining,
 } from "./receipt";
 
@@ -116,6 +117,8 @@ export function quotasToPaymentRows(
       propertyId: display?.condominiumId,
       unit: display?.unitLabel ?? "",
       amount: quota.amount,
+      openAmount: quotaRemaining(quota),
+      paidAmount: quotaPaidAmount(quota),
       paymentMethod: meta?.paymentMethod ?? "Bank Transfer",
       status: isQuotaDisputed(quota)
         ? "disputed"

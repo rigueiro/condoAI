@@ -94,6 +94,28 @@ describe("disputed collection hold", () => {
     expect(rows[0]?.status).toBe("disputed");
     expect(rows[0]?.quotaStatus).toBe("overdue");
     expect(rows[0]?.disputed).toBe(true);
+    expect(rows[0]?.openAmount).toBe(100);
+  });
+
+  it("exposes remaining open amount for partials", () => {
+    const rows = quotasToPaymentRows(
+      [
+        {
+          id: "q1",
+          ownerId: "o1",
+          monthYear: "2026-01",
+          amount: 100,
+          status: "partial",
+          paymentDate: "2026-01-10",
+          paidAmount: 40,
+        },
+      ],
+      portfolio,
+      {},
+    );
+    expect(rows[0]?.amount).toBe(100);
+    expect(rows[0]?.openAmount).toBe(60);
+    expect(rows[0]?.paidAmount).toBe(40);
   });
 
   it("excludes disputed quotas from overdue items", () => {
