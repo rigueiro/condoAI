@@ -25,6 +25,17 @@ import {
 } from "@/lib/finance/extraordinary";
 import type { ExtraordinaryQuota } from "@/lib/finance/types";
 import { DEMO_PDF } from "./demo-files";
+import {
+  buildMega8OwnerSeeds,
+  buildMega8Quotas,
+  buildMega8Units,
+  mega8BankAccount,
+  mega8Budget,
+  mega8Certificate,
+  mega8Condominium,
+  mega8Expenses,
+  mega8Insurance,
+} from "./mega8";
 
 export const mockCondominiums: Condominium[] = [
   {
@@ -154,6 +165,7 @@ export const mockCondominiums: Condominium[] = [
       file: null,
     },
   },
+  mega8Condominium,
 ];
 
 /** Seed units for owners currently shown in the UI (permillage sums toward 1000 per condo). */
@@ -245,6 +257,7 @@ export const mockUnits: Unit[] = [
     areaSqm: 145,
     occupancies: [{ ownerId: "4", role: "owner" }],
   },
+  ...buildMega8Units(),
 ];
 
 export const mockAnnualBudgets: AnnualBudget[] = [
@@ -343,6 +356,7 @@ export const mockAnnualBudgets: AnnualBudget[] = [
     reserveFund: 20_400,
     status: "draft",
   },
+  mega8Budget,
 ];
 
 /** Approved budgets for a calendar year (quota calc / condo stats). */
@@ -457,6 +471,7 @@ const ownerSeeds: OwnerSeed[] = [
     entryDate: "2025-09-01",
     exitDate: null,
   },
+  ...buildMega8OwnerSeeds(),
 ];
 
 function monthlyQuotaForOwner(ownerId: string): number {
@@ -584,6 +599,7 @@ function jardinsDaAmoreiraQuotas(): QuotaPayment[] {
 export const mockQuotaPayments: QuotaPayment[] = [
   ...otherQuotaPayments,
   ...jardinsDaAmoreiraQuotas(),
+  ...buildMega8Quotas(mockDomainOwners),
 ];
 
 /** Demo compliance spine — renewals + document history for the PT trust story. */
@@ -638,6 +654,7 @@ export const mockInsurancePolicies: InsurancePolicy[] = [
     annualPremium: 6_000,
     renewalDate: "2027-02-10",
   },
+  mega8Insurance,
 ];
 
 export const mockCertificates: Certificate[] = [
@@ -683,6 +700,7 @@ export const mockCertificates: Certificate[] = [
     validity: "2028-01-20",
     file: null,
   },
+  mega8Certificate,
 ];
 
 /**
@@ -755,6 +773,7 @@ export const mockBankAccounts: BankAccount[] = [
     purpose: "current",
     purposeLabel: null,
   },
+  mega8BankAccount,
 ];
 
 export const mockExpenses: Expense[] = [
@@ -848,6 +867,7 @@ export const mockExpenses: Expense[] = [
     vendorId: null,
     invoice: null,
   },
+  ...mega8Expenses,
 ];
 
 /** Quota extraordinária da cobertura, ligada à obra em curso de Jardins da Amoreira. */
