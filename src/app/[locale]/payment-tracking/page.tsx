@@ -89,12 +89,15 @@ function PaymentTracking() {
   const {
     payments: paymentHistory,
     quotas,
+    overdueItems,
     remindedIds,
     contactAttempts,
+    digestSentToday,
     recordPayment,
     issueOrdinaryMonth,
     sendReminders,
     escalateOverdue,
+    sendCollectionsDigest,
     setQuotasDisputed,
     receiptForQuota,
   } = useCollections();
@@ -109,6 +112,7 @@ function PaymentTracking() {
   const [isBankStatementOpen, setIsBankStatementOpen] = useState(false);
   const [selectedPayments, setSelectedPayments] = useState<number[]>([]);
   const [bulkBusy, setBulkBusy] = useState(false);
+  const [digestBusy, setDigestBusy] = useState(false);
   const [viewingReceipt, setViewingReceipt] = useState<AccountReceipt | null>(
     null,
   );
@@ -431,6 +435,28 @@ function PaymentTracking() {
     );
   };
 
+  const handleSendDigest = async () => {
+    if (digestBusy || digestSentToday || overdueItems.length === 0) return;
+    setDigestBusy(true);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const result = sendCollectionsDigest(reminderCopy);
+    setDigestBusy(false);
+    if (!result.sent) {
+      setFlash({
+        message:
+          result.reason === "empty"
+            ? tDash("digestEmpty")
+            : tDash("digestFailed"),
+        tone: "warning",
+      });
+      return;
+    }
+    setFlash({
+      message: tDash("digestSent", { count: result.count }),
+      tone: "success",
+    });
+  };
+
   const handleBulkRecord = () => {
     const payment = selectedOpenRows[0];
     if (!payment || selectedOpenRows.length !== 1) return;
@@ -531,6 +557,28 @@ function PaymentTracking() {
                 className="shrink-0"
               >
                 {t("exportReport")}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                iconName="Mail"
+                disabled={
+                  digestBusy || digestSentToday || overdueItems.length === 0
+                }
+                loading={digestBusy}
+                onClick={() => void handleSendDigest()}
+                className="shrink-0"
+                title={
+                  digestSentToday
+                    ? tDash("digestSentToday")
+                    : t("collectionsDigestHint", {
+                        count: overdueItems.length,
+                      })
+                }
+              >
+                {digestSentToday
+                  ? t("collectionsDigestSent")
+                  : t("collectionsDigest")}
               </Button>
               <Button
                 size="sm"
