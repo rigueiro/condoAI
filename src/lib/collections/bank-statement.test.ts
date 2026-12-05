@@ -11,6 +11,7 @@ import {
   matchBankTransactions,
   parseBankCsv,
   parseBankCsvHeader,
+  parseCamt053,
   parseMt940,
   withBankMatchOwner,
 } from "./bank-statement";
@@ -116,16 +117,78 @@ const SAMPLE_MT940 = `
 :62F:C260117EUR1125,50
 `.trim();
 
+const SAMPLE_CAMT053 = `<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02">
+  <BkToCstmrStmt>
+    <Stmt>
+      <Id>2026-017</Id>
+      <Ntry>
+        <Amt Ccy="EUR">85.50</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <Sts>BOOK</Sts>
+        <BookgDt><Dt>2026-01-15</Dt></BookgDt>
+        <ValDt><Dt>2026-01-15</Dt></ValDt>
+        <NtryRef>NTRY001</NtryRef>
+        <NtryDtls>
+          <TxDtls>
+            <Refs><EndToEndId>INV001</EndToEndId></Refs>
+            <RltdPties><Dbtr><Nm>Ana Sofia Martins</Nm></Dbtr>
+              <DbtrAcct><Id><IBAN>PT500001</IBAN></Id></DbtrAcct>
+            </RltdPties>
+            <RmtInf><Ustrd>QUOTA JANEIRO A-101</Ustrd></RmtInf>
+          </TxDtls>
+        </NtryDtls>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="EUR">50.00</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <BookgDt><Dt>2026-01-16</Dt></BookgDt>
+        <ValDt><Dt>2026-01-16</Dt></ValDt>
+        <NtryDtls><TxDtls><RmtInf><Ustrd>FORNECEDOR</Ustrd></RmtInf></TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="EUR">90.00</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <BookgDt><Dt>2026-01-17</Dt></BookgDt>
+        <ValDt><Dt>2026-01-17</Dt></ValDt>
+        <NtryDtls>
+          <TxDtls>
+            <RltdPties><Dbtr><Nm>Joao Pedro Fernandes</Nm></Dbtr></RltdPties>
+            <RmtInf><Ustrd>TRANSFERENCIA B-205</Ustrd></RmtInf>
+          </TxDtls>
+        </NtryDtls>
+      </Ntry>
+    </Stmt>
+  </BkToCstmrStmt>
+</Document>`;
+
 describe("detectBankStatementFormat", () => {
   it("detects MT940", () => {
     expect(detectBankStatementFormat(SAMPLE_MT940)).toBe("mt940");
     expect(detectBankStatementFormat(":20:FOO\n:25:PT50")).toBe("mt940");
   });
 
+  it("detects CAMT.053", () => {
+    expect(detectBankStatementFormat(SAMPLE_CAMT053)).toBe("camt053");
+  });
+
   it("detects CSV", () => {
     expect(detectBankStatementFormat("Data;Valor;Descricao\n01/01/2026;10;x")).toBe(
       "csv",
     );
+  });
+});
+
+describe("parseCamt053", () => {
+  it("parses credit entries and skips debits", () => {
+    const txns = parseCamt053(SAMPLE_CAMT053);
+    expect(txns).toHaveLength(2);
+    expect(txns[0]?.amount).toBe(85.5);
+    expect(txns[0]?.date).toBe("2026-01-15");
+    expect(txns[0]?.description).toContain("Ana Sofia");
+    expect(txns[0]?.counterpartyIban).toBe("PT500001");
+    expect(txns[1]?.amount).toBe(90);
+    expect(txns[1]?.description).toContain("Joao Pedro");
   });
 });
 

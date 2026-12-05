@@ -18,9 +18,11 @@ import {
   matchBankTransactions,
   parseBankCsv,
   parseBankCsvHeader,
+  parseCamt053,
   parseMt940,
   withBankMatchOwner,
   type BankCsvColumnMap,
+  type BankStatementFormat,
   type BankTxnMatch,
   type MatchConfidence,
 } from "@/lib/collections/bank-statement";
@@ -72,7 +74,7 @@ function BankStatementModal({ isOpen, onClose, onImported }: Props) {
   const [step, setStep] = useState<"upload" | "map" | "review">("upload");
   const [fileName, setFileName] = useState<string | null>(null);
   const [rawText, setRawText] = useState<string | null>(null);
-  const [format, setFormat] = useState<"mt940" | "csv" | null>(null);
+  const [format, setFormat] = useState<BankStatementFormat | null>(null);
   const [csvHeaders, setCsvHeaders] = useState<string[]>([]);
   const [columnMap, setColumnMap] = useState<BankCsvColumnMap>({
     date: 0,
@@ -140,8 +142,9 @@ function BankStatementModal({ isOpen, onClose, onImported }: Props) {
       selectedOwnerId: match.ownerId ?? "",
     }));
 
-  const runMatchFromMt940 = (text: string) => {
-    const txns = parseMt940(text);
+  const runMatchFromParsed = (
+    txns: ReturnType<typeof parseMt940>,
+  ) => {
     if (txns.length === 0) {
       setError(t("noCredits"));
       setStep("upload");
@@ -188,9 +191,12 @@ function BankStatementModal({ isOpen, onClose, onImported }: Props) {
     const okType =
       file.type === "text/csv" ||
       file.type === "text/plain" ||
+      file.type === "text/xml" ||
+      file.type === "application/xml" ||
       name.endsWith(".csv") ||
       name.endsWith(".sta") ||
       name.endsWith(".mt940") ||
+      name.endsWith(".xml") ||
       name.endsWith(".txt");
     if (!okType) {
       setError(t("fileType"));
@@ -207,7 +213,11 @@ function BankStatementModal({ isOpen, onClose, onImported }: Props) {
     const detected = detectBankStatementFormat(text);
     setFormat(detected);
     if (detected === "mt940") {
-      runMatchFromMt940(text);
+      runMatchFromParsed(parseMt940(text));
+      return;
+    }
+    if (detected === "camt053") {
+      runMatchFromParsed(parseCamt053(text));
       return;
     }
     const { headers } = parseBankCsvHeader(text);
@@ -415,7 +425,7 @@ function BankStatementModal({ isOpen, onClose, onImported }: Props) {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".csv,.txt,.sta,.mt940,text/csv,text/plain"
+                accept=".csv,.txt,.sta,.mt940,.xml,text/csv,text/plain,text/xml,application/xml"
                 className="absolute inset-0 opacity-0 cursor-pointer"
                 onChange={(e) => {
                   const f = e.target.files?.[0];

@@ -41,6 +41,7 @@ export {
   detectBankStatementFormat,
   matchBankTransactions,
   parseBankCsv,
+  parseCamt053,
   parseMt940,
   withBankMatchOwner,
 } from "./bank-statement";

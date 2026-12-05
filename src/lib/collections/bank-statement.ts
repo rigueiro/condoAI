@@ -82,10 +82,18 @@ export type BankCsvColumnMap = {
   reference?: number | null;
 };
 
-export type BankStatementFormat = "mt940" | "csv";
+export type BankStatementFormat = "mt940" | "camt053" | "csv";
 
 export function detectBankStatementFormat(text: string): BankStatementFormat {
-  const head = text.trimStart().slice(0, 200);
+  const head = text.trimStart().slice(0, 400);
+  const lower = head.toLowerCase();
+  if (
+    lower.includes("camt.053") ||
+    lower.includes("bktocstmstmt") ||
+    /<(?:\w+:)?bktocstmstmt\b/i.test(head)
+  ) {
+    return "camt053";
+  }
   if (
     head.startsWith("{1:") ||
     head.includes(":20:") ||
@@ -95,6 +103,112 @@ export function detectBankStatementFormat(text: string): BankStatementFormat {
     return "mt940";
   }
   return "csv";
+}
+
+/** Strip XML namespace prefixes so tag matching stays version-agnostic. */
+function stripXmlNamespaces(xml: string): string {
+  return xml
+    .replace(/\sxmlns(?::\w+)?="[^"]*"/g, "")
+    .replace(/<\/?[A-Za-z_][\w.-]*:/g, (tag) =>
+      tag.startsWith("</") ? "</" : "<",
+    );
+}
+
+function xmlTagText(block: string, tag: string): string | null {
+  const re = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, "i");
+  const match = block.match(re);
+  return match ? match[1].trim() : null;
+}
+
+function xmlTagTexts(block: string, tag: string): string[] {
+  const re = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, "gi");
+  const out: string[] = [];
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(block))) {
+    const value = match[1].trim();
+    if (value) out.push(value);
+  }
+  return out;
+}
+
+function camtDate(block: string, ...tags: string[]): string | null {
+  for (const tag of tags) {
+    const inner = xmlTagText(block, tag);
+    if (!inner) continue;
+    const dt = xmlTagText(inner, "Dt") ?? xmlTagText(inner, "DtTm") ?? inner;
+    const iso = dt.slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+  }
+  return null;
+}
+
+/**
+ * Parse CAMT.053 (ISO 20022 BkToCstmrStmt) credits into BankTxn rows.
+ * Debits and reversals are ignored (collections only).
+ */
+export function parseCamt053(text: string): BankTxn[] {
+  const xml = stripXmlNamespaces(text.replace(/\r\n/g, "\n").replace(/\r/g, "\n"));
+  const entries = xml.match(/<Ntry\b[\s\S]*?<\/Ntry>/gi) ?? [];
+  const txns: BankTxn[] = [];
+
+  for (const rawEntry of entries) {
+    const ind = (xmlTagText(rawEntry, "CdtDbtInd") ?? "").toUpperCase();
+    if (ind !== "CRDT") continue;
+    const reversal = (xmlTagText(rawEntry, "RvslInd") ?? "").toLowerCase();
+    if (reversal === "true") continue;
+
+    const amountRaw = xmlTagText(rawEntry, "Amt");
+    if (!amountRaw) continue;
+    const amount = parseAmount(amountRaw.replace(",", "."));
+    if (!(amount > 0)) continue;
+
+    const date =
+      camtDate(rawEntry, "ValDt", "BookgDt") ??
+      camtDate(rawEntry, "Dt") ??
+      null;
+    if (!date) continue;
+
+    const reference =
+      xmlTagText(rawEntry, "AcctSvcrRef") ??
+      xmlTagText(rawEntry, "EndToEndId") ??
+      xmlTagText(rawEntry, "NtryRef") ??
+      xmlTagTexts(rawEntry, "Ref")[0] ??
+      null;
+
+    const debtorName = xmlTagText(
+      xmlTagText(rawEntry, "Dbtr") ?? "",
+      "Nm",
+    );
+    const unstructured = xmlTagTexts(rawEntry, "Ustrd");
+    const descriptionParts = [
+      debtorName,
+      ...unstructured,
+      reference && !unstructured.length ? reference : null,
+    ].filter((part): part is string => Boolean(part && part.trim()));
+    const description =
+      descriptionParts.join(" · ").trim() || reference || "CAMT.053";
+
+    const iban =
+      xmlTagText(xmlTagText(rawEntry, "DbtrAcct") ?? "", "IBAN") ?? null;
+
+    const id = bankTxnId({
+      date,
+      amount: roundCurrency(amount),
+      description,
+      reference,
+    });
+    txns.push({
+      id,
+      date,
+      amount: roundCurrency(amount),
+      description,
+      counterpartyIban: iban,
+      reference,
+      raw: rawEntry.trim(),
+    });
+  }
+
+  return txns;
 }
 
 function simpleHash(input: string): string {
