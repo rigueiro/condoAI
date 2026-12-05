@@ -29,6 +29,7 @@ const QUOTA_TO_PAYMENT_STATUS: Record<
   paid: "completed",
   pending: "pending",
   overdue: "failed",
+  partial: "pending",
 };
 
 /** Payment history row with stable quota id for mutations. */
@@ -43,7 +44,7 @@ function deriveStatus(
 
   for (const q of quotas) {
     if (q.status === "overdue") hasOverdue = true;
-    else if (q.status === "pending") hasPending = true;
+    else if (q.status === "pending" || q.status === "partial") hasPending = true;
     else if (q.status === "paid" && q.paymentDate) {
       const paid = String(q.paymentDate).slice(0, 10);
       if (!lastPayment || paid > lastPayment) lastPayment = paid;

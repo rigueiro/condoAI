@@ -1,16 +1,16 @@
 import { roundCurrency } from "@/lib/quota";
-import type { CollectionsState, PaymentDetails } from "./types";
+import type { AllocationInput, CollectionsState } from "./types";
 import {
   accountBalance,
   addChargeToState,
   issueReceipt,
   quotaDueDate,
 } from "./ledger";
-import { markQuotaPaid } from "./storage";
+import { isQuotaOpen, quotaRemaining } from "./receipt";
 
 const SETTLEMENT_NOTES = "Sale settlement";
 
-/** Pay seller quotas due on or before the sale date; credit any leftover. */
+/** Pay seller open quotas due on or before the sale date in one multi-line receipt; credit leftover. */
 export function settleOwnerAsOf(
   state: CollectionsState,
   ownerId: string,
@@ -20,7 +20,7 @@ export function settleOwnerAsOf(
   const open = state.quotas.filter(
     (quota) =>
       quota.ownerId === ownerId &&
-      (quota.status === "pending" || quota.status === "overdue") &&
+      isQuotaOpen(quota) &&
       quotaDueDate(quota.monthYear) <= saleDate,
   );
 
@@ -28,24 +28,27 @@ export function settleOwnerAsOf(
   let paidAmount = 0;
   let receipts = 0;
 
-  for (const quota of open) {
+  if (open.length > 0) {
+    const allocations: AllocationInput[] = open.map((quota) => ({
+      target: "quota" as const,
+      quotaId: quota.id,
+      amount: quotaRemaining(quota),
+      label: quota.monthYear,
+    }));
+    const amount = roundCurrency(
+      allocations.reduce((sum, line) => sum + Number(line.amount), 0),
+    );
     const issued = issueReceipt(next, {
       ownerId,
       condominiumId,
       date: saleDate,
-      amount: quota.amount,
+      amount,
       paymentMethod: "Bank Transfer",
       notes: SETTLEMENT_NOTES,
-      quotaId: quota.id,
+      allocations,
     });
-    const details: PaymentDetails = {
-      paymentMethod: issued.receipt.paymentMethod,
-      receiptNumber: issued.receipt.number,
-      notes: SETTLEMENT_NOTES,
-      timestamp: new Date().toISOString(),
-    };
-    next = markQuotaPaid(issued.state, quota.id, saleDate, details);
-    paidAmount += quota.amount;
+    next = issued.state;
+    paidAmount += amount;
     receipts += 1;
   }
 
@@ -83,7 +86,7 @@ export function reassignOpenQuotasAfter(
     ...state,
     quotas: state.quotas.map((quota) => {
       if (quota.ownerId !== fromOwnerId) return quota;
-      if (quota.status === "paid") return quota;
+      if (!isQuotaOpen(quota)) return quota;
       if (quotaDueDate(quota.monthYear) <= saleDate) return quota;
       return { ...quota, ownerId: toOwnerId };
     }),

@@ -9,11 +9,38 @@ import type {
   AccountReceipt,
   ChargeKind,
   CollectionsState,
-  DebtCertificate,
   InstallmentStatus,
   LedgerMovement,
   PaymentAgreement,
+  DebtCertificate,
 } from "./types";
+import {
+  chargePaidByReceipts,
+  issueReceipt as issueReceiptCore,
+  normalizeQuotaPayment,
+  normalizeReceipt,
+  quotaPaidAmount,
+  quotaRemaining,
+  recomputeQuotaPaidAmounts,
+  type IssueReceiptInput,
+} from "./receipt";
+import {
+  formatAgreementNumber,
+  formatCertificateNumber,
+  formatReceiptNumber,
+  nextSequence,
+  quotaDueDate,
+  yearFromDate,
+} from "./ledger-format";
+
+export {
+  formatAgreementNumber,
+  formatCertificateNumber,
+  formatReceiptNumber,
+  nextSequence,
+  quotaDueDate,
+  yearFromDate,
+};
 
 export const CHARGE_KINDS: ChargeKind[] = [
   "opening",
@@ -34,29 +61,6 @@ export function parseChargeKind(value: string | undefined): ChargeKind {
   return isChargeKind(kind) ? kind : "charge";
 }
 
-export function quotaDueDate(monthYear: string): string {
-  return `${monthYear}-08`;
-}
-
-function formatYearSequence(prefix: string, year: number, sequence: number) {
-  return `${prefix}-${year}-${String(sequence).padStart(4, "0")}`;
-}
-
-export function formatReceiptNumber(year: number, sequence: number): string {
-  return formatYearSequence("RCP", year, sequence);
-}
-
-export function formatCertificateNumber(
-  year: number,
-  sequence: number,
-): string {
-  return formatYearSequence("CD", year, sequence);
-}
-
-export function formatAgreementNumber(year: number, sequence: number): string {
-  return formatYearSequence("AP", year, sequence);
-}
-
 export function groupByOwnerId<T extends { ownerId: string }>(
   items: T[],
 ): Map<string, T[]> {
@@ -69,21 +73,6 @@ export function groupByOwnerId<T extends { ownerId: string }>(
   return map;
 }
 
-export function nextSequence(
-  seqByYear: Record<string, number> | undefined,
-  year: number,
-): { sequence: number; seqByYear: Record<string, number> } {
-  const current = seqByYear ?? {};
-  const key = String(year);
-  const sequence = (current[key] ?? 0) + 1;
-  return { sequence, seqByYear: { ...current, [key]: sequence } };
-}
-
-export function yearFromDate(date: string): number {
-  const year = Number(date.slice(0, 4));
-  return Number.isFinite(year) ? year : new Date().getFullYear();
-}
-
 export function emptyLedgerFields(): Pick<
   CollectionsState,
   | "charges"
@@ -91,6 +80,7 @@ export function emptyLedgerFields(): Pick<
   | "certificates"
   | "agreements"
   | "receiptSeqByYear"
+  | "creditNoteSeqByYear"
   | "certificateSeqByYear"
   | "agreementSeqByYear"
 > {
@@ -100,6 +90,7 @@ export function emptyLedgerFields(): Pick<
     certificates: [],
     agreements: [],
     receiptSeqByYear: {},
+    creditNoteSeqByYear: {},
     certificateSeqByYear: {},
     agreementSeqByYear: {},
   };
@@ -108,13 +99,19 @@ export function emptyLedgerFields(): Pick<
 /** Fill ledger collections and backfill sequential receipts for paid quotas. */
 export function normalizeLedger(state: CollectionsState): CollectionsState {
   const charges = Array.isArray(state.charges) ? state.charges : [];
-  const receipts = Array.isArray(state.receipts) ? [...state.receipts] : [];
+  let receipts = (Array.isArray(state.receipts) ? state.receipts : []).map(
+    (receipt) => normalizeReceipt(receipt),
+  );
   const certificates = Array.isArray(state.certificates)
     ? state.certificates
     : [];
   let receiptSeqByYear =
     state.receiptSeqByYear && typeof state.receiptSeqByYear === "object"
       ? { ...state.receiptSeqByYear }
+      : {};
+  const creditNoteSeqByYear =
+    state.creditNoteSeqByYear && typeof state.creditNoteSeqByYear === "object"
+      ? { ...state.creditNoteSeqByYear }
       : {};
   const certificateSeqByYear =
     state.certificateSeqByYear && typeof state.certificateSeqByYear === "object"
@@ -129,9 +126,15 @@ export function normalizeLedger(state: CollectionsState): CollectionsState {
       ? { ...state.details }
       : {};
 
-  const covered = new Set(
-    receipts.map((receipt) => receipt.quotaId).filter(Boolean),
-  );
+  const covered = new Set<string>();
+  for (const receipt of receipts) {
+    if (receipt.kind === "credit_note") continue;
+    for (const alloc of receipt.allocations) {
+      if (alloc.target === "quota" && alloc.quotaId) covered.add(alloc.quotaId);
+    }
+    if (receipt.quotaId) covered.add(receipt.quotaId);
+  }
+
   const unpaidReceipts = (state.quotas ?? [])
     .filter(
       (quota) =>
@@ -149,7 +152,7 @@ export function normalizeLedger(state: CollectionsState): CollectionsState {
     const issued = nextSequence(receiptSeqByYear, year);
     receiptSeqByYear = issued.seqByYear;
     const number = formatReceiptNumber(year, issued.sequence);
-    const receipt: AccountReceipt = {
+    const receipt = normalizeReceipt({
       id: `rcpt-${quota.id}`,
       ownerId: quota.ownerId,
       condominiumId: "",
@@ -161,7 +164,16 @@ export function normalizeLedger(state: CollectionsState): CollectionsState {
       sequence: issued.sequence,
       number,
       quotaId: quota.id,
-    };
+      allocations: [
+        {
+          id: `alloc-rcpt-${quota.id}`,
+          target: "quota",
+          quotaId: quota.id,
+          amount: quota.amount,
+          label: quota.monthYear,
+        },
+      ],
+    });
     receipts.push(receipt);
     details[quota.id] = {
       ...details[quota.id],
@@ -169,8 +181,13 @@ export function normalizeLedger(state: CollectionsState): CollectionsState {
     };
   }
 
+  const quotas = recomputeQuotaPaidAmounts(
+    (Array.isArray(state.quotas) ? state.quotas : []).map(normalizeQuotaPayment),
+    receipts,
+  );
+
   return {
-    quotas: Array.isArray(state.quotas) ? state.quotas : [],
+    quotas,
     details,
     charges,
     receipts,
@@ -179,6 +196,7 @@ export function normalizeLedger(state: CollectionsState): CollectionsState {
       Array.isArray(state.agreements) ? state.agreements : [],
     ),
     receiptSeqByYear,
+    creditNoteSeqByYear,
     certificateSeqByYear,
     agreementSeqByYear,
   };
@@ -204,41 +222,15 @@ export function refreshAgreementInstallments(
   });
 }
 
+/** Issue a receipt (or credit note) with allocations and apply paidAmount. */
 export function issueReceipt(
   state: CollectionsState,
-  input: {
-    ownerId: string;
-    condominiumId: string;
-    date: string;
-    amount: number;
-    paymentMethod: string;
-    notes?: string | null;
+  input: IssueReceiptInput & {
+    /** @deprecated use allocations */
     quotaId?: string | null;
   },
 ): { state: CollectionsState; receipt: AccountReceipt } {
-  const year = yearFromDate(input.date);
-  const issued = nextSequence(state.receiptSeqByYear, year);
-  const receipt: AccountReceipt = {
-    id: crypto.randomUUID(),
-    ownerId: input.ownerId,
-    condominiumId: input.condominiumId,
-    date: input.date,
-    amount: input.amount,
-    paymentMethod: input.paymentMethod,
-    notes: input.notes?.trim() || null,
-    year,
-    sequence: issued.sequence,
-    number: formatReceiptNumber(year, issued.sequence),
-    quotaId: input.quotaId ?? null,
-  };
-  return {
-    receipt,
-    state: {
-      ...state,
-      receipts: [...state.receipts, receipt],
-      receiptSeqByYear: issued.seqByYear,
-    },
-  };
+  return issueReceiptCore(state, input);
 }
 
 export function addChargesToState(
@@ -299,18 +291,22 @@ export function buildExtract(
   for (const receipt of receipts) {
     if (receipt.ownerId !== ownerId) continue;
     if (cutoff && receipt.date > cutoff) continue;
+    const kind = receipt.kind ?? "receipt";
+    const firstQuota = receipt.allocations?.find((a) => a.quotaId)?.quotaId;
+    const firstCharge = receipt.allocations?.find((a) => a.chargeId)?.chargeId;
     rows.push({
       id: `receipt-${receipt.id}`,
       date: receipt.date,
-      side: "credit",
+      side: kind === "credit_note" ? "debit" : "credit",
       source: "receipt",
       description: receipt.number,
       amount: receipt.amount,
       receiptNumber: receipt.number,
       receiptId: receipt.id,
       notes: receipt.notes,
-      quotaId: receipt.quotaId ?? undefined,
-      chargeId: receipt.chargeId ?? undefined,
+      quotaId: receipt.quotaId ?? firstQuota ?? undefined,
+      chargeId: receipt.chargeId ?? firstCharge ?? undefined,
+      receiptKind: kind,
     });
   }
 
@@ -355,7 +351,7 @@ export function previewDebt(
   asOfDate?: string,
 ) {
   return {
-    items: openDebtItems(ownerId, quotas, charges, asOfDate),
+    items: openDebtItems(ownerId, quotas, charges, receipts, asOfDate),
     total: accountBalance(ownerId, quotas, charges, receipts, asOfDate),
   };
 }
@@ -371,6 +367,7 @@ export function openDebtItems(
   ownerId: string,
   quotas: QuotaPayment[],
   charges: AccountCharge[],
+  receipts: AccountReceipt[] = [],
   asOfDate?: string,
 ): CertificateOpenItem[] {
   const cutoff = asOfDate?.slice(0, 10);
@@ -380,6 +377,9 @@ export function openDebtItems(
     if (quota.ownerId !== ownerId) continue;
     const due = quotaDueDate(quota.monthYear);
     if (cutoff && due > cutoff) continue;
+    const remaining = quotaRemaining(quota);
+    if (remaining <= 0.005) continue;
+    // If fully paid by cutoff via paymentDate and status paid, skip
     const paidOn = quota.paymentDate
       ? String(quota.paymentDate).slice(0, 10)
       : null;
@@ -389,18 +389,31 @@ export function openDebtItems(
     items.push({
       date: due,
       description: quota.monthYear,
-      amount: quota.amount,
+      amount: remaining,
       source: "quota",
     });
   }
 
+  const paidToward = chargePaidByReceipts(receipts);
   for (const charge of charges) {
     if (charge.ownerId !== ownerId) continue;
     if (cutoff && charge.date > cutoff) continue;
+    if (charge.kind === "credit") {
+      items.push({
+        date: charge.date,
+        description: charge.description,
+        amount: -charge.amount,
+        source: "charge",
+      });
+      continue;
+    }
+    const paid = paidToward.get(charge.id) ?? 0;
+    const remaining = roundCurrency(charge.amount - paid);
+    if (remaining <= 0.005) continue;
     items.push({
       date: charge.date,
       description: charge.description,
-      amount: charge.kind === "credit" ? -charge.amount : charge.amount,
+      amount: remaining,
       source: "charge",
     });
   }
@@ -438,11 +451,12 @@ export function buildCertificateView(
           (c) => c.id === occupancies[0].unit.condominiumId,
         )
       : undefined);
+  const receipts = input.receipts ?? [];
   const { items: openItems, total: totalDue } = previewDebt(
     input.owner.id,
     input.quotas,
     input.charges,
-    input.receipts ?? [],
+    receipts,
     certificate.asOfDate,
   );
 
@@ -456,3 +470,6 @@ export function buildCertificateView(
     totalDue,
   };
 }
+
+// Re-export helpers used by other modules that previously imported paidAmount helpers
+export { quotaPaidAmount, quotaRemaining, normalizeReceipt };

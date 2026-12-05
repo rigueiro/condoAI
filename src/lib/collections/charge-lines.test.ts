@@ -7,13 +7,32 @@ import { roundCurrency } from "@/lib/quota";
 function receipt(
   partial: Pick<AccountReceipt, "id" | "date" | "amount" | "chargeId" | "sequence" | "number">,
 ): AccountReceipt {
+  const chargeId = partial.chargeId ?? null;
   return {
     ownerId: "1",
     condominiumId: "1",
+    kind: "receipt",
+    status: "issued",
     paymentMethod: "Bank Transfer",
     notes: null,
     year: 2026,
     quotaId: null,
+    allocations: chargeId
+      ? [
+          {
+            id: `alloc-${partial.id}`,
+            target: "charge",
+            chargeId,
+            amount: partial.amount,
+          },
+        ]
+      : [
+          {
+            id: `alloc-${partial.id}`,
+            target: "unapplied",
+            amount: partial.amount,
+          },
+        ],
     ...partial,
   };
 }

@@ -14,6 +14,7 @@ export function collectionRate(
     if (quota.monthYear > currentMonth) continue;
     due += quota.amount;
     if (quota.status === "paid") paid += quota.amount;
+    else if (typeof quota.paidAmount === "number") paid += quota.paidAmount;
   }
   if (due <= 0) return null;
   return (paid / due) * 100;
@@ -51,6 +52,7 @@ export function monthlyCollections(
     target.set(quota.monthYear, (target.get(quota.monthYear) ?? 0) + quota.amount);
   }
   for (const receipt of receipts) {
+    if (receipt.kind === "credit_note") continue;
     const key = receipt.date.slice(0, 7);
     collected.set(key, (collected.get(key) ?? 0) + receipt.amount);
   }
@@ -87,17 +89,19 @@ export function recentActivity(
   ownerLookup: (ownerId: string) => { name: string; place: string } | undefined,
   limit = 5,
 ): DashboardActivity[] {
-  const payments: DashboardActivity[] = receipts.map((receipt) => {
-    const owner = ownerLookup(receipt.ownerId);
-    return {
-      id: `receipt-${receipt.id}`,
-      type: "payment",
-      ownerName: owner?.name ?? "",
-      place: owner?.place ?? "",
-      amount: receipt.amount,
-      date: receipt.date.slice(0, 10),
-    };
-  });
+  const payments: DashboardActivity[] = receipts
+    .filter((receipt) => receipt.kind !== "credit_note")
+    .map((receipt) => {
+      const owner = ownerLookup(receipt.ownerId);
+      return {
+        id: `receipt-${receipt.id}`,
+        type: "payment" as const,
+        ownerName: owner?.name ?? "",
+        place: owner?.place ?? "",
+        amount: receipt.amount,
+        date: receipt.date.slice(0, 10),
+      };
+    });
   const overdueRows: DashboardActivity[] = overdue.map((item) => ({
     id: `overdue-${item.id}`,
     type: "overdue",

@@ -2,6 +2,8 @@ export type {
   AccountCharge,
   AccountReceipt,
   AddChargeInput,
+  AllocationInput,
+  AllocationTarget,
   ChargeKind,
   CollectionsState,
   ContactAttempt,
@@ -15,10 +17,14 @@ export type {
   PaymentAgreementStatus,
   PaymentDetails,
   PaymentInstallment,
+  ReceiptAllocation,
+  ReceiptKind,
+  ReceiptStatus,
   RecordPaymentInput,
   ReminderCopy,
   ReminderRecipient,
   ReminderStage,
+  VoidReceiptInput,
 } from "./types";
 export { EMPTY_COLLECTIONS } from "./types";
 export {
@@ -39,6 +45,14 @@ export {
   previewDebt,
   type CertificateView,
 } from "./ledger";
+export {
+  fifoAllocations,
+  isQuotaOpen,
+  openDebitLines,
+  quotaPaidAmount,
+  quotaRemaining,
+  voidReceipt,
+} from "./receipt";
 export {
   AGREEMENT_ERROR_CODES,
   DEFAULT_MORA_RATE_ANNUAL,

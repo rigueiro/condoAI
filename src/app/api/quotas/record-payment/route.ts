@@ -17,6 +17,7 @@ export const POST = apiRoute(async function POST(request: Request) {
     }
     return jsonOk({
       quotaId: result.quotaId,
+      receiptId: result.receiptId,
       state: result.state,
     });
   } catch (err) {

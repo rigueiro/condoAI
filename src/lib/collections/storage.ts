@@ -7,6 +7,7 @@ import {
   type PaymentDetails,
 } from "./types";
 import { emptyLedgerFields } from "./ledger";
+import { isQuotaOpen, quotaRemaining, withQuotaPaidAmount } from "./receipt";
 
 const STORAGE_PREFIX = "condoai.collections.";
 
@@ -33,6 +34,7 @@ export function seedQuotasForOwners(
       amount: owner.monthlyQuota,
       status: prevStatus,
       paymentDate: null,
+      paidAmount: 0,
     },
     {
       id: `seed-${owner.id}-${current}`,
@@ -41,6 +43,7 @@ export function seedQuotasForOwners(
       amount: owner.monthlyQuota,
       status: "pending" as const,
       paymentDate: null,
+      paidAmount: 0,
     },
   ]);
   return { quotas, details: {}, ...emptyLedgerFields() };
@@ -82,6 +85,11 @@ export function readCollections(email: string): CollectionsState | null {
       receiptSeqByYear:
         parsed.receiptSeqByYear && typeof parsed.receiptSeqByYear === "object"
           ? parsed.receiptSeqByYear
+          : {},
+      creditNoteSeqByYear:
+        parsed.creditNoteSeqByYear &&
+        typeof parsed.creditNoteSeqByYear === "object"
+          ? parsed.creditNoteSeqByYear
           : {},
       certificateSeqByYear:
         parsed.certificateSeqByYear &&
@@ -143,7 +151,9 @@ export function markQuotaPaid(
   return {
     ...state,
     quotas: state.quotas.map((q) =>
-      q.id === quotaId ? { ...q, status: "paid" as const, paymentDate } : q,
+      q.id === quotaId
+        ? withQuotaPaidAmount(q, q.amount, paymentDate)
+        : q,
     ),
     details: withDetails(state, quotaId, details),
   };
@@ -154,9 +164,14 @@ export function appendPaidQuota(
   quota: QuotaPayment,
   details?: PaymentDetails,
 ): CollectionsState {
+  const paid = {
+    ...quota,
+    paidAmount: quota.paidAmount ?? quota.amount,
+    status: "paid" as const,
+  };
   return {
     ...state,
-    quotas: [quota, ...state.quotas],
+    quotas: [paid, ...state.quotas],
     details: withDetails(state, quota.id, details),
   };
 }
@@ -167,13 +182,15 @@ export function findOpenQuota(
   amount?: number,
 ): QuotaPayment | undefined {
   const open = quotas.filter(
-    (q) =>
-      q.ownerId === ownerId &&
-      (q.status === "overdue" || q.status === "pending"),
+    (q) => q.ownerId === ownerId && isQuotaOpen(q),
   );
   if (amount != null && Number.isFinite(amount)) {
-    const exact = open.find((q) => Math.abs(q.amount - amount) < 0.01);
+    const exact = open.find(
+      (q) => Math.abs(quotaRemaining(q) - amount) < 0.01,
+    );
     if (exact) return exact;
+    const full = open.find((q) => Math.abs(q.amount - amount) < 0.01);
+    if (full) return full;
   }
   return open[0];
 }

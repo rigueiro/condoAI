@@ -19,6 +19,8 @@ const receipt = (id: string, date: string, amount: number): AccountReceipt => ({
   id,
   ownerId: "1",
   condominiumId: "1",
+  kind: "receipt",
+  status: "issued",
   date,
   amount,
   paymentMethod: "Bank Transfer",
@@ -27,6 +29,9 @@ const receipt = (id: string, date: string, amount: number): AccountReceipt => ({
   sequence: 1,
   number: `RCP-${id}`,
   quotaId: null,
+  allocations: [
+    { id: `alloc-${id}`, target: "unapplied", amount },
+  ],
 });
 
 describe("collectionRate", () => {

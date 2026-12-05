@@ -178,6 +178,8 @@ export function withDemoExtraordinaryPayments(
         id: payment.id,
         ownerId: payment.ownerId,
         condominiumId: payment.condominiumId,
+        kind: "receipt",
+        status: "issued",
         date: payment.date,
         amount: payment.amount,
         paymentMethod: "Bank Transfer",
@@ -187,6 +189,15 @@ export function withDemoExtraordinaryPayments(
         number: formatReceiptNumber(year, issued.sequence),
         quotaId: null,
         chargeId: payment.chargeId,
+        allocations: [
+          {
+            id: `alloc-${payment.id}`,
+            target: "charge",
+            chargeId: payment.chargeId,
+            amount: payment.amount,
+            label: payment.notes,
+          },
+        ],
       });
       changed = true;
       continue;

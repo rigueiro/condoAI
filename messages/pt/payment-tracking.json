@@ -111,6 +111,13 @@
     "notes": "Notas (opcional)",
     "notesPlaceholder": "Notas adicionais sobre este pagamento...",
     "paymentAmountPreview": "Valor do pagamento: {amount}",
+    "allocationsTitle": "Aplicar pagamento a",
+    "allocationsHint": "Edite os valores ou deixe em branco para aplicar automaticamente (FIFO).",
+    "allocationOpen": "Em aberto {amount}",
+    "allocationQuota": "Quota {label}",
+    "allocationCharge": "Encargo {label}",
+    "allocationSum": "Alocado: {amount}",
+    "allocationMismatch": "O total alocado tem de coincidir com o valor do pagamento.",
     "cancel": "Cancelar",
     "save": "Registar pagamento",
     "recording": "A registar...",
@@ -119,7 +126,8 @@
       "propertyRequired": "O condomínio é obrigatório",
       "unitRequired": "A fração é obrigatória",
       "amountRequired": "É necessário um valor válido",
-      "dateRequired": "A data de pagamento é obrigatória"
+      "dateRequired": "A data de pagamento é obrigatória",
+      "allocationMismatch": "O total alocado tem de coincidir com o valor do pagamento"
     }
   },
   "bulkImportModal": {

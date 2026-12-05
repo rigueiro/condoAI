@@ -34,6 +34,7 @@ import {
   type AccountCharge,
   type AccountReceipt,
   type AddChargeInput,
+  type AllocationInput,
   type CollectionsState,
   type ContactAttempt,
   type CreateAgreementInput,
@@ -45,6 +46,7 @@ import {
   type RecordPaymentInput,
   type ReminderCopy,
   type ReminderRecipient,
+  type VoidReceiptInput,
 } from "./types";
 import type { IssueOrdinaryInput, IssueOrdinaryResult } from "./quota-run";
 import type { TransferInput, TransferResult } from "@/lib/portfolio/transfer";
@@ -59,6 +61,7 @@ import {
   normalizeLedger,
   type CertificateView,
 } from "./ledger";
+import { openDebitLines } from "./receipt";
 
 export type { SendResult };
 export type { AddChargeInput, IssueCertificateInput, RecordPaymentInput };
@@ -82,9 +85,12 @@ interface CollectionsContextValue {
   digestSentToday: boolean;
   extractForOwner: (ownerId: string, asOfDate?: string) => ReturnType<typeof buildExtract>;
   receiptForQuota: (quotaId: string) => AccountReceipt | undefined;
+  receiptsForQuota: (quotaId: string) => AccountReceipt[];
   recordPayment: (
     input: RecordPaymentInput,
-  ) => Promise<{ quotaId: string; receipt?: AccountReceipt } | null>;
+  ) => Promise<{ quotaId: string | null; receipt?: AccountReceipt } | null>;
+  voidReceipt: (input: VoidReceiptInput) => Promise<AccountReceipt | null>;
+  openDebitsForOwner: (ownerId: string) => AllocationInput[];
   addCharge: (input: AddChargeInput) => Promise<boolean>;
   issueOrdinaryMonth: (
     input: IssueOrdinaryInput,
@@ -308,22 +314,45 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
   );
 
   const receiptsByQuotaId = useMemo(() => {
-    const map = new Map<string, AccountReceipt>();
+    const map = new Map<string, AccountReceipt[]>();
     for (const receipt of state.receipts) {
-      if (receipt.quotaId) map.set(receipt.quotaId, receipt);
+      if (receipt.kind === "credit_note") continue;
+      const quotaIds = new Set<string>();
+      if (receipt.quotaId) quotaIds.add(receipt.quotaId);
+      for (const alloc of receipt.allocations ?? []) {
+        if (alloc.quotaId) quotaIds.add(alloc.quotaId);
+      }
+      for (const quotaId of quotaIds) {
+        const list = map.get(quotaId) ?? [];
+        list.push(receipt);
+        map.set(quotaId, list);
+      }
     }
     return map;
   }, [state.receipts]);
 
-  const receiptForQuota = useCallback(
-    (quotaId: string) => receiptsByQuotaId.get(quotaId),
+  const receiptsForQuota = useCallback(
+    (quotaId: string) => receiptsByQuotaId.get(quotaId) ?? [],
     [receiptsByQuotaId],
+  );
+
+  const receiptForQuota = useCallback(
+    (quotaId: string) => {
+      const list = receiptsByQuotaId.get(quotaId);
+      return list?.[list.length - 1];
+    },
+    [receiptsByQuotaId],
+  );
+
+  const openDebitsForOwner = useCallback(
+    (ownerId: string) => openDebitLines(state, ownerId),
+    [state],
   );
 
   const recordPayment = useCallback(
     async (
       input: RecordPaymentInput,
-    ): Promise<{ quotaId: string; receipt?: AccountReceipt } | null> => {
+    ): Promise<{ quotaId: string | null; receipt?: AccountReceipt } | null> => {
       const amount =
         typeof input.amount === "string"
           ? parseFloat(input.amount)
@@ -333,16 +362,22 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
 
       try {
         const data = await apiFetch<{
-          quotaId: string;
+          quotaId: string | null;
+          receiptId: string;
           state: CollectionsState;
         }>("/api/quotas/record-payment", {
           method: "POST",
           body: JSON.stringify(input),
         });
         setState(data.state);
-        const receipt = data.state.receipts.find(
-          (item) => item.quotaId === data.quotaId,
-        );
+        const receipt =
+          data.state.receipts.find((item) => item.id === data.receiptId) ??
+          data.state.receipts.find((item) =>
+            data.quotaId
+              ? item.quotaId === data.quotaId ||
+                item.allocations?.some((a) => a.quotaId === data.quotaId)
+              : false,
+          );
         return { quotaId: data.quotaId, receipt };
       } catch {
         return null;
@@ -350,6 +385,24 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
     },
     [],
   );
+
+  const voidReceipt = useCallback(async (input: VoidReceiptInput) => {
+    try {
+      const data = await apiFetch<{
+        receiptId: string;
+        state: CollectionsState;
+      }>("/api/ledger/receipts/void", {
+        method: "POST",
+        body: JSON.stringify(input),
+      });
+      setState(data.state);
+      return (
+        data.state.receipts.find((item) => item.id === data.receiptId) ?? null
+      );
+    } catch {
+      return null;
+    }
+  }, []);
 
   const addCharge = useCallback(async (input: AddChargeInput) => {
     try {
@@ -574,7 +627,10 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
       digestSentToday,
       extractForOwner,
       receiptForQuota,
+      receiptsForQuota,
       recordPayment,
+      voidReceipt,
+      openDebitsForOwner,
       addCharge,
       issueOrdinaryMonth,
       issueCertificate,
@@ -604,7 +660,10 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
       digestSentToday,
       extractForOwner,
       receiptForQuota,
+      receiptsForQuota,
       recordPayment,
+      voidReceipt,
+      openDebitsForOwner,
       addCharge,
       issueOrdinaryMonth,
       issueCertificate,

@@ -13,13 +13,14 @@ import {
 import type {
   AccountCharge,
   AccountReceipt,
+  AllocationInput,
   CollectionsState,
   CreateAgreementInput,
   PayInstallmentInput,
   PaymentAgreement,
-  PaymentDetails,
 } from "./types";
 import type { QuotaPayment } from "@/types";
+import { isQuotaOpen, quotaRemaining } from "./receipt";
 
 export const DEFAULT_MORA_RATE_ANNUAL = 4;
 export const MAX_MORA_RATE_ANNUAL = 50;
@@ -84,7 +85,9 @@ function openQuotaIds(ownerId: string, quotas: QuotaPayment[]): string[] {
     .filter(
       (quota) =>
         quota.ownerId === ownerId &&
-        (quota.status === "pending" || quota.status === "overdue"),
+        (quota.status === "pending" ||
+          quota.status === "overdue" ||
+          quota.status === "partial"),
     )
     .sort((a, b) =>
       quotaDueDate(a.monthYear).localeCompare(quotaDueDate(b.monthYear)),
@@ -189,7 +192,7 @@ export function previewAgreement(
   },
 ): AgreementPreview {
   const principal = accountBalance(ownerId, quotas, charges, receipts);
-  const openItems = openDebtItems(ownerId, quotas, charges).filter(
+  const openItems = openDebtItems(ownerId, quotas, charges, receipts).filter(
     (item) => item.amount > 0,
   );
   const oldestDue = openItems[0]?.date ?? null;
@@ -346,49 +349,40 @@ function requireActiveAgreement(
   return agreement;
 }
 
-/** Mark covered quotas paid as cumulative plan receipts reach each amount. */
-function allocatePlanReceipts(
+/** Spread an installment across still-open agreement quotas (FIFO); leftover on installment. */
+function installmentAllocations(
   state: CollectionsState,
   agreement: PaymentAgreement,
-  paymentDate: string,
-  details: PaymentDetails,
-): CollectionsState {
-  const receiptIds = new Set(
-    agreement.installments
-      .map((item) => item.receiptId)
-      .filter((id): id is string => Boolean(id)),
-  );
-  let remaining = roundCurrency(
-    state.receipts
-      .filter((receipt) => receiptIds.has(receipt.id))
-      .reduce((sum, receipt) => sum + receipt.amount, 0),
-  );
+  installment: { id: string; amount: number; sequence: number },
+): AllocationInput[] {
+  let remaining = roundCurrency(installment.amount);
+  const lines: AllocationInput[] = [];
+  const quotaById = new Map(state.quotas.map((q) => [q.id, q]));
 
-  const quotaById = new Map(state.quotas.map((quota) => [quota.id, quota]));
-  const paidIds: string[] = [];
   for (const quotaId of agreement.quotaIds) {
+    if (remaining <= 0.005) break;
     const quota = quotaById.get(quotaId);
-    if (!quota || quota.status === "paid") continue;
-    if (remaining + 0.001 < quota.amount) break;
-    paidIds.push(quota.id);
-    remaining = roundCurrency(remaining - quota.amount);
+    if (!quota || !isQuotaOpen(quota)) continue;
+    const take = roundCurrency(Math.min(remaining, quotaRemaining(quota)));
+    if (take <= 0.005) continue;
+    lines.push({
+      target: "quota",
+      quotaId,
+      amount: take,
+      label: quota.monthYear,
+    });
+    remaining = roundCurrency(remaining - take);
   }
-  if (paidIds.length === 0) return state;
 
-  const paid = new Set(paidIds);
-  const nextDetails = { ...state.details };
-  for (const id of paidIds) {
-    nextDetails[id] = { ...nextDetails[id], ...details };
+  if (remaining > 0.005 || lines.length === 0) {
+    lines.push({
+      target: "agreement_installment",
+      installmentId: installment.id,
+      amount: remaining > 0.005 ? remaining : installment.amount,
+      label: `${agreement.number} · ${installment.sequence}`,
+    });
   }
-  return {
-    ...state,
-    quotas: state.quotas.map((quota) =>
-      paid.has(quota.id)
-        ? { ...quota, status: "paid" as const, paymentDate }
-        : quota,
-    ),
-    details: nextDetails,
-  };
+  return lines;
 }
 
 export function payInstallmentInState(
@@ -416,6 +410,8 @@ export function payInstallmentInState(
   const notes =
     input.notes?.trim() ||
     `${agreement.number} · ${installment.sequence}/${agreement.installments.length}`;
+
+  const allocations = installmentAllocations(state, agreement, installment);
   const issued = issueReceipt(state, {
     ownerId: agreement.ownerId,
     condominiumId: agreement.condominiumId,
@@ -423,7 +419,7 @@ export function payInstallmentInState(
     amount: installment.amount,
     paymentMethod: input.paymentMethod ?? "Bank Transfer",
     notes,
-    quotaId: null,
+    allocations,
   });
 
   const installments = agreement.installments.map((item) =>
@@ -444,19 +440,11 @@ export function payInstallmentInState(
     completedAt: completed ? new Date().toISOString() : null,
   };
 
-  const next = allocatePlanReceipts(
-    putAgreement(issued.state, updated),
-    updated,
-    paymentDate,
-    {
-      paymentMethod: issued.receipt.paymentMethod,
-      receiptNumber: issued.receipt.number,
-      notes,
-      timestamp: new Date().toISOString(),
-    },
-  );
-
-  return { state: next, agreement: updated, receipt: issued.receipt };
+  return {
+    state: putAgreement(issued.state, updated),
+    agreement: updated,
+    receipt: issued.receipt,
+  };
 }
 
 export function defaultAgreementInState(

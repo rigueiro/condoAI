@@ -65,10 +65,30 @@ export interface AccountCharge {
   amount: number;
 }
 
+export type ReceiptStatus = "issued" | "voided" | "partially_voided";
+export type ReceiptKind = "receipt" | "credit_note";
+export type AllocationTarget =
+  | "quota"
+  | "charge"
+  | "unapplied"
+  | "agreement_installment";
+
+export interface ReceiptAllocation {
+  id: string;
+  target: AllocationTarget;
+  quotaId?: string | null;
+  chargeId?: string | null;
+  installmentId?: string | null;
+  amount: number;
+  label?: string | null;
+}
+
 export interface AccountReceipt {
   id: string;
   ownerId: string;
   condominiumId: string;
+  kind: ReceiptKind;
+  status: ReceiptStatus;
   date: string;
   amount: number;
   paymentMethod: string;
@@ -76,8 +96,16 @@ export interface AccountReceipt {
   year: number;
   sequence: number;
   number: string;
+  allocations: ReceiptAllocation[];
+  /** Credit note that reverses (part of) this receipt. */
+  reversesReceiptId?: string | null;
+  /**
+   * @deprecated Prefer allocations[0].quotaId — kept as mirror for callers.
+   */
   quotaId: string | null;
-  /** Charge this payment settles, when it is not a monthly quota. */
+  /**
+   * @deprecated Prefer allocations — kept as mirror for callers.
+   */
   chargeId?: string | null;
 }
 
@@ -110,6 +138,7 @@ export type LedgerMovement = {
   quotaId?: string;
   chargeId?: string;
   chargeKind?: ChargeKind;
+  receiptKind?: ReceiptKind;
 };
 
 export interface CollectionsState {
@@ -120,6 +149,7 @@ export interface CollectionsState {
   certificates: DebtCertificate[];
   agreements: PaymentAgreement[];
   receiptSeqByYear: Record<string, number>;
+  creditNoteSeqByYear: Record<string, number>;
   certificateSeqByYear: Record<string, number>;
   agreementSeqByYear: Record<string, number>;
 }
@@ -132,8 +162,18 @@ export const EMPTY_COLLECTIONS: CollectionsState = {
   certificates: [],
   agreements: [],
   receiptSeqByYear: {},
+  creditNoteSeqByYear: {},
   certificateSeqByYear: {},
   agreementSeqByYear: {},
+};
+
+export type AllocationInput = {
+  target: AllocationTarget;
+  quotaId?: string | null;
+  chargeId?: string | null;
+  installmentId?: string | null;
+  amount: number | string;
+  label?: string | null;
 };
 
 export type RecordPaymentInput = {
@@ -144,6 +184,15 @@ export type RecordPaymentInput = {
   notes?: string;
   /** Prefer matching a specific overdue/pending quota when known. */
   quotaId?: string;
+  /** Explicit lines; when omitted the server builds FIFO from open debt. */
+  allocations?: AllocationInput[];
+};
+
+export type VoidReceiptInput = {
+  receiptId: string;
+  /** Omit or equal to receipt amount for a full void. */
+  amount?: number | string;
+  reason?: string;
 };
 
 export type AddChargeInput = {

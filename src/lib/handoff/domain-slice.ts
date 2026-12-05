@@ -173,6 +173,7 @@ export function sliceCollections(
       certificates: certificates.keep,
       agreements: agreements.keep,
       receiptSeqByYear: { ...current.receiptSeqByYear },
+      creditNoteSeqByYear: { ...current.creditNoteSeqByYear },
       certificateSeqByYear: { ...current.certificateSeqByYear },
       agreementSeqByYear: { ...current.agreementSeqByYear },
     },
@@ -193,6 +194,7 @@ export function sliceCollections(
         ),
       })),
       receiptSeqByYear: { ...current.receiptSeqByYear },
+      creditNoteSeqByYear: { ...current.creditNoteSeqByYear },
       certificateSeqByYear: { ...current.certificateSeqByYear },
       agreementSeqByYear: { ...current.agreementSeqByYear },
     },
@@ -214,6 +216,10 @@ export function mergeCollections(
     receiptSeqByYear: mergeSeq(
       base.receiptSeqByYear,
       incoming.receiptSeqByYear,
+    ),
+    creditNoteSeqByYear: mergeSeq(
+      base.creditNoteSeqByYear,
+      incoming.creditNoteSeqByYear,
     ),
     certificateSeqByYear: mergeSeq(
       base.certificateSeqByYear,

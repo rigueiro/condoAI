@@ -2,6 +2,7 @@ import type { QuotaPayment } from "@/types";
 import { roundCurrency } from "@/lib/quota";
 import { daysOverdue } from "@/lib/collections/reminders";
 import { quotaDueDate } from "@/lib/collections/ledger";
+import { quotaRemaining } from "@/lib/collections/receipt";
 import { todayKey } from "@/lib/collections/dates";
 import {
   ownerDisplay,
@@ -58,7 +59,8 @@ export function buildAgingReport(input: {
   }
 
   for (const quota of quotas) {
-    if (quota.status === "paid") continue;
+    const remaining = quotaRemaining(quota);
+    if (remaining <= 0.005) continue;
     const display = displayFor(quota.ownerId);
     if (
       condominiumId &&
@@ -97,7 +99,7 @@ export function buildAgingReport(input: {
         "",
       monthYear: quota.monthYear,
       dueDate,
-      amount: quota.amount,
+      amount: remaining,
       daysOverdue: days,
       bucket,
       status: quota.status === "overdue" ? "overdue" : "pending",

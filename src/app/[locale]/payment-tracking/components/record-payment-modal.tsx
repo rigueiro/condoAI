@@ -1,11 +1,16 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
 import Icon from "@/components/icon";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
 import Select from "@/components/ui/select";
-import { useCollections, type RecordPaymentInput } from "@/lib/collections";
+import {
+  useCollections,
+  type AllocationInput,
+  type RecordPaymentInput,
+} from "@/lib/collections";
+import { roundCurrency } from "@/lib/quota";
 
 type ErrorsType = { [key: string]: string };
 
@@ -19,9 +24,18 @@ interface RecordPaymentModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (data: RecordPaymentInput) => void | Promise<void>;
-
   initialValues?: RecordPaymentInitialValues | null;
 }
+
+type LineDraft = {
+  key: string;
+  target: AllocationInput["target"];
+  quotaId?: string | null;
+  chargeId?: string | null;
+  label: string;
+  openAmount: number;
+  apply: string;
+};
 
 function RecordPaymentModal({
   isOpen,
@@ -36,12 +50,14 @@ function RecordPaymentModal({
     notes: "",
     paymentDate: new Date().toISOString().split("T")[0],
   });
+  const [lines, setLines] = useState<LineDraft[]>([]);
+  const [touchedAllocations, setTouchedAllocations] = useState(false);
 
   const t = useTranslations("paymentTracking.recordPaymentModal");
   const tVal = useTranslations("paymentTracking.recordPaymentModal.validation");
   const tMethods = useTranslations("paymentTracking.paymentMethods");
   const { formatCurrency, currencySymbol } = useFormatCurrency();
-  const { ownersWithBalances } = useCollections();
+  const { ownersWithBalances, openDebitsForOwner } = useCollections();
   const [errors, setErrors] = useState<ErrorsType>({});
 
   const paymentMethodKeys = [
@@ -64,6 +80,12 @@ function RecordPaymentModal({
     (o) => o.owner.id === formData.ownerId,
   );
 
+  const openDebits = useMemo(
+    () =>
+      formData.ownerId ? openDebitsForOwner(formData.ownerId) : [],
+    [formData.ownerId, openDebitsForOwner],
+  );
+
   useEffect(() => {
     if (isOpen) {
       setFormData({
@@ -76,19 +98,111 @@ function RecordPaymentModal({
         notes: initialValues?.notes ?? "",
         paymentDate: new Date().toISOString().split("T")[0],
       });
+      setLines([]);
+      setTouchedAllocations(false);
       setErrors({});
     }
   }, [isOpen, initialValues]);
+
+  useEffect(() => {
+    if (!formData.ownerId) {
+      setLines([]);
+      return;
+    }
+    const payment = parseFloat(formData.amount);
+    let remaining = Number.isFinite(payment) && payment > 0 ? payment : 0;
+    const next: LineDraft[] = openDebits.map((debit, index) => {
+      const openAmount = Number(debit.amount) || 0;
+      const take =
+        !touchedAllocations && remaining > 0
+          ? roundCurrency(Math.min(remaining, openAmount))
+          : 0;
+      if (!touchedAllocations) remaining = roundCurrency(remaining - take);
+      return {
+        key: `${debit.target}-${debit.quotaId ?? debit.chargeId ?? index}`,
+        target: debit.target,
+        quotaId: debit.quotaId,
+        chargeId: debit.chargeId,
+        label: debit.label ?? "",
+        openAmount,
+        apply: take > 0 ? String(take) : "",
+      };
+    });
+    if (!touchedAllocations) setLines(next);
+    else {
+      setLines((prev) => {
+        const byKey = new Map(prev.map((line) => [line.key, line]));
+        return next.map((line) => {
+          const existing = byKey.get(line.key);
+          return existing
+            ? { ...line, apply: existing.apply }
+            : line;
+        });
+      });
+    }
+  }, [formData.ownerId, formData.amount, openDebits, touchedAllocations]);
+
+  const allocatedTotal = useMemo(
+    () =>
+      roundCurrency(
+        lines.reduce((sum, line) => {
+          const value = parseFloat(line.apply);
+          return sum + (Number.isFinite(value) && value > 0 ? value : 0);
+        }, 0),
+      ),
+    [lines],
+  );
 
   const handleInputChange = (
     field: keyof typeof formData,
     value: string,
   ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-
+    if (field === "ownerId") setTouchedAllocations(false);
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: "" }));
     }
+  };
+
+  const handleApplyChange = (key: string, value: string) => {
+    setTouchedAllocations(true);
+    setLines((prev) =>
+      prev.map((line) => (line.key === key ? { ...line, apply: value } : line)),
+    );
+    if (errors.allocations) {
+      setErrors((prev) => ({ ...prev, allocations: "" }));
+    }
+  };
+
+  const buildAllocations = (): AllocationInput[] | undefined => {
+    const payment = parseFloat(formData.amount);
+    if (!Number.isFinite(payment) || payment <= 0) return undefined;
+
+    const explicit: AllocationInput[] = [];
+    for (const line of lines) {
+      const amount = parseFloat(line.apply);
+      if (!Number.isFinite(amount) || amount <= 0) continue;
+      explicit.push({
+        target: line.target,
+        quotaId: line.quotaId,
+        chargeId: line.chargeId,
+        amount: roundCurrency(amount),
+        label: line.label,
+      });
+    }
+
+    if (!touchedAllocations || explicit.length === 0) return undefined;
+
+    const sum = roundCurrency(
+      explicit.reduce((total, line) => total + Number(line.amount), 0),
+    );
+    if (sum < payment - 0.01) {
+      explicit.push({
+        target: "unapplied",
+        amount: roundCurrency(payment - sum),
+      });
+    }
+    return explicit;
   };
 
   const validateForm = () => {
@@ -98,12 +212,19 @@ function RecordPaymentModal({
       newErrors.ownerId = tVal("ownerRequired");
     }
 
-    if (!formData.amount || parseFloat(formData.amount) <= 0) {
+    const payment = parseFloat(formData.amount);
+    if (!formData.amount || !(payment > 0)) {
       newErrors.amount = tVal("amountRequired");
     }
 
     if (!formData.paymentDate) {
       newErrors.paymentDate = tVal("dateRequired");
+    }
+
+    if (touchedAllocations && Number.isFinite(payment) && payment > 0) {
+      if (Math.abs(allocatedTotal - payment) > 0.01 && allocatedTotal > payment + 0.01) {
+        newErrors.allocations = tVal("allocationMismatch");
+      }
     }
 
     setErrors(newErrors);
@@ -120,12 +241,14 @@ function RecordPaymentModal({
     setIsSubmitting(true);
 
     try {
+      const allocations = buildAllocations();
       await onSubmit({
         ownerId: formData.ownerId,
         amount: formData.amount,
         paymentMethod: formData.paymentMethod,
         notes: formData.notes,
         paymentDate: formData.paymentDate,
+        ...(allocations ? { allocations } : {}),
       });
     } catch (error) {
       console.error("Error recording payment:", error);
@@ -277,6 +400,63 @@ function RecordPaymentModal({
               />
             </div>
           </div>
+
+          {lines.length > 0 ? (
+            <div className="mt-6 space-y-3">
+              <div>
+                <h3 className="text-sm font-medium text-text-primary">
+                  {t("allocationsTitle")}
+                </h3>
+                <p className="text-xs text-text-secondary mt-1">
+                  {t("allocationsHint")}
+                </p>
+              </div>
+              <ul className="divide-y divide-border-light border border-border-light rounded-lg">
+                {lines.map((line) => (
+                  <li
+                    key={line.key}
+                    className="flex flex-col sm:flex-row sm:items-center gap-2 p-3"
+                  >
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-text-primary truncate">
+                        {line.target === "charge"
+                          ? t("allocationCharge", { label: line.label })
+                          : t("allocationQuota", { label: line.label })}
+                      </p>
+                      <p className="text-xs text-text-secondary">
+                        {t("allocationOpen", {
+                          amount: formatCurrency(line.openAmount),
+                        })}
+                      </p>
+                    </div>
+                    <div className="w-full sm:w-36">
+                      <Input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        max={line.openAmount}
+                        value={line.apply}
+                        onChange={(
+                          e: React.ChangeEvent<
+                            HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+                          >,
+                        ) => handleApplyChange(line.key, e.target.value)}
+                        placeholder="0.00"
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-sm text-text-secondary">
+                {t("allocationSum", {
+                  amount: formatCurrency(allocatedTotal),
+                })}
+              </p>
+              {errors.allocations ? (
+                <p className="text-error text-xs">{errors.allocations}</p>
+              ) : null}
+            </div>
+          ) : null}
 
           {formData.amount && (
             <div className="mt-4 p-3 bg-primary-50 border border-primary-100 rounded-lg">

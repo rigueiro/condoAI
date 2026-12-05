@@ -2,7 +2,10 @@ import type { QuotaPayment } from "@/types";
 import { monthYearFromDate } from "./dates";
 
 /** The slice of a quota an owner needs to see how far along the year is. */
-export type OwnerQuota = Pick<QuotaPayment, "monthYear" | "amount" | "status">;
+export type OwnerQuota = Pick<
+  QuotaPayment,
+  "monthYear" | "amount" | "status" | "paidAmount"
+>;
 
 /**
  * - `paid`: settled
@@ -86,12 +89,18 @@ export function quotaYearProgress(
     let hasOpen = false;
     for (const quota of issued) {
       amount += quota.amount;
+      const settled =
+        quota.status === "paid"
+          ? quota.amount
+          : typeof quota.paidAmount === "number"
+            ? quota.paidAmount
+            : 0;
+      paidAmount += settled;
       if (quota.status === "paid") {
         paid += 1;
-        paidAmount += quota.amount;
       } else {
         left += 1;
-        leftAmount += quota.amount;
+        leftAmount += Math.max(0, quota.amount - settled);
         hasOpen = true;
         if (quota.status === "overdue") {
           overdue += 1;

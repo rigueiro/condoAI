@@ -111,6 +111,13 @@
     "notes": "Notes (Optional)",
     "notesPlaceholder": "Additional notes about this payment...",
     "paymentAmountPreview": "Payment Amount: {amount}",
+    "allocationsTitle": "Apply payment to",
+    "allocationsHint": "Edit amounts or leave blank to apply FIFO automatically.",
+    "allocationOpen": "Open {amount}",
+    "allocationQuota": "Quota {label}",
+    "allocationCharge": "Charge {label}",
+    "allocationSum": "Allocated: {amount}",
+    "allocationMismatch": "Allocated total must equal the payment amount.",
     "cancel": "Cancel",
     "save": "Record Payment",
     "recording": "Recording...",
@@ -119,7 +126,8 @@
       "propertyRequired": "Property is required",
       "unitRequired": "Unit is required",
       "amountRequired": "Valid amount is required",
-      "dateRequired": "Payment date is required"
+      "dateRequired": "Payment date is required",
+      "allocationMismatch": "Allocated total must equal the payment amount"
     }
   },
   "bulkImportModal": {

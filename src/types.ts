@@ -99,8 +99,10 @@ export interface QuotaPayment {
     ownerId: string;
     monthYear: string; // Ex.: '2025-01'
     amount: number;
-    status: 'paid' | 'pending' | 'overdue';
+    status: 'paid' | 'pending' | 'overdue' | 'partial';
     paymentDate: Date | string | null;
+    /** Cumulative amount applied by receipts; 0..amount. */
+    paidAmount?: number;
 }
 
 export interface Expense {

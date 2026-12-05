@@ -17,9 +17,15 @@ export function chargeLinesFromMovements(
   const paid = new Map<string, number>();
   for (const movement of movements) {
     if (movement.source !== "receipt" || !movement.chargeId) continue;
+    const sign =
+      movement.receiptKind === "credit_note" || movement.side === "debit"
+        ? -1
+        : 1;
     paid.set(
       movement.chargeId,
-      roundCurrency((paid.get(movement.chargeId) ?? 0) + movement.amount),
+      roundCurrency(
+        (paid.get(movement.chargeId) ?? 0) + sign * movement.amount,
+      ),
     );
   }
 

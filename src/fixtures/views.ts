@@ -32,7 +32,7 @@ export interface PaymentView {
   receiptNumber: string;
   timestamp: string;
   monthYear?: string;
-  quotaStatus?: "paid" | "pending" | "overdue";
+  quotaStatus?: "paid" | "pending" | "overdue" | "partial";
 }
 
 export const OWNER_AVATARS: Record<string, string> = {
@@ -99,6 +99,7 @@ const QUOTA_TO_PAYMENT_STATUS: Record<
   paid: "completed",
   pending: "pending",
   overdue: "failed",
+  partial: "pending",
 };
 
 /** UI payment row derived from QuotaPayment. */

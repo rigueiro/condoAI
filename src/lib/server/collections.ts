@@ -1,13 +1,8 @@
 import type { Owner, QuotaPayment } from "@/types";
 import { isDemoEmail } from "@/lib/auth/constants";
-import {
-  appendPaidQuota,
-  findOpenQuota,
-  markQuotaPaid,
-  seedQuotasForOwners,
-} from "@/lib/collections/storage";
+import { seedQuotasForOwners } from "@/lib/collections/storage";
 import { occupanciesForOwner } from "@/lib/portfolio/occupancy";
-import { monthYearFromDate, todayKey } from "@/lib/collections/dates";
+import { todayKey } from "@/lib/collections/dates";
 import {
   EMPTY_COLLECTIONS,
   type AccountCharge,
@@ -16,8 +11,8 @@ import {
   type CreateAgreementInput,
   type IssueCertificateInput,
   type PayInstallmentInput,
-  type PaymentDetails,
   type RecordPaymentInput,
+  type VoidReceiptInput,
 } from "@/lib/collections/types";
 import {
   addChargeToState,
@@ -30,6 +25,10 @@ import {
   yearFromDate,
   type CertificateView,
 } from "@/lib/collections/ledger";
+import {
+  fifoAllocations,
+  voidReceipt as voidReceiptInState,
+} from "@/lib/collections/receipt";
 import { pickApprovedBudget } from "@/lib/reports/budget";
 import { normalizeAnnualBudget } from "@/lib/finance/budget";
 import {
@@ -56,7 +55,14 @@ import {
 import { getPortfolio } from "./portfolio";
 import { readStore, writeStore } from "./store";
 
-export type { AddChargeInput, IssueCertificateInput, RecordPaymentInput, CreateAgreementInput, PayInstallmentInput };
+export type {
+  AddChargeInput,
+  IssueCertificateInput,
+  RecordPaymentInput,
+  CreateAgreementInput,
+  PayInstallmentInput,
+  VoidReceiptInput,
+};
 
 function normalizeCollections(parsed: CollectionsState): CollectionsState {
   return normalizeLedger(parsed);
@@ -176,7 +182,7 @@ export function deleteQuota(
 export function recordPayment(
   email: string,
   input: RecordPaymentInput,
-): { quotaId: string; state: CollectionsState } | null {
+): { quotaId: string | null; receiptId: string; state: CollectionsState } | null {
   const amount =
     typeof input.amount === "string"
       ? parseFloat(input.amount)
@@ -192,55 +198,49 @@ export function recordPayment(
   const paidOn = input.paymentDate ?? todayKey();
   const condominiumId = condominiumIdForOwner(email, owner.id);
 
-  const existingId =
+  const preferQuotaId =
     input.quotaId && state.quotas.some((q) => q.id === input.quotaId)
       ? input.quotaId
-      : findOpenQuota(state.quotas, owner.id, amount)?.id;
+      : undefined;
 
-  const issued = issueReceipt(state, {
-    ownerId: owner.id,
-    condominiumId,
-    date: paidOn,
-    amount,
-    paymentMethod: input.paymentMethod ?? "Bank Transfer",
-    notes: input.notes,
-    quotaId: existingId ?? null,
-  });
+  const allocations =
+    input.allocations && input.allocations.length > 0
+      ? input.allocations
+      : fifoAllocations(state, owner.id, amount, preferQuotaId);
 
-  const details: PaymentDetails = {
-    paymentMethod: issued.receipt.paymentMethod,
-    receiptNumber: issued.receipt.number,
-    notes: input.notes,
-    timestamp: new Date().toISOString(),
-  };
-
-  if (existingId) {
-    const next = markQuotaPaid(issued.state, existingId, paidOn, details);
-    return { quotaId: existingId, state: saveCollections(email, next) };
-  }
-
-  const newId = `pay-${crypto.randomUUID()}`;
-  const withQuota = {
-    ...issued.state,
-    receipts: issued.state.receipts.map((receipt) =>
-      receipt.id === issued.receipt.id
-        ? { ...receipt, quotaId: newId }
-        : receipt,
-    ),
-  };
-  const next = appendPaidQuota(
-    withQuota,
-    {
-      id: newId,
+  try {
+    const issued = issueReceipt(state, {
       ownerId: owner.id,
-      monthYear: monthYearFromDate(new Date(paidOn)),
+      condominiumId,
+      date: paidOn,
       amount,
-      status: "paid",
-      paymentDate: paidOn,
-    },
-    details,
-  );
-  return { quotaId: newId, state: saveCollections(email, next) };
+      paymentMethod: input.paymentMethod ?? "Bank Transfer",
+      notes: input.notes,
+      allocations,
+    });
+    const quotaId =
+      issued.receipt.allocations.find((a) => a.quotaId)?.quotaId ??
+      issued.receipt.quotaId ??
+      null;
+    return {
+      quotaId,
+      receiptId: issued.receipt.id,
+      state: saveCollections(email, issued.state),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function voidPaymentReceipt(
+  email: string,
+  input: VoidReceiptInput,
+): { receiptId: string; state: CollectionsState } {
+  const result = voidReceiptInState(getCollections(email), input);
+  return {
+    receiptId: result.receipt.id,
+    state: saveCollections(email, result.state),
+  };
 }
 
 export function addCharge(
