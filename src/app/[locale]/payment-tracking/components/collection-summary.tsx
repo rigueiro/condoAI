@@ -11,6 +11,7 @@ type CollectionData = {
     collectionRate: number;
     outstandingBalance: number;
     totalProperties: number;
+    totalUnits: number;
   };
   propertyBreakdown: Array<{
     id: string | number;
@@ -96,10 +97,10 @@ function CollectionSummary({
             </div>
           </div>
           <div className="mt-4 flex items-center">
-            <Icon name="Users" size={16} color="var(--color-text-secondary)" />
+            <Icon name="Home" size={16} color="var(--color-text-secondary)" />
             <span className="text-text-secondary text-sm ml-1">
-              {t("properties", {
-                count: collectionData?.currentMonth?.totalProperties || 0,
+              {t("units", {
+                count: collectionData?.currentMonth?.totalUnits || 0,
               })}
             </span>
           </div>

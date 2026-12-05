@@ -1,9 +1,10 @@
 import type { BoardState } from "@/lib/board/types";
+import { mega8Mandate } from "./mega8";
 
-/** Jardins da Amoreira — current mandato from the 2025 ordinary election. */
+/** Jardins da Amoreira + Mega 8 mandatos from their ordinary elections. */
 export function mockBoardState(): BoardState {
   return {
-    seqByYear: { "2025": 1 },
+    seqByYear: { "2025": 1, "2026": 2 },
     mandates: [
       {
         id: "md-amoreira-2025",
@@ -39,6 +40,7 @@ export function mockBoardState(): BoardState {
         createdAt: "2025-09-15T21:10:00.000Z",
         updatedAt: "2025-09-15T21:10:00.000Z",
       },
+      mega8Mandate,
     ],
   };
 }

@@ -6,13 +6,19 @@ import {
   mockQuotaPayments,
   mockUnits,
 } from "./domain";
+import { mockAssemblies } from "./assemblies";
+import { mockBoardState } from "./board";
+import { mockWorksState } from "./works";
 import {
   MEGA8_CONDO_ID,
   MEGA8_MONTHS,
+  MEGA8_MANDATE_ID,
   MEGA8_UNIT_COUNT,
   buildMega8Units,
   mega8Budget,
+  mega8Occurrences,
 } from "./mega8";
+import { mockOccurrences } from "./domain";
 import { sumPermillage } from "@/lib/portfolio/units";
 import { collectableBudgetTotal } from "@/lib/finance/budget";
 
@@ -81,5 +87,26 @@ describe("Mega 8 demo fixtures", () => {
     expect(rows.some((quota) => quota.status === "overdue")).toBe(true);
     expect(rows.some((quota) => quota.status === "pending")).toBe(true);
     expect(rows.some((quota) => quota.status === "paid")).toBe(true);
+  });
+
+  it("seeds assemblies, board, occurrences and works for Mega 8", () => {
+    expect(
+      mockAssemblies.filter((item) => item.condominiumId === MEGA8_CONDO_ID),
+    ).toHaveLength(2);
+    expect(
+      mockBoardState().mandates.some((mandate) => mandate.id === MEGA8_MANDATE_ID),
+    ).toBe(true);
+    expect(
+      mockOccurrences.filter((item) => item.condominiumId === MEGA8_CONDO_ID),
+    ).toEqual(mega8Occurrences);
+    const works = mockWorksState();
+    expect(
+      works.projects.filter((project) => project.condominiumId === MEGA8_CONDO_ID),
+    ).toHaveLength(2);
+    expect(
+      works.interventions.filter(
+        (item) => item.condominiumId === MEGA8_CONDO_ID,
+      ).length,
+    ).toBeGreaterThan(0);
   });
 });

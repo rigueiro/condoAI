@@ -93,6 +93,8 @@ export type CollectionSummaryData = {
     collectionRate: number;
     outstandingBalance: number;
     totalProperties: number;
+    /** Sum of fractions across the breakdown (better subtitle than condo count). */
+    totalUnits: number;
   };
   propertyBreakdown: CollectionBreakdown[];
 };
@@ -253,6 +255,7 @@ export function summarizeCollection(
 ): CollectionSummaryData {
   const totalTarget = propertyBreakdown.reduce((s, p) => s + p.target, 0);
   const totalCollected = propertyBreakdown.reduce((s, p) => s + p.collected, 0);
+  const totalUnits = propertyBreakdown.reduce((s, p) => s + p.unitsCount, 0);
 
   return {
     currentMonth: {
@@ -265,6 +268,7 @@ export function summarizeCollection(
           : 0,
       outstandingBalance: totalTarget - totalCollected,
       totalProperties: propertyBreakdown.length,
+      totalUnits,
     },
     propertyBreakdown,
   };
@@ -282,6 +286,7 @@ export function collectionSummaryForCondo(
       collectionRate: row.collectionRate,
       outstandingBalance: row.outstanding,
       totalProperties: 1,
+      totalUnits: row.unitsCount,
     },
     propertyBreakdown: [row],
   };

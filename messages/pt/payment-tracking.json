@@ -73,14 +73,14 @@
     "outstanding": "Em dívida",
     "monthlyTarget": "Meta mensal",
     "ofTarget": "da meta",
-    "properties": "{count} condomínios",
+    "properties": "{count, plural, one {# condomínio} other {# condomínios}}",
     "requiresAttention": "Requer atenção",
     "currentMonth": "Mês atual",
     "progressTitle": "Progresso de cobrança por condomínio",
     "progressSubtitle": "Visão geral do mês atual",
     "collected": "Cobrado",
     "target": "Meta",
-    "units": "{count} frações"
+    "units": "{count, plural, one {# fração} other {# frações}}"
   },
   "collectionAnalytics": {
     "collectionTrends": "Tendências de cobrança",

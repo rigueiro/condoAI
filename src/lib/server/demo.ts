@@ -41,6 +41,7 @@ import { mockBoardState } from "@/fixtures/board";
 import type { BoardState } from "@/lib/board/types";
 import type { CondoMembership } from "@/lib/memberships/types";
 import { mockAssemblies } from "@/fixtures/assemblies";
+import { MEGA8_CONDO_ID, MEGA8_MANDATE_ID } from "@/fixtures/mega8";
 import type { AnnouncementsState } from "@/lib/announcements/types";
 import type { RequestsState } from "@/lib/requests/types";
 import type { OrgTeamMember } from "@/lib/team/types";
@@ -603,13 +604,43 @@ export function ensurePortalDemoAccounts(): void {
   });
 }
 
+/** True when the stored demo portfolio is missing any current fixture condo. */
+function demoPortfolioOutOfDate(
+  portfolio: Portfolio | undefined,
+): boolean {
+  if (!portfolio?.condominiums?.length) return true;
+  const present = new Set(portfolio.condominiums.map((condo) => condo.id));
+  return mockCondominiums.some((condo) => !present.has(condo.id));
+}
+
+/** Mega 8 ops spine (assemblies / board / works) lagged behind the condo seed. */
+function demoOpsOutOfDate(store: StoreDocument): boolean {
+  const assemblies = store.assemblies[DEMO_EMAIL]?.assemblies ?? [];
+  if (!assemblies.some((item) => item.condominiumId === MEGA8_CONDO_ID)) {
+    return true;
+  }
+  const mandates = store.board[DEMO_EMAIL]?.mandates ?? [];
+  if (!mandates.some((mandate) => mandate.id === MEGA8_MANDATE_ID)) {
+    return true;
+  }
+  const works = store.works[DEMO_EMAIL]?.projects ?? [];
+  if (!works.some((project) => project.condominiumId === MEGA8_CONDO_ID)) {
+    return true;
+  }
+  const occurrences = store.occurrences[DEMO_EMAIL]?.occurrences ?? [];
+  return !occurrences.some((item) => item.condominiumId === MEGA8_CONDO_ID);
+}
+
 /**
- * Seed fixtures when this playground session has no manager workspace yet.
+ * Seed fixtures when this playground session has no manager workspace yet,
+ * or when demo fixtures gained condominiums / Mega 8 ops the store lacks.
  */
 export function ensurePlaygroundWorkspace(): void {
   const store = readStore();
-  const existing = store.portfolios[DEMO_EMAIL];
-  if (!existing?.condominiums?.length) {
+  if (
+    demoPortfolioOutOfDate(store.portfolios[DEMO_EMAIL]) ||
+    demoOpsOutOfDate(store)
+  ) {
     restoreDemoWorkspace();
     return;
   }

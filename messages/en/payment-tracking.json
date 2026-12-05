@@ -73,14 +73,14 @@
     "outstanding": "Outstanding",
     "monthlyTarget": "Monthly Target",
     "ofTarget": "of target",
-    "properties": "{count} properties",
+    "properties": "{count, plural, one {# property} other {# properties}}",
     "requiresAttention": "Requires attention",
     "currentMonth": "Current month",
     "progressTitle": "Collection Progress by Property",
     "progressSubtitle": "Current month overview",
     "collected": "Collected",
     "target": "Target",
-    "units": "{count} units"
+    "units": "{count, plural, one {# unit} other {# units}}"
   },
   "collectionAnalytics": {
     "collectionTrends": "Collection Trends",

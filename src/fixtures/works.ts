@@ -1,10 +1,12 @@
 import type { WorksState } from "@/lib/works/types";
 import { DEMO_PDF } from "./demo-files";
+import { mega8WorksSlice } from "./mega8";
 
-/** Demo obras pipeline — elevator awaiting a vote, roof work underway. */
+/** Demo obras pipeline — Amoreira elevator/roof + Mega 8 roof/gym. */
 export function mockWorksState(): WorksState {
+  const mega8 = mega8WorksSlice();
   return {
-    seqByYear: { "2026": 2 },
+    seqByYear: { "2026": 4 },
     projects: [
       {
         id: "works-elevator-1",
@@ -88,6 +90,7 @@ export function mockWorksState(): WorksState {
         createdAt: "2026-04-15T09:00:00.000Z",
         updatedAt: "2026-06-02T18:30:00.000Z",
       },
+      ...mega8.projects,
     ],
     interventions: [
       {
@@ -102,6 +105,7 @@ export function mockWorksState(): WorksState {
         company: "Obras Amoreira Lda.",
         photos: [],
       },
+      ...mega8.interventions,
     ],
   };
 }

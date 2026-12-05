@@ -1,5 +1,6 @@
 import type { Assembly } from "@/lib/assemblies/types";
 import { DEMO_PDF } from "./demo-files";
+import { mega8Assemblies } from "./mega8";
 
 export const mockAssemblies: Assembly[] = [
   {
@@ -338,4 +339,5 @@ export const mockAssemblies: Assembly[] = [
       },
     ],
   },
+  ...mega8Assemblies,
 ];

@@ -35,6 +35,8 @@ import {
   mega8Condominium,
   mega8Expenses,
   mega8Insurance,
+  mega8Occurrences,
+  mega8Vendors,
 } from "./mega8";
 
 export const mockCondominiums: Condominium[] = [
@@ -1219,6 +1221,7 @@ export const mockOccurrences: Occurrence[] = [
       { action: "reported", date: "2025-09-22", author: "Carlos Manuel Sousa" },
     ],
   },
+  ...mega8Occurrences,
 ];
 
 /** Demo operations spine — vendors linked to maintenance contracts and equipment. */
@@ -1263,6 +1266,7 @@ export const mockVendors: Vendor[] = [
     services: "limpeza, jardins",
     notes: "",
   },
+  ...mega8Vendors,
 ];
 
 export const mockMaintenanceContracts: MaintenanceContract[] = [
