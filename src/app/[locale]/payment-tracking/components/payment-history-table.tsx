@@ -336,13 +336,28 @@ function PaymentHistoryTable({
                         <Icon name="Mail" size={16} />
                       </button>
                     )}
-                    {payment.status !== "disputed" && (
+                    {payment.status !== "completed" && (
                       <button
                         onClick={() => onMarkDisputed(payment)}
-                        className="p-1 text-text-secondary hover:text-error transition-smooth"
-                        title={t("markDisputed")}
+                        className={`p-1 transition-smooth ${
+                          payment.status === "disputed"
+                            ? "text-orange-600 hover:text-primary"
+                            : "text-text-secondary hover:text-error"
+                        }`}
+                        title={
+                          payment.status === "disputed"
+                            ? t("clearDisputed")
+                            : t("markDisputed")
+                        }
                       >
-                        <Icon name="AlertTriangle" size={16} />
+                        <Icon
+                          name={
+                            payment.status === "disputed"
+                              ? "ShieldOff"
+                              : "AlertTriangle"
+                          }
+                          size={16}
+                        />
                       </button>
                     )}
                   </div>
@@ -419,12 +434,28 @@ function PaymentHistoryTable({
                         <Icon name="Mail" size={14} />
                       </button>
                     )}
-                    {payment.status !== "disputed" && (
+                    {payment.status !== "completed" && (
                       <button
                         onClick={() => onMarkDisputed(payment)}
-                        className="p-1 text-text-secondary hover:text-error transition-smooth"
+                        className={`p-1 transition-smooth ${
+                          payment.status === "disputed"
+                            ? "text-orange-600 hover:text-primary"
+                            : "text-text-secondary hover:text-error"
+                        }`}
+                        title={
+                          payment.status === "disputed"
+                            ? t("clearDisputed")
+                            : t("markDisputed")
+                        }
                       >
-                        <Icon name="AlertTriangle" size={14} />
+                        <Icon
+                          name={
+                            payment.status === "disputed"
+                              ? "ShieldOff"
+                              : "AlertTriangle"
+                          }
+                          size={14}
+                        />
                       </button>
                     )}
                   </div>

@@ -33,6 +33,8 @@ export interface PaymentView {
   timestamp: string;
   monthYear?: string;
   quotaStatus?: "paid" | "pending" | "overdue" | "partial";
+  /** Collection hold — mirrors QuotaPayment.disputed for UI rows. */
+  disputed?: boolean;
 }
 
 export const OWNER_AVATARS: Record<string, string> = {

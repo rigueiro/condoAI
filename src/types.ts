@@ -103,6 +103,11 @@ export interface QuotaPayment {
     paymentDate: Date | string | null;
     /** Cumulative amount applied by receipts; 0..amount. */
     paidAmount?: number;
+    /**
+     * Collection hold: pauses reminders/overdue chase without changing
+     * accounting status. Cleared automatically when the quota is fully paid.
+     */
+    disputed?: boolean;
 }
 
 export interface Expense {

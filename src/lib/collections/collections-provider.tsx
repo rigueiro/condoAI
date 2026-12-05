@@ -103,6 +103,10 @@ interface CollectionsContextValue {
     | { ok: true; result: IssueOrdinaryResult }
     | { ok: false; code: string }
   >;
+  setQuotasDisputed: (
+    quotaIds: string[],
+    disputed: boolean,
+  ) => Promise<boolean>;
   issueCertificate: (
     input: IssueCertificateInput,
   ) => Promise<CertificateView | null>;
@@ -266,6 +270,7 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
         .filter(
           (q) =>
             idSet.has(q.id) &&
+            q.disputed !== true &&
             (q.status === "overdue" || q.status === "pending"),
         )
         .map((q) => {
@@ -468,6 +473,27 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const setQuotasDisputed = useCallback(
+    async (quotaIds: string[], disputed: boolean) => {
+      if (quotaIds.length === 0) return false;
+      try {
+        const data = await apiFetch<{ state: CollectionsState }>("/api/quotas", {
+          method: "PATCH",
+          body: JSON.stringify({
+            action: "setDisputed",
+            quotaIds,
+            disputed,
+          }),
+        });
+        setState(data.state);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [],
+  );
+
   const issueCertificate = useCallback(
     async (input: IssueCertificateInput): Promise<CertificateView | null> => {
       try {
@@ -662,6 +688,7 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
       openDebitsForOwner,
       addCharge,
       issueOrdinaryMonth,
+      setQuotasDisputed,
       issueCertificate,
       transferOwnership,
       createPaymentAgreement,
@@ -696,6 +723,7 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
       openDebitsForOwner,
       addCharge,
       issueOrdinaryMonth,
+      setQuotasDisputed,
       issueCertificate,
       transferOwnership,
       createPaymentAgreement,

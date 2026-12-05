@@ -21,6 +21,7 @@ import type {
 } from "./types";
 import { buildExtract, closingBalance, groupByOwnerId, quotaDueDate } from "./ledger";
 import { activeCoveredQuotaIds, ownersOnActivePlan } from "./agreement";
+import { isQuotaDisputed } from "./receipt";
 
 const QUOTA_TO_PAYMENT_STATUS: Record<
   QuotaPayment["status"],
@@ -111,11 +112,14 @@ export function quotasToPaymentRows(
       unit: display?.unitLabel ?? "",
       amount: quota.amount,
       paymentMethod: meta?.paymentMethod ?? "Bank Transfer",
-      status: QUOTA_TO_PAYMENT_STATUS[quota.status],
+      status: isQuotaDisputed(quota)
+        ? "disputed"
+        : QUOTA_TO_PAYMENT_STATUS[quota.status],
       receiptNumber: meta?.receiptNumber ?? "",
       timestamp: meta?.timestamp ?? `${date}T10:30:00Z`,
       monthYear: quota.monthYear,
       quotaStatus: quota.status,
+      disputed: isQuotaDisputed(quota),
     };
   });
 }
@@ -129,7 +133,12 @@ export function quotasToOverdueItems(
   const covered = activeCoveredQuotaIds(agreements);
 
   return quotas
-    .filter((q) => q.status === "overdue" && !covered.has(q.id))
+    .filter(
+      (q) =>
+        q.status === "overdue" &&
+        !isQuotaDisputed(q) &&
+        !covered.has(q.id),
+    )
     .map((q) => {
       const owner = ownerById.get(q.ownerId);
       const display = owner ? displayFor(owner) : undefined;

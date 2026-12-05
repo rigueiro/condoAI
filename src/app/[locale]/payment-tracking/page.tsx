@@ -95,6 +95,7 @@ function PaymentTracking() {
     issueOrdinaryMonth,
     sendReminders,
     escalateOverdue,
+    setQuotasDisputed,
     receiptForQuota,
   } = useCollections();
 
@@ -322,17 +323,25 @@ function PaymentTracking() {
     [selectedRows],
   );
 
+  const chaseableRows = useMemo(
+    () =>
+      selectedOpenRows.filter(
+        (p) => !(p.disputed || p.status === "disputed"),
+      ),
+    [selectedOpenRows],
+  );
+
   const bulkReminderIds = useMemo(
     () =>
-      selectedOpenRows
+      chaseableRows
         .filter((p) => !remindedIds.has(p.quotaId))
         .map((p) => p.quotaId),
-    [selectedOpenRows, remindedIds],
+    [chaseableRows, remindedIds],
   );
 
   const bulkEscalationIds = useMemo(
     () =>
-      selectedOpenRows
+      chaseableRows
         .filter((p) => {
           const due = p.monthYear ? quotaDueDate(p.monthYear) : p.date;
           return isEscalationEligible(
@@ -341,7 +350,7 @@ function PaymentTracking() {
           );
         })
         .map((p) => p.quotaId),
-    [selectedOpenRows, attemptById],
+    [chaseableRows, attemptById],
   );
 
   const handlePaymentSelect = (paymentId: number, isSelected: boolean) => {
@@ -357,6 +366,10 @@ function PaymentTracking() {
   };
 
   const handleSendReminder = (payment: PaymentRow) => {
+    if (payment.disputed || payment.status === "disputed") {
+      setFlash({ message: t("disputedHeld"), tone: "warning" });
+      return;
+    }
     if (
       payment.quotaStatus !== "overdue" &&
       payment.quotaStatus !== "pending" &&
@@ -366,6 +379,22 @@ function PaymentTracking() {
       return;
     }
     flashForSendResult(sendReminders([payment.quotaId], reminderCopy), "reminder");
+  };
+
+  const handleToggleDisputed = async (payment: PaymentRow) => {
+    if (payment.status === "completed" || payment.quotaStatus === "paid") {
+      return;
+    }
+    const nextDisputed = !(payment.disputed || payment.status === "disputed");
+    const ok = await setQuotasDisputed([payment.quotaId], nextDisputed);
+    setFlash({
+      message: ok
+        ? nextDisputed
+          ? t("disputedMarked")
+          : t("disputedCleared")
+        : t("disputedFailed"),
+      tone: ok ? "success" : "warning",
+    });
   };
 
   const handleBulkRemind = async () => {
@@ -545,9 +574,9 @@ function PaymentTracking() {
                   setViewingReceipt(receipt);
                 }}
                 onSendReminder={handleSendReminder}
-                onMarkDisputed={(payment) =>
-                  console.log("Mark disputed:", payment.quotaId)
-                }
+                onMarkDisputed={(payment) => {
+                  void handleToggleDisputed(payment);
+                }}
               />
             </div>
 

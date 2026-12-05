@@ -11,6 +11,10 @@
   "bankStatementResultPartial": "Applied {imported} credits; {failed} failed; {skipped} skipped.",
   "bankStatementResultFailed": "Bank import failed ({failed} rows).",
   "exportReport": "Export Report",
+  "disputedMarked": "Quota placed on collection hold.",
+  "disputedCleared": "Collection hold cleared.",
+  "disputedFailed": "Could not update the collection hold.",
+  "disputedHeld": "This quota is on hold — clear the dispute to send reminders.",
   "bulk": {
     "selected": "{count, plural, one {# selected} other {# selected}}",
     "exportSelected": "Export selected",
@@ -125,6 +129,7 @@
     "viewReceipt": "View receipt",
     "sendReminder": "Send reminder",
     "markDisputed": "Mark as disputed",
+    "clearDisputed": "Clear collection hold",
     "noResults": "No payments found",
     "emptyHint": "Payment records will appear here once transactions are processed."
   },

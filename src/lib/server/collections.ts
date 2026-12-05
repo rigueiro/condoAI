@@ -170,6 +170,24 @@ export function createQuota(
   return upsertQuota(email, { ...quota, id });
 }
 
+/** Toggle collection hold on open quotas. Paid quotas ignore the flag. */
+export function setQuotasDisputed(
+  email: string,
+  quotaIds: string[],
+  disputed: boolean,
+): CollectionsState {
+  const idSet = new Set(quotaIds);
+  const current = getCollections(email);
+  const quotas = current.quotas.map((quota) => {
+    if (!idSet.has(quota.id)) return quota;
+    if (quota.status === "paid") {
+      return { ...quota, disputed: false };
+    }
+    return { ...quota, disputed };
+  });
+  return saveCollections(email, { ...current, quotas });
+}
+
 export function deleteQuota(
   email: string,
   quotaId: string,

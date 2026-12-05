@@ -11,6 +11,10 @@
   "bankStatementResultPartial": "Aplicados {imported} créditos; {failed} falharam; {skipped} ignorados.",
   "bankStatementResultFailed": "A importação do extracto falhou ({failed} linhas).",
   "exportReport": "Exportar relatório",
+  "disputedMarked": "Quota em hold de cobrança.",
+  "disputedCleared": "Hold de cobrança removido.",
+  "disputedFailed": "Não foi possível actualizar o hold de cobrança.",
+  "disputedHeld": "Esta quota está em hold — remova a disputa para enviar lembretes.",
   "bulk": {
     "selected": "{count, plural, one {# seleccionado} other {# seleccionados}}",
     "exportSelected": "Exportar seleccionados",
@@ -125,6 +129,7 @@
     "viewReceipt": "Ver recibo",
     "sendReminder": "Enviar lembrete",
     "markDisputed": "Marcar como disputado",
+    "clearDisputed": "Remover hold de cobrança",
     "noResults": "Nenhum pagamento encontrado",
     "emptyHint": "Os registos de pagamento aparecerão aqui após o processamento das transacções."
   },

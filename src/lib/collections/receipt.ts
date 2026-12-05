@@ -35,6 +35,11 @@ export function isQuotaOpen(quota: QuotaPayment): boolean {
   return quotaRemaining(quota) > AMOUNT_EPS;
 }
 
+/** Collection hold — debt remains; chase/reminders pause. */
+export function isQuotaDisputed(quota: QuotaPayment): boolean {
+  return quota.disputed === true;
+}
+
 export function deriveQuotaStatus(
   quota: Pick<QuotaPayment, "amount" | "monthYear"> & {
     paidAmount: number;
@@ -70,6 +75,7 @@ export function withQuotaPaidAmount(
     status,
     paymentDate:
       status === "paid" || status === "partial" ? resolvedDate : null,
+    disputed: status === "paid" ? false : quota.disputed,
   };
 }
 
@@ -205,6 +211,7 @@ export function normalizeQuotaPayment(quota: QuotaPayment): QuotaPayment {
     return {
       ...quota,
       paidAmount: 0,
+      disputed: quota.disputed === true,
       status:
         quota.status === "overdue" || quota.status === "pending"
           ? quota.status
@@ -221,6 +228,7 @@ export function normalizeQuotaPayment(quota: QuotaPayment): QuotaPayment {
     status,
     paymentDate:
       status === "paid" || status === "partial" ? quota.paymentDate : null,
+    disputed: status === "paid" ? false : quota.disputed === true,
   };
 }
 

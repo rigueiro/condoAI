@@ -69,6 +69,7 @@ export {
 } from "./ledger";
 export {
   fifoAllocations,
+  isQuotaDisputed,
   isQuotaOpen,
   openDebitLines,
   quotaPaidAmount,

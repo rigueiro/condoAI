@@ -3,6 +3,7 @@ import {
   createQuota,
   getCollections,
   issueOrdinaryQuotas,
+  setQuotasDisputed,
 } from "@/lib/server/collections";
 import { requireManagerAccess } from "@/lib/server/manager-access";
 import { handleRouteError, jsonError, jsonOk } from "@/lib/server/http";
@@ -34,6 +35,7 @@ export const POST = apiRoute(async function POST(request: Request) {
       paymentDate: body.quota.paymentDate ?? null,
       ownerId: body.quota.ownerId,
       id: body.quota.id,
+      disputed: body.quota.disputed,
     });
     return jsonOk({ state, quotas: state.quotas }, { status: 201 });
   } catch (err) {
@@ -48,7 +50,22 @@ export const PATCH = apiRoute(async function PATCH(request: Request) {
       action?: string;
       condominiumId?: string;
       monthYear?: string;
+      quotaIds?: string[];
+      disputed?: boolean;
     };
+
+    if (body.action === "setDisputed") {
+      if (!Array.isArray(body.quotaIds) || typeof body.disputed !== "boolean") {
+        return jsonError("badRequest");
+      }
+      const state = setQuotasDisputed(
+        workspaceEmail,
+        body.quotaIds,
+        body.disputed,
+      );
+      return jsonOk({ state, quotas: state.quotas });
+    }
+
     if (body.action !== "issueOrdinary" || !body.condominiumId || !body.monthYear) {
       return jsonError("badRequest");
     }
