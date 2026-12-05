@@ -1,6 +1,12 @@
 {
   "title": "Configurar o CondoAI",
   "subtitle": "Alguns passos para preparar o seu primeiro condomínio.",
+  "selfAdmin": {
+    "title": "Configurar a administração de condóminos",
+    "subtitle": "Registe a administração que vai gerir este condomínio.",
+    "orgTitle": "Nomear a administração",
+    "orgSubtitle": "Use o nome da administração do condomínio (não de uma empresa gestora), para recibos e avisos."
+  },
   "steps": {
     "organization": "Organização",
     "condominium": "Condomínio",

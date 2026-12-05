@@ -93,6 +93,8 @@ export function isManagerAccount(email: string): boolean {
   const key = normalizeEmail(email);
   if (key === DEMO_EMAIL) return true;
   const store = readStore();
+  const account = store.accounts[key];
+  if (account?.signupIntent === "portal") return false;
   const portfolio = store.portfolios[key];
   if (portfolio?.organization || (portfolio?.condominiums?.length ?? 0) > 0) {
     return true;
@@ -100,15 +102,24 @@ export function isManagerAccount(email: string): boolean {
   if (isOrgTeamMember(key)) {
     return true;
   }
-  const roleCode = store.accounts[key]?.roleCode;
-  return (
-    roleCode === UserRole.PropertyManager || roleCode === UserRole.SuperAdmin
-  );
+  const roleCode = account?.roleCode;
+  if (roleCode === UserRole.SuperAdmin) return true;
+  if (roleCode === UserRole.PropertyManager) return true;
+  return false;
 }
 
 export function resolveAccessMode(email: string): "manager" | "portal" {
   if (isManagerAccount(email)) return "manager";
   return liveMembershipsForMember(email).length > 0 ? "portal" : "manager";
+}
+
+/** Pending condo invites for an email that has not signed up yet (or portal users). */
+export function pendingInvitesForEmail(email: string): CondoMembership[] {
+  return liveMembershipsForMember(email).filter((m) => m.status === "invited");
+}
+
+export function activateInvitedMemberships(memberEmail: string): CondoMembership[] {
+  return activateAndList(memberEmail);
 }
 
 function saveHostMemberships(

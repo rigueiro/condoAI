@@ -10,3 +10,9 @@ export {
   SESSION_COOKIE,
 } from "./constants";
 export { isValidEmail, resolveAuthErrorMessage } from "./validation";
+export {
+  SIGNUP_INTENTS,
+  isSignupIntent,
+  postSignupPath,
+  type SignupIntent,
+} from "./signup-intent";

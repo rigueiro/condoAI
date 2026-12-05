@@ -19,5 +19,30 @@
   "signingUpButton": "Creating account...",
   "haveAccount": "Already have an account?",
   "signInLink": "Sign in",
-  "footer": "© {year} CondoAI. All rights reserved."
+  "footer": "© {year} CondoAI. All rights reserved.",
+  "intentLegend": "How will you use CondoAI?",
+  "intentRequired": "Choose how you will use CondoAI.",
+  "intentPortalNeedsInvite": "Portal access requires an invitation from your administrator.",
+  "inviteBannerTitle": "You have been invited to a condominium",
+  "inviteBannerItem": "{condo} · {role}",
+  "inviteRoles": {
+    "BOARD_MEMBER": "Board member",
+    "RESIDENT": "Owner / resident",
+    "TENANT": "Tenant",
+    "STAFF": "Building staff"
+  },
+  "intents": {
+    "professional": {
+      "title": "Professional management company",
+      "description": "Manage one or more condominiums as a property manager."
+    },
+    "selfAdmin": {
+      "title": "Self-administered condominium",
+      "description": "Owners administering their own building in CondoAI."
+    },
+    "portal": {
+      "title": "Owner / resident portal",
+      "description": "Accept an invitation to view your building (requires a pending invite)."
+    }
+  }
 }

@@ -1,6 +1,11 @@
 "use client";
 
-import React, { ChangeEvent, FormEvent, useState } from "react";
+import React, {
+  ChangeEvent,
+  FormEvent,
+  useEffect,
+  useState,
+} from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import {
@@ -13,6 +18,11 @@ import {
   AuthTextLink,
 } from "@/components/auth";
 import Icon from "@/components/icon";
+import { apiFetch } from "@/lib/api/client";
+import {
+  isSignupIntent,
+  type SignupIntent,
+} from "@/lib/auth/signup-intent";
 import {
   MIN_PASSWORD_LENGTH,
   isValidEmail,
@@ -26,13 +36,22 @@ type Errors = {
   email?: string;
   password?: string;
   confirmPassword?: string;
+  intent?: string;
   general?: string;
+};
+
+type InvitePreview = {
+  role: string;
+  condominiumId: string;
+  condominiumName: string;
+  hostEmail: string;
 };
 
 const SIGNUP_ERROR_KEYS = [
   "emailAlreadyRegistered",
   "signupFailed",
   "passwordTooShort",
+  "inviteRequired",
 ] as const;
 
 function Signup() {
@@ -48,8 +67,43 @@ function Signup() {
     password: "",
     confirmPassword: "",
   });
+  const [intent, setIntent] = useState<SignupIntent>("professional");
+  const [intentTouched, setIntentTouched] = useState(false);
+  const [invites, setInvites] = useState<InvitePreview[]>([]);
   const [errors, setErrors] = useState<Errors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const hasInvites = invites.length > 0;
+
+  useEffect(() => {
+    const email = formData.email.trim();
+    if (!isValidEmail(email)) {
+      setInvites([]);
+      if (!intentTouched) setIntent("professional");
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        try {
+          const data = await apiFetch<{ invites: InvitePreview[] }>(
+            `/api/auth/signup-preview?email=${encodeURIComponent(email)}`,
+          );
+          if (cancelled) return;
+          setInvites(data.invites);
+          if (!intentTouched) {
+            setIntent(data.invites.length > 0 ? "portal" : "professional");
+          }
+        } catch {
+          if (!cancelled) setInvites([]);
+        }
+      })();
+    }, 350);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [formData.email, intentTouched]);
 
   const clearFieldError = (name: string) => {
     if (errors[name as keyof Errors]) {
@@ -88,6 +142,12 @@ function Signup() {
       next.confirmPassword = t("noMatch");
     }
 
+    if (!isSignupIntent(intent)) {
+      next.intent = t("intentRequired");
+    } else if (intent === "portal" && !hasInvites) {
+      next.intent = t("intentPortalNeedsInvite");
+    }
+
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -98,8 +158,13 @@ function Signup() {
 
     setIsSubmitting(true);
     try {
-      await signup(formData.name, formData.email, formData.password);
-      router.push("/onboarding");
+      const result = await signup(
+        formData.name,
+        formData.email,
+        formData.password,
+        { intent },
+      );
+      router.push(result.redirectTo);
     } catch (error) {
       const messageKey =
         error instanceof Error ? error.message : "signupFailed";
@@ -180,6 +245,73 @@ function Signup() {
           placeholder={t("emailPlaceholder")}
           disabled={isSubmitting}
         />
+
+        {hasInvites ? (
+          <div className="rounded-lg border border-primary/20 bg-primary-50 px-4 py-3 text-sm text-text-primary">
+            <p className="font-medium">{t("inviteBannerTitle")}</p>
+            <ul className="mt-2 space-y-1 text-text-secondary">
+              {invites.map((invite) => (
+                <li key={`${invite.condominiumId}:${invite.role}`}>
+                  {t("inviteBannerItem", {
+                    condo: invite.condominiumName,
+                    role: t(`inviteRoles.${invite.role}`),
+                  })}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        <fieldset className="space-y-3">
+          <legend className="text-sm font-medium text-text-primary">
+            {t("intentLegend")}
+          </legend>
+          {(
+            [
+              "professional",
+              "selfAdmin",
+              "portal",
+            ] as const satisfies SignupIntent[]
+          ).map((value) => {
+            const disabled =
+              isSubmitting || (value === "portal" && !hasInvites);
+            return (
+              <label
+                key={value}
+                className={`flex cursor-pointer gap-3 rounded-lg border px-3 py-3 text-sm ${
+                  intent === value
+                    ? "border-primary bg-primary-50"
+                    : "border-border-medium"
+                } ${disabled ? "opacity-60" : ""}`}
+              >
+                <input
+                  type="radio"
+                  name="intent"
+                  value={value}
+                  checked={intent === value}
+                  disabled={disabled}
+                  onChange={() => {
+                    setIntentTouched(true);
+                    setIntent(value);
+                    clearFieldError("intent");
+                  }}
+                  className="mt-0.5"
+                />
+                <span>
+                  <span className="block font-medium text-text-primary">
+                    {t(`intents.${value}.title`)}
+                  </span>
+                  <span className="mt-0.5 block text-text-secondary">
+                    {t(`intents.${value}.description`)}
+                  </span>
+                </span>
+              </label>
+            );
+          })}
+          {errors.intent ? (
+            <p className="text-sm text-error">{errors.intent}</p>
+          ) : null}
+        </fieldset>
 
         <AuthPasswordField
           id="password"

@@ -71,21 +71,33 @@ export function AuthProvider({ children }: AuthProviderProps) {
       name: string,
       email: string,
       password: string,
-      options?: { rememberMe?: boolean },
-    ): Promise<void> => {
+      options?: {
+        rememberMe?: boolean;
+        intent?: "professional" | "selfAdmin" | "portal";
+      },
+    ): Promise<{ redirectTo: string }> => {
       setIsLoading(true);
       setError(null);
       try {
-        const data = await apiFetch<{ user: User }>("/api/auth/signup", {
+        const data = await apiFetch<{
+          user: User;
+          redirectTo?: string;
+        }>("/api/auth/signup", {
           method: "POST",
           body: JSON.stringify({
             name,
             email,
             password,
             rememberMe: options?.rememberMe ?? true,
+            intent: options?.intent,
           }),
         });
         setUser(data.user);
+        return {
+          redirectTo: data.redirectTo?.startsWith("/")
+            ? data.redirectTo
+            : "/onboarding",
+        };
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : "signupFailed";
         setError(message);

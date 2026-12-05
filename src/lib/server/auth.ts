@@ -19,12 +19,23 @@ import {
   passwordMatches,
 } from "./password";
 import {
+  isSignupIntent,
+  primaryInviteRole,
+  roleCodeForSignupIntent,
+  roleLabelForCode,
+  type SignupIntent,
+} from "@/lib/auth/signup-intent";
+import {
   ensurePartnerManagerAccount,
   ensurePortalDemoAccounts,
   PARTNER_MANAGER_EMAIL,
   PORTAL_DEMO_BOARD_EMAIL,
   PORTAL_DEMO_OWNER_EMAIL,
 } from "./demo";
+import {
+  activateInvitedMemberships,
+  pendingInvitesForEmail,
+} from "./memberships";
 
 const RESET_TTL_MS = 60 * 60 * 1000;
 
@@ -128,10 +139,37 @@ export function loginUser(
   return resolveUser(email);
 }
 
+export function resolveSignupIntent(
+  email: string,
+  requested: unknown,
+): { intent: SignupIntent; inviteRoles: ReturnType<typeof pendingInvitesForEmail> } {
+  const invites = pendingInvitesForEmail(email);
+  const hasInvites = invites.length > 0;
+  const parsed = isSignupIntent(requested) ? requested : null;
+
+  if (parsed === "portal") {
+    if (!hasInvites) throw new Error("inviteRequired");
+    return { intent: "portal", inviteRoles: invites };
+  }
+
+  // Invited emails may still choose a manager workspace explicitly.
+  if (parsed === "professional" || parsed === "selfAdmin") {
+    return { intent: parsed, inviteRoles: invites };
+  }
+
+  // No intent sent: prefer portal when invites exist.
+  if (hasInvites) {
+    return { intent: "portal", inviteRoles: invites };
+  }
+
+  return { intent: "professional", inviteRoles: invites };
+}
+
 export function registerAccount(
   name: string,
   email: string,
   password: string,
+  intentInput?: unknown,
 ): User {
   const key = normalizeEmail(email);
   if (isDemoEmail(key) || key === PARTNER_MANAGER_EMAIL) {
@@ -142,19 +180,33 @@ export function registerAccount(
   if (store.accounts[key]) {
     throw new Error("emailAlreadyRegistered");
   }
+
+  const { intent, inviteRoles } = resolveSignupIntent(key, intentInput);
+  const inviteRole =
+    intent === "portal"
+      ? primaryInviteRole(inviteRoles.map((row) => row.role))
+      : null;
+  const roleCode = roleCodeForSignupIntent(intent, inviteRole);
+
   const account: StoredAccount = {
     id: crypto.randomUUID(),
     email: key,
     name: name.trim(),
     password: hashPassword(password),
-    role: "Property Manager",
-    roleCode: UserRole.PropertyManager,
+    role: roleLabelForCode(roleCode),
+    roleCode,
+    signupIntent: intent,
     avatar: null,
     phone: null,
   };
   updateStore((s) => {
     s.accounts[key] = account;
   });
+
+  if (intent === "portal" || inviteRoles.length > 0) {
+    activateInvitedMemberships(key);
+  }
+
   return accountToUser(account);
 }
 

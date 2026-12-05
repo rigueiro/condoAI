@@ -17,8 +17,11 @@ export interface AuthContextValue {
     name: string,
     email: string,
     password: string,
-    options?: { rememberMe?: boolean },
-  ) => Promise<void>;
+    options?: {
+      rememberMe?: boolean;
+      intent?: "professional" | "selfAdmin" | "portal";
+    },
+  ) => Promise<{ redirectTo: string }>;
   logout: () => Promise<void>;
   updateUser: (updates: Partial<User>) => Promise<User>;
   requestPasswordReset: (email: string) => Promise<void>;

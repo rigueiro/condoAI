@@ -3,12 +3,14 @@
 import React, {
   ChangeEvent,
   FormEvent,
+  Suspense,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/i18n/navigation";
 import {
   AuthAlert,
@@ -43,6 +45,8 @@ type CondoErrors = {
 
 function OnboardingPage() {
   const t = useTranslations("onboarding");
+  const searchParams = useSearchParams();
+  const selfAdmin = searchParams.get("intent") === "selfAdmin";
   const router = useRouter();
   const { user, isLoading: authLoading } = useAuth();
   const isAuthenticated = useIsAuthenticated();
@@ -277,13 +281,13 @@ function OnboardingPage() {
       wide
       footer={
         <p className="text-center text-sm text-text-secondary mt-6">
-          {t("subtitle")}
+          {selfAdmin ? t("selfAdmin.subtitle") : t("subtitle")}
         </p>
       }
     >
       <div className="mb-8">
         <h1 className="text-3xl font-semibold tracking-tight text-text-primary text-center mb-6">
-          {t("title")}
+          {selfAdmin ? t("selfAdmin.title") : t("title")}
         </h1>
         <div className="flex items-center justify-between gap-2">
           {stepLabels.map((label, index) => {
@@ -318,9 +322,11 @@ function OnboardingPage() {
         <form onSubmit={submitOrg} className="space-y-4">
           <div className="mb-2">
             <h2 className="text-lg font-semibold text-text-primary">
-              {t("org.title")}
+              {selfAdmin ? t("selfAdmin.orgTitle") : t("org.title")}
             </h2>
-            <p className="text-sm text-text-secondary">{t("org.subtitle")}</p>
+            <p className="text-sm text-text-secondary">
+              {selfAdmin ? t("selfAdmin.orgSubtitle") : t("org.subtitle")}
+            </p>
           </div>
           <Field
             label={t("org.name")}
@@ -692,4 +698,16 @@ function Field({
   );
 }
 
-export default OnboardingPage;
+export default function OnboardingPageEntry() {
+  return (
+    <Suspense
+      fallback={
+        <AuthShell>
+          <div className="h-40 animate-pulse rounded-lg bg-secondary-100" />
+        </AuthShell>
+      }
+    >
+      <OnboardingPage />
+    </Suspense>
+  );
+}

@@ -1,6 +1,12 @@
 {
   "title": "Set up CondoAI",
   "subtitle": "A few steps to get your first condomínio ready.",
+  "selfAdmin": {
+    "title": "Set up owner administration",
+    "subtitle": "Register the administration that will run this condominium.",
+    "orgTitle": "Name the administration",
+    "orgSubtitle": "Use the condominium administration name (not a management company), for receipts and notices."
+  },
   "steps": {
     "organization": "Organization",
     "condominium": "Condomínio",

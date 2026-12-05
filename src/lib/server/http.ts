@@ -104,6 +104,7 @@ const ERROR_STATUS: Record<string, number> = {
   handoffPending: 409,
   targetHostNotFound: 404,
   cannotHandoffToSelf: 400,
+  inviteRequired: 400,
 };
 
 export function handleRouteError(err: unknown): NextResponse {

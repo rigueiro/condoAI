@@ -28,6 +28,11 @@ export interface StoredAccount {
   password: string;
   role: string;
   roleCode?: UserRole;
+  /**
+   * Why the account was created. Portal accounts must not be treated as
+   * empty Property Manager workspaces. Manager intents share PropertyManager.
+   */
+  signupIntent?: "professional" | "selfAdmin" | "portal";
   avatar?: string | null;
   phone?: string | null;
 }

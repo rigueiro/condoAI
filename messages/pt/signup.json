@@ -2,22 +2,47 @@
   "brand": "CondoAI",
   "creatingAccount": "Crie a sua conta",
   "nameLabel": "Nome completo",
-  "namePlaceholder": "Introduza o seu nome completo",
+  "namePlaceholder": "Indique o seu nome completo",
   "nameRequired": "O nome é obrigatório",
-  "emailLabel": "Endereço de email",
-  "emailPlaceholder": "Introduza o seu email",
-  "emailRequired": "Email obrigatório",
-  "emailInvalid": "Introduza um endereço de email válido",
-  "passwordLabel": "Senha",
+  "emailLabel": "Email",
+  "emailPlaceholder": "Indique o seu email",
+  "emailRequired": "O email é obrigatório",
+  "emailInvalid": "Indique um email válido",
+  "passwordLabel": "Palavra-passe",
   "passwordPlaceholder": "Pelo menos {min} caracteres",
-  "passwordRequired": "A senha é obrigatória",
-  "passwordMinLength": "A senha deve ter pelo menos {min} caracteres",
-  "confirmPasswordLabel": "Confirmar senha",
-  "confirmRequired": "Confirme a sua senha",
-  "noMatch": "As senhas não coincidem",
+  "passwordRequired": "A palavra-passe é obrigatória",
+  "passwordMinLength": "A palavra-passe deve ter pelo menos {min} caracteres",
+  "confirmPasswordLabel": "Confirmar palavra-passe",
+  "confirmRequired": "Confirme a palavra-passe",
+  "noMatch": "As palavras-passe não coincidem",
   "signUpButton": "Criar conta",
   "signingUpButton": "A criar conta...",
-  "haveAccount": "Já tem uma conta?",
-  "signInLink": "Entrar",
-  "footer": "© {year} CondoAI. Todos os direitos reservados."
+  "haveAccount": "Já tem conta?",
+  "signInLink": "Iniciar sessão",
+  "footer": "© {year} CondoAI. Todos os direitos reservados.",
+  "intentLegend": "Como vai usar o CondoAI?",
+  "intentRequired": "Escolha como vai usar o CondoAI.",
+  "intentPortalNeedsInvite": "O portal exige um convite do administrador.",
+  "inviteBannerTitle": "Foi convidado para um condomínio",
+  "inviteBannerItem": "{condo} · {role}",
+  "inviteRoles": {
+    "BOARD_MEMBER": "Membro da administração",
+    "RESIDENT": "Proprietário / residente",
+    "TENANT": "Inquilino",
+    "STAFF": "Pessoal do edifício"
+  },
+  "intents": {
+    "professional": {
+      "title": "Empresa de gestão profissional",
+      "description": "Gerir um ou mais condomínios como administrador."
+    },
+    "selfAdmin": {
+      "title": "Autogestão do condomínio",
+      "description": "Condóminos a administrar o próprio edifício no CondoAI."
+    },
+    "portal": {
+      "title": "Portal de proprietário / residente",
+      "description": "Aceitar um convite para ver o seu edifício (requer convite pendente)."
+    }
+  }
 }
