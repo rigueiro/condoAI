@@ -120,7 +120,7 @@ function PaymentHistoryTable({
     });
   };
 
-  const getStatusBadge = (status: MockPayment["status"]) => {
+  const getStatusBadge = (payment: MockPayment) => {
     const statusConfig: Record<
       MockPayment["status"],
       { color: string; bg: string; label: string; icon: string }
@@ -140,7 +140,7 @@ function PaymentHistoryTable({
       failed: {
         color: "text-error",
         bg: "bg-error-100",
-        label: tStatus("failed"),
+        label: tStatus("overdue"),
         icon: "XCircle",
       },
       disputed: {
@@ -151,7 +151,10 @@ function PaymentHistoryTable({
       },
     };
 
-    const config = statusConfig[status] || statusConfig.pending;
+    const config =
+      payment.quotaStatus === "overdue"
+        ? statusConfig.failed
+        : statusConfig[payment.status] || statusConfig.pending;
 
     return (
       <span
@@ -187,14 +190,9 @@ function PaymentHistoryTable({
             {t("title")}
           </h2>
           {selectedPayments.size > 0 && (
-            <div className="flex items-center space-x-2">
-              <span className="text-sm text-text-secondary">
-                {t("selected", { count: selectedPayments.size })}
-              </span>
-              <button className="text-sm text-primary hover:text-primary-600 font-medium">
-                {t("exportSelected")}
-              </button>
-            </div>
+            <span className="text-sm text-text-secondary">
+              {t("selected", { count: selectedPayments.size })}
+            </span>
           )}
         </div>
       </div>
@@ -318,7 +316,7 @@ function PaymentHistoryTable({
                     </span>
                   </div>
                 </td>
-                <td className="px-6 py-4">{getStatusBadge(payment.status)}</td>
+                <td className="px-6 py-4">{getStatusBadge(payment)}</td>
                 <td className="px-6 py-4">
                   <div className="flex items-center space-x-2">
                     <button
@@ -398,7 +396,7 @@ function PaymentHistoryTable({
                       {translateMethod(payment.paymentMethod)}
                     </span>
                   </div>
-                  {getStatusBadge(payment.status)}
+                  {getStatusBadge(payment)}
                 </div>
 
                 <div className="flex items-center justify-between">

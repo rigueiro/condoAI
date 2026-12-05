@@ -6,9 +6,12 @@ import { useTranslations } from "next-intl";
 import CollectionSummary from "./components/collection-summary";
 import PaymentHistoryTable from "./components/payment-history-table";
 import PaymentFilters from "./components/payment-filters";
-import RecordPaymentModal from "./components/record-payment-modal";
+import RecordPaymentModal, {
+  type RecordPaymentInitialValues,
+} from "./components/record-payment-modal";
 import BulkImportModal from "./components/bulk-import-modal";
 import BankStatementModal from "./components/bank-statement-modal";
+import BulkCollectionBar from "./components/bulk-collection-bar";
 
 const CollectionAnalytics = dynamic(
   () => import("./components/collection-analytics"),
@@ -24,12 +27,16 @@ import Breadcrumb from "@/components/ui/breadcrumb";
 import Button from "@/components/ui/button";
 import Toast, { type ToastTone } from "@/components/ui/toast";
 import {
+  isEscalationEligible,
   useCollections,
   useReminderCopy,
   type AccountReceipt,
+  type ContactAttempt,
   type PaymentRow,
   type RecordPaymentInput,
+  type SendResult,
 } from "@/lib/collections";
+import { quotaDueDate } from "@/lib/collections/ledger";
 import {
   buildCollectionFromPortfolio,
   useActiveCondominium,
@@ -40,6 +47,26 @@ import type { IssueOrdinaryInput } from "@/lib/collections/quota-run";
 import MonthlyQuotaModal from "./components/monthly-quota-modal";
 import { buildMockCollectionSummary } from "@/fixtures/views";
 import ReceiptModal from "@/app/[locale]/owners-management/components/receipt-modal";
+
+function overdueDayCount(dueDate: string): number {
+  const due = new Date(`${dueDate}T00:00:00`);
+  const now = new Date();
+  const startOfNow = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.max(
+    0,
+    Math.round((startOfNow.getTime() - due.getTime()) / (1000 * 60 * 60 * 24)),
+  );
+}
+
+function isOpenQuota(payment: PaymentRow): boolean {
+  return (
+    payment.quotaStatus === "overdue" ||
+    payment.quotaStatus === "pending" ||
+    payment.quotaStatus === "partial" ||
+    payment.status === "pending" ||
+    payment.status === "failed"
+  );
+}
 
 interface Filters {
   dateRange: { start: string; end: string };
@@ -60,18 +87,25 @@ function PaymentTracking() {
   const {
     payments: paymentHistory,
     quotas,
+    remindedIds,
+    contactAttempts,
     recordPayment,
     issueOrdinaryMonth,
     sendReminders,
+    escalateOverdue,
     receiptForQuota,
   } = useCollections();
 
   const [isRecordPaymentModalOpen, setIsRecordPaymentModalOpen] =
     useState(false);
+  const [recordInitial, setRecordInitial] =
+    useState<RecordPaymentInitialValues | null>(null);
+  const [recordQuotaId, setRecordQuotaId] = useState<string | null>(null);
   const [isQuotaRunOpen, setIsQuotaRunOpen] = useState(false);
   const [isBulkImportModalOpen, setIsBulkImportModalOpen] = useState(false);
   const [isBankStatementOpen, setIsBankStatementOpen] = useState(false);
   const [selectedPayments, setSelectedPayments] = useState<number[]>([]);
+  const [bulkBusy, setBulkBusy] = useState(false);
   const [viewingReceipt, setViewingReceipt] = useState<AccountReceipt | null>(
     null,
   );
@@ -87,6 +121,14 @@ function PaymentTracking() {
     amountRange: { min: "", max: "" },
     searchTerm: "",
   });
+
+  const attemptById = useMemo(() => {
+    const map = new Map<string, ContactAttempt>();
+    for (const attempt of contactAttempts) {
+      map.set(attempt.quotaId, attempt);
+    }
+    return map;
+  }, [contactAttempts]);
 
   const receiptParty = useMemo(() => {
     if (!viewingReceipt) return { ownerName: "", property: undefined, unit: undefined };
@@ -107,8 +149,34 @@ function PaymentTracking() {
       : buildCollectionFromPortfolio(portfolio, quotas);
   }, [isDemo, portfolio, quotas]);
 
+  const openRecordModal = (payment?: PaymentRow) => {
+    if (payment) {
+      setRecordQuotaId(payment.quotaId);
+      setRecordInitial({
+        ownerId: payment.ownerId,
+        amount: payment.amount,
+        notes: payment.monthYear
+          ? tDash("recordNotes", { month: payment.monthYear })
+          : undefined,
+      });
+    } else {
+      setRecordQuotaId(null);
+      setRecordInitial(null);
+    }
+    setIsRecordPaymentModalOpen(true);
+  };
+
+  const closeRecordModal = () => {
+    setIsRecordPaymentModalOpen(false);
+    setRecordInitial(null);
+    setRecordQuotaId(null);
+  };
+
   const handleRecordPayment = async (paymentData: RecordPaymentInput) => {
-    const result = await recordPayment(paymentData);
+    const result = await recordPayment({
+      ...paymentData,
+      quotaId: recordQuotaId ?? paymentData.quotaId,
+    });
     const ownerName =
       paymentHistory.find((p) => p.ownerId === paymentData.ownerId)
         ?.ownerName ??
@@ -120,8 +188,44 @@ function PaymentTracking() {
         : tDash("paymentRecordedGeneric"),
       tone: "success",
     });
-    setIsRecordPaymentModalOpen(false);
+    closeRecordModal();
+    setSelectedPayments([]);
     if (result?.receipt) setViewingReceipt(result.receipt);
+  };
+
+  const flashForSendResult = (
+    result: SendResult,
+    kind: "reminder" | "escalation",
+  ) => {
+    if (!result.sent) {
+      setFlash({
+        message:
+          result.reason === "already-contacted"
+            ? tDash("alreadyContacted")
+            : tDash("reminderNoContact"),
+        tone: "warning",
+      });
+      return;
+    }
+    const channel =
+      result.channel === "sms" ? tDash("channel.sms") : tDash("channel.email");
+    if (kind === "escalation") {
+      setFlash({
+        message:
+          result.count === 1
+            ? tDash("escalationSentOne", { channel })
+            : tDash("escalationSentMany", { count: result.count, channel }),
+        tone: "success",
+      });
+      return;
+    }
+    setFlash({
+      message:
+        result.count === 1
+          ? tDash("reminderSentOne", { channel })
+          : tDash("reminderSentMany", { count: result.count, channel }),
+      tone: "success",
+    });
   };
 
   const handleBulkImported = (result: {
@@ -206,6 +310,38 @@ function PaymentTracking() {
     [selectedPayments],
   );
 
+  const selectedRows = useMemo(
+    () => filteredPayments.filter((p) => selectedPaymentIds.has(p.id)),
+    [filteredPayments, selectedPaymentIds],
+  );
+
+  const selectedOpenRows = useMemo(
+    () => selectedRows.filter(isOpenQuota),
+    [selectedRows],
+  );
+
+  const bulkReminderIds = useMemo(
+    () =>
+      selectedOpenRows
+        .filter((p) => !remindedIds.has(p.quotaId))
+        .map((p) => p.quotaId),
+    [selectedOpenRows, remindedIds],
+  );
+
+  const bulkEscalationIds = useMemo(
+    () =>
+      selectedOpenRows
+        .filter((p) => {
+          const due = p.monthYear ? quotaDueDate(p.monthYear) : p.date;
+          return isEscalationEligible(
+            attemptById.get(p.quotaId),
+            overdueDayCount(due),
+          );
+        })
+        .map((p) => p.quotaId),
+    [selectedOpenRows, attemptById],
+  );
+
   const handlePaymentSelect = (paymentId: number, isSelected: boolean) => {
     setSelectedPayments((prev) =>
       isSelected ? [...prev, paymentId] : prev.filter((id) => id !== paymentId),
@@ -219,27 +355,40 @@ function PaymentTracking() {
   };
 
   const handleSendReminder = (payment: PaymentRow) => {
-    if (payment.quotaStatus !== "overdue" && payment.quotaStatus !== "pending") {
+    if (
+      payment.quotaStatus !== "overdue" &&
+      payment.quotaStatus !== "pending" &&
+      payment.quotaStatus !== "partial"
+    ) {
       setFlash({ message: tDash("reminderNoContact"), tone: "warning" });
       return;
     }
-    const result = sendReminders([payment.quotaId], reminderCopy);
-    if (!result.sent) {
-      setFlash({
-        message:
-          result.reason === "already-contacted"
-            ? tDash("alreadyContacted")
-            : tDash("reminderNoContact"),
-        tone: "warning",
-      });
-      return;
-    }
-    const channel =
-      result.channel === "sms" ? tDash("channel.sms") : tDash("channel.email");
-    setFlash({
-      message: tDash("reminderSentOne", { channel }),
-      tone: "success",
-    });
+    flashForSendResult(sendReminders([payment.quotaId], reminderCopy), "reminder");
+  };
+
+  const handleBulkRemind = async () => {
+    if (bulkReminderIds.length === 0 || bulkBusy) return;
+    setBulkBusy(true);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    flashForSendResult(sendReminders(bulkReminderIds, reminderCopy), "reminder");
+    setBulkBusy(false);
+  };
+
+  const handleBulkEscalate = async () => {
+    if (bulkEscalationIds.length === 0 || bulkBusy) return;
+    setBulkBusy(true);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    flashForSendResult(
+      escalateOverdue(bulkEscalationIds, reminderCopy),
+      "escalation",
+    );
+    setBulkBusy(false);
+  };
+
+  const handleBulkRecord = () => {
+    const payment = selectedOpenRows[0];
+    if (!payment || selectedOpenRows.length !== 1) return;
+    openRecordModal(payment);
   };
 
   const handleIssueOrdinary = async (input: IssueOrdinaryInput) => {
@@ -318,7 +467,7 @@ function PaymentTracking() {
               </Button>
               <Button
                 iconName="Plus"
-                onClick={() => setIsRecordPaymentModalOpen(true)}
+                onClick={() => openRecordModal()}
                 className="w-full sm:w-auto text-white"
               >
                 {t("recordPayment")}
@@ -334,6 +483,20 @@ function PaymentTracking() {
                 filters={filters}
                 onFiltersChange={setFilters}
               />
+
+              {selectedPayments.length > 0 && (
+                <BulkCollectionBar
+                  selectedCount={selectedPayments.length}
+                  reminderCount={bulkReminderIds.length}
+                  escalationCount={bulkEscalationIds.length}
+                  canRecord={selectedOpenRows.length === 1}
+                  isBusy={bulkBusy}
+                  onRemind={() => void handleBulkRemind()}
+                  onEscalate={() => void handleBulkEscalate()}
+                  onRecord={handleBulkRecord}
+                  onClear={() => setSelectedPayments([])}
+                />
+              )}
 
               <PaymentHistoryTable
                 payments={filteredPayments}
@@ -382,8 +545,9 @@ function PaymentTracking() {
 
         <RecordPaymentModal
           isOpen={isRecordPaymentModalOpen}
-          onClose={() => setIsRecordPaymentModalOpen(false)}
+          onClose={closeRecordModal}
           onSubmit={handleRecordPayment}
+          initialValues={recordInitial}
         />
 
         <BulkImportModal

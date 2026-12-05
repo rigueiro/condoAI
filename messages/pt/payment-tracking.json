@@ -11,6 +11,15 @@
   "bankStatementResultPartial": "Aplicados {imported} créditos; {failed} falharam; {skipped} ignorados.",
   "bankStatementResultFailed": "A importação do extracto falhou ({failed} linhas).",
   "exportReport": "Exportar relatório",
+  "bulk": {
+    "selected": "{count, plural, one {# seleccionado} other {# seleccionados}}",
+    "sendReminders": "Enviar lembretes",
+    "sendRemindersCount": "Lembrar ({count})",
+    "escalate": "Escalar",
+    "escalateCount": "Escalar ({count})",
+    "recordPayment": "Registar pagamento",
+    "clear": "Limpar"
+  },
   "quotaRun": {
     "issue": "Emitir quotas do mês",
     "modalTitle": "Emitir quotas mensais",

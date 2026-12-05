@@ -72,7 +72,7 @@ function PaymentFilters({
     { value: "", label: t("allStatuses") },
     { value: "completed", label: tStatus("completed") },
     { value: "pending", label: tStatus("pending") },
-    { value: "failed", label: tStatus("failed") },
+    { value: "failed", label: tStatus("overdue") },
     { value: "disputed", label: tStatus("disputed") },
   ];
 
@@ -249,7 +249,7 @@ function PaymentFilters({
                   {t("showPendingOnly")}
                 </button>
                 <button
-                  onClick={() => handleFilterChange("status", "overdue")}
+                  onClick={() => handleFilterChange("status", "failed")}
                   className="w-full text-left px-3 py-2 text-sm bg-error-50 text-error-700 rounded-lg hover:bg-error-100 transition-smooth"
                 >
                   <Icon name="AlertCircle" size={14} className="inline mr-2" />
