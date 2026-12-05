@@ -12,6 +12,7 @@ import RecordPaymentModal, {
 import BulkImportModal from "./components/bulk-import-modal";
 import BankStatementModal from "./components/bank-statement-modal";
 import BulkCollectionBar from "./components/bulk-collection-bar";
+import { useExportPayments } from "./components/use-export-payments";
 
 const CollectionAnalytics = dynamic(
   () => import("./components/collection-analytics"),
@@ -84,6 +85,7 @@ function PaymentTracking() {
   const { activeId } = useActiveCondominium();
   const { budgets } = useFinance();
   const reminderCopy = useReminderCopy();
+  const exportPayments = useExportPayments();
   const {
     payments: paymentHistory,
     quotas,
@@ -391,6 +393,18 @@ function PaymentTracking() {
     openRecordModal(payment);
   };
 
+  const handleExportPayments = (payments: PaymentRow[], filename: string) => {
+    if (payments.length === 0) {
+      setFlash({ message: t("export.empty"), tone: "warning" });
+      return;
+    }
+    exportPayments(payments, filename);
+    setFlash({
+      message: t("export.done", { count: payments.length }),
+      tone: "success",
+    });
+  };
+
   const handleIssueOrdinary = async (input: IssueOrdinaryInput) => {
     const result = await issueOrdinaryMonth(input);
     if (result.ok) {
@@ -460,7 +474,12 @@ function PaymentTracking() {
               <Button
                 variant="outline"
                 iconName="Download"
-                onClick={() => console.log("Exporting payment report...")}
+                onClick={() =>
+                  handleExportPayments(
+                    filteredPayments,
+                    "payments-report.csv",
+                  )
+                }
                 className="w-full sm:w-auto"
               >
                 {t("exportReport")}
@@ -494,6 +513,12 @@ function PaymentTracking() {
                   onRemind={() => void handleBulkRemind()}
                   onEscalate={() => void handleBulkEscalate()}
                   onRecord={handleBulkRecord}
+                  onExport={() =>
+                    handleExportPayments(
+                      selectedRows,
+                      "payments-selected.csv",
+                    )
+                  }
                   onClear={() => setSelectedPayments([])}
                 />
               )}

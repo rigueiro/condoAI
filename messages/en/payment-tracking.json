@@ -13,12 +13,29 @@
   "exportReport": "Export Report",
   "bulk": {
     "selected": "{count, plural, one {# selected} other {# selected}}",
+    "exportSelected": "Export selected",
     "sendReminders": "Send reminders",
     "sendRemindersCount": "Remind ({count})",
     "escalate": "Escalate",
     "escalateCount": "Escalate ({count})",
     "recordPayment": "Record payment",
     "clear": "Clear"
+  },
+  "export": {
+    "empty": "Nothing to export with the current filters.",
+    "done": "Exported {count, plural, one {# payment} other {# payments}}.",
+    "csvHeaders": {
+      "date": "Date",
+      "owner": "Owner",
+      "property": "Property",
+      "unit": "Unit",
+      "amount": "Amount",
+      "method": "Payment method",
+      "status": "Status",
+      "receipt": "Receipt",
+      "month": "Month",
+      "quotaId": "Quota ID"
+    }
   },
   "quotaRun": {
     "issue": "Issue monthly quotas",

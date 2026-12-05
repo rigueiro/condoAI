@@ -13,12 +13,29 @@
   "exportReport": "Exportar relatório",
   "bulk": {
     "selected": "{count, plural, one {# seleccionado} other {# seleccionados}}",
+    "exportSelected": "Exportar seleccionados",
     "sendReminders": "Enviar lembretes",
     "sendRemindersCount": "Lembrar ({count})",
     "escalate": "Escalar",
     "escalateCount": "Escalar ({count})",
     "recordPayment": "Registar pagamento",
     "clear": "Limpar"
+  },
+  "export": {
+    "empty": "Nada para exportar com os filtros actuais.",
+    "done": "Exportados {count, plural, one {# pagamento} other {# pagamentos}}.",
+    "csvHeaders": {
+      "date": "Data",
+      "owner": "Proprietário",
+      "property": "Condomínio",
+      "unit": "Fração",
+      "amount": "Valor",
+      "method": "Método de pagamento",
+      "status": "Estado",
+      "receipt": "Recibo",
+      "month": "Mês",
+      "quotaId": "ID da quota"
+    }
   },
   "quotaRun": {
     "issue": "Emitir quotas do mês",

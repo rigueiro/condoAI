@@ -14,6 +14,7 @@ type Props = {
   onRemind: () => void;
   onEscalate: () => void;
   onRecord: () => void;
+  onExport: () => void;
   onClear: () => void;
 };
 
@@ -26,6 +27,7 @@ function BulkCollectionBar({
   onRemind,
   onEscalate,
   onRecord,
+  onExport,
   onClear,
 }: Props) {
   const t = useTranslations("paymentTracking.bulk");
@@ -42,6 +44,15 @@ function BulkCollectionBar({
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          iconName="Download"
+          disabled={isBusy || selectedCount === 0}
+          onClick={onExport}
+        >
+          {t("exportSelected")}
+        </Button>
         <Button
           variant="outline"
           size="sm"
