@@ -1,0 +1,549 @@
+"use client";
+
+import React, { useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { useFormatCurrency } from "@/hooks/use-format-currency";
+import Button from "@/components/ui/button";
+import Icon from "@/components/icon";
+import Select from "@/components/ui/select";
+import { useUser } from "@/lib/auth";
+import { usePortfolio } from "@/lib/portfolio";
+import { useCollections } from "@/lib/collections";
+import { EMPTY_COLLECTIONS } from "@/lib/collections/types";
+import {
+  bankMatchToPayment,
+  detectBankStatementFormat,
+  guessBankCsvColumnMap,
+  matchBankTransactions,
+  parseBankCsv,
+  parseBankCsvHeader,
+  parseMt940,
+  type BankCsvColumnMap,
+  type BankTxnMatch,
+  type MatchConfidence,
+} from "@/lib/collections/bank-statement";
+
+type RowAction = "apply" | "skip";
+
+type ReviewRow = BankTxnMatch & {
+  action: RowAction;
+  selectedOwnerId: string;
+};
+
+type Props = {
+  isOpen: boolean;
+  onClose: () => void;
+  onImported: (result: {
+    imported: number;
+    failed: number;
+    skipped: number;
+  }) => void;
+};
+
+function mapStorageKey(email: string) {
+  return `condoai.bankCsvMap.${email.trim().toLowerCase()}`;
+}
+
+function BankStatementModal({ isOpen, onClose, onImported }: Props) {
+  const t = useTranslations("paymentTracking.bankStatementModal");
+  const { formatCurrency } = useFormatCurrency();
+  const user = useUser();
+  const { portfolio } = usePortfolio();
+  const {
+    quotas,
+    charges,
+    receipts,
+    certificates,
+    agreements,
+    ownersWithBalances,
+    recordPaymentsBatch,
+  } = useCollections();
+
+  const [step, setStep] = useState<"upload" | "map" | "review">("upload");
+  const [fileName, setFileName] = useState<string | null>(null);
+  const [rawText, setRawText] = useState<string | null>(null);
+  const [format, setFormat] = useState<"mt940" | "csv" | null>(null);
+  const [csvHeaders, setCsvHeaders] = useState<string[]>([]);
+  const [columnMap, setColumnMap] = useState<BankCsvColumnMap>({
+    date: 0,
+    amount: 1,
+    description: 2,
+  });
+  const [rows, setRows] = useState<ReviewRow[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const collectionsSnapshot = useMemo(
+    () => ({
+      ...EMPTY_COLLECTIONS,
+      quotas,
+      charges,
+      receipts,
+      certificates,
+      agreements,
+    }),
+    [quotas, charges, receipts, certificates, agreements],
+  );
+
+  const confidenceLabel = (c: MatchConfidence) =>
+    c === "strong"
+      ? t("confidenceStrong")
+      : c === "weak"
+        ? t("confidenceWeak")
+        : t("confidenceNone");
+
+  const reset = () => {
+    setStep("upload");
+    setFileName(null);
+    setRawText(null);
+    setFormat(null);
+    setCsvHeaders([]);
+    setRows([]);
+    setError(null);
+    setIsProcessing(false);
+    setDragActive(false);
+  };
+
+  const handleClose = () => {
+    if (isProcessing) return;
+    reset();
+    onClose();
+  };
+
+  const buildReview = (matches: BankTxnMatch[]): ReviewRow[] =>
+    matches.map((match) => ({
+      ...match,
+      action:
+        match.confidence === "strong"
+          ? ("apply" as const)
+          : ("skip" as const),
+      selectedOwnerId: match.ownerId ?? "",
+    }));
+
+  const runMatchFromMt940 = (text: string) => {
+    const txns = parseMt940(text);
+    if (txns.length === 0) {
+      setError(t("noCredits"));
+      setStep("upload");
+      return;
+    }
+    const matches = matchBankTransactions(
+      txns,
+      portfolio,
+      collectionsSnapshot,
+    );
+    setRows(buildReview(matches));
+    setStep("review");
+  };
+
+  const runMatchFromCsv = (text: string, map: BankCsvColumnMap) => {
+    const txns = parseBankCsv(text, map);
+    if (txns.length === 0) {
+      setError(t("noCredits"));
+      return;
+    }
+    if (user?.email) {
+      try {
+        window.localStorage.setItem(
+          mapStorageKey(user.email),
+          JSON.stringify(map),
+        );
+      } catch {
+        /* ignore */
+      }
+    }
+    const matches = matchBankTransactions(
+      txns,
+      portfolio,
+      collectionsSnapshot,
+    );
+    setRows(buildReview(matches));
+    setStep("review");
+  };
+
+  const handleFile = async (file: File) => {
+    const name = file.name.toLowerCase();
+    const okType =
+      file.type === "text/csv" ||
+      file.type === "text/plain" ||
+      name.endsWith(".csv") ||
+      name.endsWith(".sta") ||
+      name.endsWith(".mt940") ||
+      name.endsWith(".txt");
+    if (!okType) {
+      setError(t("fileType"));
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError(t("fileTooLarge"));
+      return;
+    }
+    setError(null);
+    setFileName(file.name);
+    const text = await file.text();
+    setRawText(text);
+    const detected = detectBankStatementFormat(text);
+    setFormat(detected);
+    if (detected === "mt940") {
+      runMatchFromMt940(text);
+      return;
+    }
+    const { headers } = parseBankCsvHeader(text);
+    setCsvHeaders(headers);
+    let map: BankCsvColumnMap = {
+      date: 0,
+      amount: 1,
+      description: 2,
+    };
+    const guessed = guessBankCsvColumnMap(headers);
+    if (
+      guessed.date != null &&
+      guessed.amount != null &&
+      guessed.description != null
+    ) {
+      map = {
+        date: guessed.date,
+        amount: guessed.amount,
+        description: guessed.description,
+        iban: guessed.iban ?? null,
+        reference: guessed.reference ?? null,
+      };
+    }
+    if (user?.email) {
+      try {
+        const raw = window.localStorage.getItem(mapStorageKey(user.email));
+        if (raw) {
+          const saved = JSON.parse(raw) as BankCsvColumnMap;
+          if (
+            typeof saved.date === "number" &&
+            typeof saved.amount === "number" &&
+            typeof saved.description === "number"
+          ) {
+            map = saved;
+          }
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+    setColumnMap(map);
+    setStep("map");
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
+    if (e.dataTransfer.files?.[0]) void handleFile(e.dataTransfer.files[0]);
+  };
+
+  const updateRow = (index: number, patch: Partial<ReviewRow>) => {
+    setRows((prev) =>
+      prev.map((row, i) => (i === index ? { ...row, ...patch } : row)),
+    );
+  };
+
+  const applyCount = rows.filter((r) => r.action === "apply").length;
+  const skipCount = rows.length - applyCount;
+
+  const handleConfirm = async () => {
+    const payments = rows
+      .filter((r) => r.action === "apply" && r.selectedOwnerId)
+      .map((r) => bankMatchToPayment(r, r.selectedOwnerId));
+
+    if (payments.length === 0) {
+      setError(t("nothingToApply"));
+      return;
+    }
+
+    setIsProcessing(true);
+    setError(null);
+    try {
+      const result = await recordPaymentsBatch({
+        payments,
+        idempotencyKey: fileName
+          ? `bank:${fileName}:${payments.length}:${payments[0]?.paymentDate}`
+          : undefined,
+      });
+      if (!result) {
+        setError(t("importFailed"));
+        return;
+      }
+      onImported({
+        imported: result.imported,
+        failed: result.failed,
+        skipped: skipCount,
+      });
+      reset();
+      onClose();
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-1001 p-4">
+      <div className="bg-surface rounded-lg shadow-xl w-full max-w-5xl max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between p-6 border-b border-border-light">
+          <div>
+            <h2 className="text-xl font-semibold text-text-primary">
+              {t("title")}
+            </h2>
+            <p className="text-sm text-text-secondary mt-1">{t("subtitle")}</p>
+          </div>
+          <button
+            type="button"
+            onClick={handleClose}
+            disabled={isProcessing}
+            className="p-2 text-text-secondary hover:text-text-primary transition-smooth disabled:opacity-50"
+          >
+            <Icon name="X" size={20} />
+          </button>
+        </div>
+
+        <div className="p-6 space-y-6">
+          {error ? <p className="text-sm text-error">{error}</p> : null}
+
+          {step === "upload" ? (
+            <div
+              className={`relative border-2 border-dashed rounded-lg p-8 text-center transition-all ${
+                dragActive
+                  ? "border-primary bg-primary-50"
+                  : "border-border-medium hover:border-primary"
+              }`}
+              onDragEnter={(e) => {
+                e.preventDefault();
+                setDragActive(true);
+              }}
+              onDragOver={(e) => e.preventDefault()}
+              onDragLeave={() => setDragActive(false)}
+              onDrop={handleDrop}
+            >
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".csv,.txt,.sta,.mt940,text/csv,text/plain"
+                className="absolute inset-0 opacity-0 cursor-pointer"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void handleFile(f);
+                }}
+              />
+              <Icon
+                name="Upload"
+                size={32}
+                className="mx-auto text-primary mb-3"
+              />
+              <p className="text-lg font-medium text-text-primary">
+                {t("dropTitle")}
+              </p>
+              <p className="text-sm text-text-secondary mt-1">{t("dropHint")}</p>
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-4"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                {t("selectFile")}
+              </Button>
+            </div>
+          ) : null}
+
+          {step === "map" && format === "csv" ? (
+            <div className="space-y-4">
+              <p className="text-sm text-text-secondary">
+                {t("mapHint", { file: fileName ?? "" })}
+              </p>
+              {(
+                [
+                  ["date", t("colDate")],
+                  ["amount", t("colAmount")],
+                  ["description", t("colDescription")],
+                  ["iban", t("colIban")],
+                  ["reference", t("colReference")],
+                ] as const
+              ).map(([key, label]) => (
+                <div key={key} className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+                  <label className="text-sm font-medium text-text-primary">
+                    {label}
+                    {key !== "iban" && key !== "reference" ? (
+                      <span className="text-error"> *</span>
+                    ) : null}
+                  </label>
+                  <div className="sm:col-span-2">
+                    <Select
+                      value={
+                        columnMap[key] == null || columnMap[key] < 0
+                          ? ""
+                          : String(columnMap[key])
+                      }
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        setColumnMap((prev) => ({
+                          ...prev,
+                          [key]:
+                            v === ""
+                              ? key === "iban" || key === "reference"
+                                ? null
+                                : prev[key]
+                              : Number(v),
+                        }));
+                      }}
+                    >
+                      {(key === "iban" || key === "reference") && (
+                        <option value="">{t("colUnused")}</option>
+                      )}
+                      {csvHeaders.map((header, index) => (
+                        <option key={`${header}-${index}`} value={String(index)}>
+                          {header || t("colEmpty", { index: index + 1 })}
+                        </option>
+                      ))}
+                    </Select>
+                  </div>
+                </div>
+              ))}
+              <div className="flex justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    reset();
+                  }}
+                >
+                  {t("back")}
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => {
+                    if (
+                      columnMap.date == null ||
+                      columnMap.amount == null ||
+                      columnMap.description == null
+                    ) {
+                      setError(t("mapRequired"));
+                      return;
+                    }
+                    if (rawText) runMatchFromCsv(rawText, columnMap);
+                  }}
+                >
+                  {t("continue")}
+                </Button>
+              </div>
+            </div>
+          ) : null}
+
+          {step === "review" ? (
+            <div className="space-y-4">
+              <div className="flex flex-wrap gap-4 text-sm text-text-secondary">
+                <span>{t("summaryTotal", { count: rows.length })}</span>
+                <span className="text-success">
+                  {t("summaryApply", { count: applyCount })}
+                </span>
+                <span>{t("summarySkip", { count: skipCount })}</span>
+                {fileName ? (
+                  <span className="font-mono text-xs">{fileName}</span>
+                ) : null}
+              </div>
+              <div className="border border-border-light rounded-lg overflow-x-auto max-h-[50vh]">
+                <table className="min-w-full text-sm">
+                  <thead className="bg-secondary-25 sticky top-0">
+                    <tr>
+                      <th className="px-3 py-2 text-left">{t("colDate")}</th>
+                      <th className="px-3 py-2 text-left">{t("colAmount")}</th>
+                      <th className="px-3 py-2 text-left">
+                        {t("colDescription")}
+                      </th>
+                      <th className="px-3 py-2 text-left">
+                        {t("colConfidence")}
+                      </th>
+                      <th className="px-3 py-2 text-left">{t("colOwner")}</th>
+                      <th className="px-3 py-2 text-left">{t("colAction")}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border-light">
+                    {rows.map((row, index) => (
+                      <tr key={row.txn.id}>
+                        <td className="px-3 py-2 whitespace-nowrap">
+                          {row.txn.date}
+                        </td>
+                        <td className="px-3 py-2 whitespace-nowrap font-medium">
+                          {formatCurrency(row.txn.amount)}
+                        </td>
+                        <td className="px-3 py-2 max-w-xs truncate" title={row.txn.description}>
+                          {row.txn.description}
+                        </td>
+                        <td className="px-3 py-2">
+                          {confidenceLabel(row.confidence)}
+                        </td>
+                        <td className="px-3 py-2 min-w-[12rem]">
+                          <Select
+                            value={row.selectedOwnerId}
+                            disabled={row.action === "skip"}
+                            onChange={(e) =>
+                              updateRow(index, {
+                                selectedOwnerId: e.target.value,
+                                action: e.target.value ? "apply" : "skip",
+                              })
+                            }
+                          >
+                            <option value="">{t("selectOwner")}</option>
+                            {ownersWithBalances.map((o) => (
+                              <option key={o.owner.id} value={o.owner.id}>
+                                {o.owner.fullName} ({o.unitLabel})
+                              </option>
+                            ))}
+                          </Select>
+                        </td>
+                        <td className="px-3 py-2">
+                          <Select
+                            value={row.action}
+                            onChange={(e) =>
+                              updateRow(index, {
+                                action: e.target.value as RowAction,
+                              })
+                            }
+                          >
+                            <option value="apply">{t("actionApply")}</option>
+                            <option value="skip">{t("actionSkip")}</option>
+                          </Select>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="flex flex-col-reverse sm:flex-row justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isProcessing}
+                  onClick={() => {
+                    if (format === "csv") setStep("map");
+                    else reset();
+                  }}
+                >
+                  {t("back")}
+                </Button>
+                <Button
+                  type="button"
+                  loading={isProcessing}
+                  disabled={applyCount === 0}
+                  iconName="Check"
+                  onClick={handleConfirm}
+                >
+                  {t("confirm", { count: applyCount })}
+                </Button>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default BankStatementModal;

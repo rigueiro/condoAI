@@ -8,6 +8,7 @@ import PaymentHistoryTable from "./components/payment-history-table";
 import PaymentFilters from "./components/payment-filters";
 import RecordPaymentModal from "./components/record-payment-modal";
 import BulkImportModal from "./components/bulk-import-modal";
+import BankStatementModal from "./components/bank-statement-modal";
 
 const CollectionAnalytics = dynamic(
   () => import("./components/collection-analytics"),
@@ -69,6 +70,7 @@ function PaymentTracking() {
     useState(false);
   const [isQuotaRunOpen, setIsQuotaRunOpen] = useState(false);
   const [isBulkImportModalOpen, setIsBulkImportModalOpen] = useState(false);
+  const [isBankStatementOpen, setIsBankStatementOpen] = useState(false);
   const [selectedPayments, setSelectedPayments] = useState<number[]>([]);
   const [viewingReceipt, setViewingReceipt] = useState<AccountReceipt | null>(
     null,
@@ -142,6 +144,35 @@ function PaymentTracking() {
               failed: result.failed,
             })
           : t("bulkImportResultOk", { imported: result.imported }),
+      tone: result.failed > 0 ? "warning" : "success",
+    });
+  };
+
+  const handleBankImported = (result: {
+    imported: number;
+    failed: number;
+    skipped: number;
+  }) => {
+    setIsBankStatementOpen(false);
+    if (result.imported === 0 && result.failed > 0) {
+      setFlash({
+        message: t("bankStatementResultFailed", { failed: result.failed }),
+        tone: "warning",
+      });
+      return;
+    }
+    setFlash({
+      message:
+        result.failed > 0
+          ? t("bankStatementResultPartial", {
+              imported: result.imported,
+              failed: result.failed,
+              skipped: result.skipped,
+            })
+          : t("bankStatementResultOk", {
+              imported: result.imported,
+              skipped: result.skipped,
+            }),
       tone: result.failed > 0 ? "warning" : "success",
     });
   };
@@ -271,6 +302,14 @@ function PaymentTracking() {
               </Button>
               <Button
                 variant="outline"
+                iconName="Landmark"
+                onClick={() => setIsBankStatementOpen(true)}
+                className="w-full sm:w-auto"
+              >
+                {t("bankStatement")}
+              </Button>
+              <Button
+                variant="outline"
                 iconName="Download"
                 onClick={() => console.log("Exporting payment report...")}
                 className="w-full sm:w-auto"
@@ -351,6 +390,12 @@ function PaymentTracking() {
           isOpen={isBulkImportModalOpen}
           onClose={() => setIsBulkImportModalOpen(false)}
           onImported={handleBulkImported}
+        />
+
+        <BankStatementModal
+          isOpen={isBankStatementOpen}
+          onClose={() => setIsBankStatementOpen(false)}
+          onImported={handleBankImported}
         />
 
         <ReceiptModal

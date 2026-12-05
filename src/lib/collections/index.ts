@@ -35,6 +35,13 @@ export {
   MAX_PAYMENT_IMPORT_ROWS,
 } from "./payment-import";
 export {
+  detectBankStatementFormat,
+  matchBankTransactions,
+  parseBankCsv,
+  parseMt940,
+  bankMatchToPayment,
+} from "./bank-statement";
+export {
   CollectionsProvider,
   useCollections,
   useCollectionsRefresh,
