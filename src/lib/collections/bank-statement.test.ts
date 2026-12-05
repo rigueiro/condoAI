@@ -3,6 +3,8 @@ import type { Owner, Unit } from "@/types";
 import type { Portfolio } from "@/lib/portfolio/types";
 import { EMPTY_COLLECTIONS } from "./types";
 import {
+  bankMatchReasonMessageKey,
+  bankMatchToPayment,
   bankTxnId,
   detectBankStatementFormat,
   guessBankCsvColumnMap,
@@ -10,6 +12,7 @@ import {
   parseBankCsv,
   parseBankCsvHeader,
   parseMt940,
+  withBankMatchOwner,
 } from "./bank-statement";
 
 const owners: Owner[] = [
@@ -233,5 +236,85 @@ describe("matchBankTransactions", () => {
       reference: "R1",
     });
     expect(a).toBe(b);
+  });
+
+  it("marks weak when amount is shared by two owners", () => {
+    const state = {
+      ...EMPTY_COLLECTIONS,
+      quotas: [
+        {
+          id: "q1",
+          ownerId: "o1",
+          monthYear: "2026-01",
+          amount: 100,
+          status: "overdue" as const,
+          paymentDate: null,
+          paidAmount: 0,
+        },
+        {
+          id: "q2",
+          ownerId: "o2",
+          monthYear: "2026-01",
+          amount: 100,
+          status: "pending" as const,
+          paymentDate: null,
+          paidAmount: 0,
+        },
+      ],
+    };
+    const matches = matchBankTransactions(
+      [
+        {
+          id: "amb",
+          date: "2026-01-20",
+          amount: 100,
+          description: "TRANSFERENCIA SEM NOME",
+          raw: "",
+        },
+      ],
+      portfolio,
+      state,
+    );
+    expect(matches[0]?.confidence).toBe("weak");
+    expect(matches[0]?.reason).toBe("ambiguousAmount");
+  });
+});
+
+describe("withBankMatchOwner / bankMatchToPayment", () => {
+  it("recomputes FIFO allocations when owner changes", () => {
+    const state = stateWithQuotas();
+    const match = {
+      txn: {
+        id: "t1",
+        date: "2026-01-20",
+        amount: 85.5,
+        description: "xfer",
+        reference: "REF1",
+        raw: "",
+      },
+      confidence: "weak" as const,
+      ownerId: "o2",
+      reason: "ambiguousAmount",
+      allocations: [],
+    };
+    const next = withBankMatchOwner(match, "o1", state);
+    expect(next.ownerId).toBe("o1");
+    expect(next.allocations?.length).toBeGreaterThan(0);
+    expect(next.allocations?.[0]?.quotaId).toBe("q1");
+
+    const payment = bankMatchToPayment(next, "o1", state);
+    expect(payment.ownerId).toBe("o1");
+    expect(payment.notes).toBe("Bank:REF1");
+    expect(payment.allocations?.length).toBeGreaterThan(0);
+  });
+
+  it("maps reason codes to i18n keys", () => {
+    expect(bankMatchReasonMessageKey("ambiguousAmount")).toBe(
+      "ambiguousAmount",
+    );
+    expect(
+      bankMatchReasonMessageKey("exactAmount+nameInDescription"),
+    ).toBe("exactAmountName");
+    expect(bankMatchReasonMessageKey("unknown")).toBeNull();
   });
 });

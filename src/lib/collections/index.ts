@@ -35,11 +35,19 @@ export {
   MAX_PAYMENT_IMPORT_ROWS,
 } from "./payment-import";
 export {
+  BANK_MATCH_REASON_KEYS,
+  bankMatchReasonMessageKey,
+  bankMatchToPayment,
   detectBankStatementFormat,
   matchBankTransactions,
   parseBankCsv,
   parseMt940,
-  bankMatchToPayment,
+  withBankMatchOwner,
+} from "./bank-statement";
+export type {
+  BankMatchReason,
+  BankTxnMatch,
+  MatchConfidence,
 } from "./bank-statement";
 export {
   CollectionsProvider,

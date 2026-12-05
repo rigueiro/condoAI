@@ -29,13 +29,50 @@ export type BankTxn = {
 
 export type MatchConfidence = "strong" | "weak" | "none";
 
+/** Stable reason codes from `matchBankTransactions` (also used as i18n keys). */
+export const BANK_MATCH_REASON_KEYS = [
+  "exactAmount+nameInDescription",
+  "uniqueAmount",
+  "exactQuotaAmount+nameInDescription",
+  "ambiguousAmount",
+  "descriptionOnly",
+  "exactQuotaAmount",
+  "alreadyImported",
+] as const;
+
+export type BankMatchReason = (typeof BANK_MATCH_REASON_KEYS)[number];
+
 export type BankTxnMatch = {
   txn: BankTxn;
   confidence: MatchConfidence;
   ownerId?: string;
   allocations?: AllocationInput[];
-  reason?: string;
+  reason?: BankMatchReason | string;
 };
+
+/** Map a matcher reason to a next-intl key under bankStatementModal.reasons.* */
+export function bankMatchReasonMessageKey(
+  reason: string | undefined,
+): string | null {
+  switch (reason) {
+    case "exactAmount+nameInDescription":
+      return "exactAmountName";
+    case "uniqueAmount":
+      return "uniqueAmount";
+    case "exactQuotaAmount+nameInDescription":
+      return "exactQuotaAmountName";
+    case "ambiguousAmount":
+      return "ambiguousAmount";
+    case "descriptionOnly":
+      return "descriptionOnly";
+    case "exactQuotaAmount":
+      return "exactQuotaAmount";
+    case "alreadyImported":
+      return "alreadyImported";
+    default:
+      return null;
+  }
+}
 
 export type BankCsvColumnMap = {
   date: number;
@@ -515,14 +552,44 @@ export function matchBankTransactions(
   return results;
 }
 
+/**
+ * Recompute FIFO allocations when the manager picks (or changes) an owner
+ * on a weak/none row. Keeps existing allocations when the owner is unchanged.
+ */
+export function withBankMatchOwner(
+  match: BankTxnMatch,
+  ownerId: string,
+  state: CollectionsState,
+): BankTxnMatch {
+  if (!ownerId) {
+    return {
+      ...match,
+      ownerId: undefined,
+      allocations: undefined,
+    };
+  }
+  if (match.ownerId === ownerId && match.allocations?.length) {
+    return { ...match, ownerId };
+  }
+  return {
+    ...match,
+    ownerId,
+    allocations: fifoAllocations(state, ownerId, match.txn.amount),
+  };
+}
+
 export function bankMatchToPayment(
   match: BankTxnMatch,
   ownerId: string,
+  state?: CollectionsState,
 ): RecordPaymentInput {
-  const allocations =
+  let allocations =
     match.allocations && match.ownerId === ownerId
       ? match.allocations
       : undefined;
+  if ((!allocations || allocations.length === 0) && state) {
+    allocations = fifoAllocations(state, ownerId, match.txn.amount);
+  }
   const ref = match.txn.reference || match.txn.id;
   return {
     ownerId,

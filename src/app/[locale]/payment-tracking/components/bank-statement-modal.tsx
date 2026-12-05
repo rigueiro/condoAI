@@ -11,6 +11,7 @@ import { usePortfolio } from "@/lib/portfolio";
 import { useCollections } from "@/lib/collections";
 import { EMPTY_COLLECTIONS } from "@/lib/collections/types";
 import {
+  bankMatchReasonMessageKey,
   bankMatchToPayment,
   detectBankStatementFormat,
   guessBankCsvColumnMap,
@@ -18,12 +19,14 @@ import {
   parseBankCsv,
   parseBankCsvHeader,
   parseMt940,
+  withBankMatchOwner,
   type BankCsvColumnMap,
   type BankTxnMatch,
   type MatchConfidence,
 } from "@/lib/collections/bank-statement";
 
 type RowAction = "apply" | "skip";
+type ReviewFilter = "all" | "needsReview" | "apply" | "skip" | "imported";
 
 type ReviewRow = BankTxnMatch & {
   action: RowAction;
@@ -42,6 +45,13 @@ type Props = {
 
 function mapStorageKey(email: string) {
   return `condoai.bankCsvMap.${email.trim().toLowerCase()}`;
+}
+
+function needsReview(row: ReviewRow): boolean {
+  return (
+    row.confidence === "weak" ||
+    (row.confidence === "none" && row.reason !== "alreadyImported")
+  );
 }
 
 function BankStatementModal({ isOpen, onClose, onImported }: Props) {
@@ -70,6 +80,7 @@ function BankStatementModal({ isOpen, onClose, onImported }: Props) {
     description: 2,
   });
   const [rows, setRows] = useState<ReviewRow[]>([]);
+  const [reviewFilter, setReviewFilter] = useState<ReviewFilter>("all");
   const [error, setError] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [dragActive, setDragActive] = useState(false);
@@ -94,6 +105,12 @@ function BankStatementModal({ isOpen, onClose, onImported }: Props) {
         ? t("confidenceWeak")
         : t("confidenceNone");
 
+  const reasonLabel = (reason: string | undefined) => {
+    const key = bankMatchReasonMessageKey(reason);
+    if (!key) return reason ?? "";
+    return t(`reasons.${key}` as Parameters<typeof t>[0]);
+  };
+
   const reset = () => {
     setStep("upload");
     setFileName(null);
@@ -101,6 +118,7 @@ function BankStatementModal({ isOpen, onClose, onImported }: Props) {
     setFormat(null);
     setCsvHeaders([]);
     setRows([]);
+    setReviewFilter("all");
     setError(null);
     setIsProcessing(false);
     setDragActive(false);
@@ -135,6 +153,7 @@ function BankStatementModal({ isOpen, onClose, onImported }: Props) {
       collectionsSnapshot,
     );
     setRows(buildReview(matches));
+    setReviewFilter("all");
     setStep("review");
   };
 
@@ -160,6 +179,7 @@ function BankStatementModal({ isOpen, onClose, onImported }: Props) {
       collectionsSnapshot,
     );
     setRows(buildReview(matches));
+    setReviewFilter("all");
     setStep("review");
   };
 
@@ -245,13 +265,82 @@ function BankStatementModal({ isOpen, onClose, onImported }: Props) {
     );
   };
 
+  const handleOwnerChange = (index: number, ownerId: string) => {
+    setRows((prev) =>
+      prev.map((row, i) => {
+        if (i !== index) return row;
+        const next = withBankMatchOwner(row, ownerId, collectionsSnapshot);
+        return {
+          ...next,
+          selectedOwnerId: ownerId,
+          action: ownerId ? ("apply" as const) : ("skip" as const),
+        };
+      }),
+    );
+  };
+
   const applyCount = rows.filter((r) => r.action === "apply").length;
   const skipCount = rows.length - applyCount;
+  const weakSuggestedCount = rows.filter(
+    (r) => r.confidence === "weak" && r.selectedOwnerId,
+  ).length;
+  const unresolvedNoneCount = rows.filter(
+    (r) => r.confidence === "none" && r.action !== "skip",
+  ).length;
+  const needsReviewCount = rows.filter(needsReview).length;
+
+  const visibleRows = useMemo(() => {
+    return rows
+      .map((row, index) => ({ row, index }))
+      .filter(({ row }) => {
+        if (reviewFilter === "all") return true;
+        if (reviewFilter === "needsReview") return needsReview(row);
+        if (reviewFilter === "apply") return row.action === "apply";
+        if (reviewFilter === "skip") return row.action === "skip";
+        return row.reason === "alreadyImported";
+      });
+  }, [rows, reviewFilter]);
+
+  const applyWeakSuggestions = () => {
+    setRows((prev) =>
+      prev.map((row) => {
+        if (row.confidence !== "weak" || !row.selectedOwnerId) return row;
+        const next = withBankMatchOwner(
+          row,
+          row.selectedOwnerId,
+          collectionsSnapshot,
+        );
+        return {
+          ...next,
+          selectedOwnerId: row.selectedOwnerId,
+          action: "apply" as const,
+        };
+      }),
+    );
+    setReviewFilter("apply");
+  };
+
+  const skipUnresolved = () => {
+    setRows((prev) =>
+      prev.map((row) => {
+        if (row.confidence !== "none") return row;
+        if (row.reason === "alreadyImported") {
+          return { ...row, action: "skip" as const };
+        }
+        if (!row.selectedOwnerId) {
+          return { ...row, action: "skip" as const };
+        }
+        return row;
+      }),
+    );
+  };
 
   const handleConfirm = async () => {
     const payments = rows
       .filter((r) => r.action === "apply" && r.selectedOwnerId)
-      .map((r) => bankMatchToPayment(r, r.selectedOwnerId));
+      .map((r) =>
+        bankMatchToPayment(r, r.selectedOwnerId, collectionsSnapshot),
+      );
 
     if (payments.length === 0) {
       setError(t("nothingToApply"));
@@ -367,7 +456,10 @@ function BankStatementModal({ isOpen, onClose, onImported }: Props) {
                   ["reference", t("colReference")],
                 ] as const
               ).map(([key, label]) => (
-                <div key={key} className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+                <div
+                  key={key}
+                  className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center"
+                >
                   <label className="text-sm font-medium text-text-primary">
                     {label}
                     {key !== "iban" && key !== "reference" ? (
@@ -398,7 +490,10 @@ function BankStatementModal({ isOpen, onClose, onImported }: Props) {
                         <option value="">{t("colUnused")}</option>
                       )}
                       {csvHeaders.map((header, index) => (
-                        <option key={`${header}-${index}`} value={String(index)}>
+                        <option
+                          key={`${header}-${index}`}
+                          value={String(index)}
+                        >
                           {header || t("colEmpty", { index: index + 1 })}
                         </option>
                       ))}
@@ -438,16 +533,65 @@ function BankStatementModal({ isOpen, onClose, onImported }: Props) {
 
           {step === "review" ? (
             <div className="space-y-4">
-              <div className="flex flex-wrap gap-4 text-sm text-text-secondary">
-                <span>{t("summaryTotal", { count: rows.length })}</span>
-                <span className="text-success">
+              <div className="flex flex-nowrap items-center gap-3 overflow-x-auto pb-1 text-sm text-text-secondary">
+                <span className="shrink-0">
+                  {t("summaryTotal", { count: rows.length })}
+                </span>
+                <span className="shrink-0 text-success">
                   {t("summaryApply", { count: applyCount })}
                 </span>
-                <span>{t("summarySkip", { count: skipCount })}</span>
+                <span className="shrink-0">
+                  {t("summarySkip", { count: skipCount })}
+                </span>
+                {needsReviewCount > 0 ? (
+                  <span className="shrink-0 text-warning">
+                    {t("summaryNeedsReview", { count: needsReviewCount })}
+                  </span>
+                ) : null}
                 {fileName ? (
-                  <span className="font-mono text-xs">{fileName}</span>
+                  <span className="shrink-0 font-mono text-xs">{fileName}</span>
                 ) : null}
               </div>
+
+              <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-1">
+                <Select
+                  value={reviewFilter}
+                  aria-label={t("filterLabel")}
+                  onChange={(e) =>
+                    setReviewFilter(e.target.value as ReviewFilter)
+                  }
+                  className="shrink-0 w-auto min-w-[10rem]"
+                >
+                  <option value="all">{t("filterAll")}</option>
+                  <option value="needsReview">
+                    {t("filterNeedsReview", { count: needsReviewCount })}
+                  </option>
+                  <option value="apply">{t("filterApply")}</option>
+                  <option value="skip">{t("filterSkip")}</option>
+                  <option value="imported">{t("filterImported")}</option>
+                </Select>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="shrink-0"
+                  disabled={weakSuggestedCount === 0}
+                  onClick={applyWeakSuggestions}
+                >
+                  {t("applyWeakSuggestions", { count: weakSuggestedCount })}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="shrink-0"
+                  disabled={unresolvedNoneCount === 0}
+                  onClick={skipUnresolved}
+                >
+                  {t("skipUnresolved")}
+                </Button>
+              </div>
+
               <div className="border border-border-light rounded-lg overflow-x-auto max-h-[50vh]">
                 <table className="min-w-full text-sm">
                   <thead className="bg-secondary-25 sticky top-0">
@@ -460,61 +604,90 @@ function BankStatementModal({ isOpen, onClose, onImported }: Props) {
                       <th className="px-3 py-2 text-left">
                         {t("colConfidence")}
                       </th>
+                      <th className="px-3 py-2 text-left">{t("colReason")}</th>
                       <th className="px-3 py-2 text-left">{t("colOwner")}</th>
                       <th className="px-3 py-2 text-left">{t("colAction")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border-light">
-                    {rows.map((row, index) => (
-                      <tr key={row.txn.id}>
-                        <td className="px-3 py-2 whitespace-nowrap">
-                          {row.txn.date}
-                        </td>
-                        <td className="px-3 py-2 whitespace-nowrap font-medium">
-                          {formatCurrency(row.txn.amount)}
-                        </td>
-                        <td className="px-3 py-2 max-w-xs truncate" title={row.txn.description}>
-                          {row.txn.description}
-                        </td>
-                        <td className="px-3 py-2">
-                          {confidenceLabel(row.confidence)}
-                        </td>
-                        <td className="px-3 py-2 min-w-[12rem]">
-                          <Select
-                            value={row.selectedOwnerId}
-                            disabled={row.action === "skip"}
-                            onChange={(e) =>
-                              updateRow(index, {
-                                selectedOwnerId: e.target.value,
-                                action: e.target.value ? "apply" : "skip",
-                              })
-                            }
+                    {visibleRows.map(({ row, index }) => {
+                      const imported = row.reason === "alreadyImported";
+                      const suggested =
+                        row.confidence === "weak" && Boolean(row.selectedOwnerId);
+                      return (
+                        <tr
+                          key={row.txn.id}
+                          className={
+                            imported
+                              ? "bg-secondary-25 text-text-secondary"
+                              : suggested
+                                ? "bg-warning-50/40"
+                                : undefined
+                          }
+                        >
+                          <td className="px-3 py-2 whitespace-nowrap">
+                            {row.txn.date}
+                          </td>
+                          <td className="px-3 py-2 whitespace-nowrap font-medium">
+                            {formatCurrency(row.txn.amount)}
+                          </td>
+                          <td
+                            className="px-3 py-2 max-w-xs truncate"
+                            title={row.txn.description}
                           >
-                            <option value="">{t("selectOwner")}</option>
-                            {ownersWithBalances.map((o) => (
-                              <option key={o.owner.id} value={o.owner.id}>
-                                {o.owner.fullName} ({o.unitLabel})
-                              </option>
-                            ))}
-                          </Select>
-                        </td>
-                        <td className="px-3 py-2">
-                          <Select
-                            value={row.action}
-                            onChange={(e) =>
-                              updateRow(index, {
-                                action: e.target.value as RowAction,
-                              })
-                            }
+                            {row.txn.description}
+                          </td>
+                          <td className="px-3 py-2 whitespace-nowrap">
+                            {imported
+                              ? t("confidenceImported")
+                              : confidenceLabel(row.confidence)}
+                          </td>
+                          <td
+                            className="px-3 py-2 max-w-[12rem] truncate text-text-secondary"
+                            title={reasonLabel(row.reason)}
                           >
-                            <option value="apply">{t("actionApply")}</option>
-                            <option value="skip">{t("actionSkip")}</option>
-                          </Select>
-                        </td>
-                      </tr>
-                    ))}
+                            {reasonLabel(row.reason) || "—"}
+                          </td>
+                          <td className="px-3 py-2 min-w-[12rem]">
+                            <Select
+                              value={row.selectedOwnerId}
+                              disabled={row.action === "skip" || imported}
+                              onChange={(e) =>
+                                handleOwnerChange(index, e.target.value)
+                              }
+                            >
+                              <option value="">{t("selectOwner")}</option>
+                              {ownersWithBalances.map((o) => (
+                                <option key={o.owner.id} value={o.owner.id}>
+                                  {o.owner.fullName} ({o.unitLabel})
+                                </option>
+                              ))}
+                            </Select>
+                          </td>
+                          <td className="px-3 py-2">
+                            <Select
+                              value={row.action}
+                              disabled={imported}
+                              onChange={(e) =>
+                                updateRow(index, {
+                                  action: e.target.value as RowAction,
+                                })
+                              }
+                            >
+                              <option value="apply">{t("actionApply")}</option>
+                              <option value="skip">{t("actionSkip")}</option>
+                            </Select>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
+                {visibleRows.length === 0 ? (
+                  <p className="p-4 text-sm text-text-secondary text-center">
+                    {t("filterEmpty")}
+                  </p>
+                ) : null}
               </div>
               <div className="flex flex-col-reverse sm:flex-row justify-end gap-2">
                 <Button
