@@ -35,15 +35,19 @@ export function useExpenseCategoryCodec(): {
   toLabel: (code: string) => string;
   toCode: (label: string) => string;
 } {
-  const t = useTranslations("common.expenseCategories");
+  const tCommon = useTranslations("common");
   const toLabel = useExpenseCategoryLabel();
   const labelToCode = useMemo(() => {
     const map = new Map<string, string>();
-    for (const code of Object.keys(t.raw("") as Record<string, string>)) {
-      map.set(norm(t(code)), code);
+    const categories = tCommon.raw("expenseCategories") as Record<
+      string,
+      string
+    >;
+    for (const [code, label] of Object.entries(categories)) {
+      map.set(norm(label), code);
     }
     return map;
-  }, [t]);
+  }, [tCommon]);
   const toCode = useCallback(
     (label: string) => labelToCode.get(norm(label)) ?? label.trim(),
     [labelToCode],
