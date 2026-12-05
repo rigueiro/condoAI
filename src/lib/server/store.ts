@@ -14,6 +14,7 @@ import type { BoardState } from "@/lib/board/types";
 import type { AnnouncementsState } from "@/lib/announcements/types";
 import type { RequestsState } from "@/lib/requests/types";
 import type { CondoMembership } from "@/lib/memberships/types";
+import type { CondoHandoffOffer } from "@/lib/handoff/types";
 import type { OrgTeamMember } from "@/lib/team/types";
 import type { LegalProcess } from "@/types";
 import { DEFAULT_PASSWORD } from "@/lib/auth/constants";
@@ -65,6 +66,8 @@ export interface StoreDocument {
   orgTeamsByHost: Record<string, OrgTeamMember[]>;
   /** Court / enforcement processes linked to debt certificates. */
   legalProcessesByHost: Record<string, LegalProcess[]>;
+  /** Pending/completed condominium administration handoffs, keyed by source host. */
+  condoHandoffs: Record<string, CondoHandoffOffer[]>;
 }
 
 const EMPTY_STORE: StoreDocument = {
@@ -86,6 +89,7 @@ const EMPTY_STORE: StoreDocument = {
   membershipsByHost: {},
   orgTeamsByHost: {},
   legalProcessesByHost: {},
+  condoHandoffs: {},
 };
 
 export interface PlaygroundStoreContext {
@@ -138,6 +142,7 @@ export function cloneEmptyStore(): StoreDocument {
     membershipsByHost: {},
     orgTeamsByHost: {},
     legalProcessesByHost: {},
+    condoHandoffs: {},
   };
 }
 
@@ -163,6 +168,7 @@ export function hydrateStoreDocument(
     membershipsByHost: parsed?.membershipsByHost ?? {},
     orgTeamsByHost: parsed?.orgTeamsByHost ?? {},
     legalProcessesByHost: parsed?.legalProcessesByHost ?? {},
+    condoHandoffs: parsed?.condoHandoffs ?? {},
   };
 }
 

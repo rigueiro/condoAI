@@ -99,6 +99,11 @@ const ERROR_STATUS: Record<string, number> = {
   tooManyRequests: 429,
   requestNotFound: 404,
   requestNotCancellable: 409,
+  handoffNotFound: 404,
+  handoffExpired: 409,
+  handoffPending: 409,
+  targetHostNotFound: 404,
+  cannotHandoffToSelf: 400,
 };
 
 export function handleRouteError(err: unknown): NextResponse {

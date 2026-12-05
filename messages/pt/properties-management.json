@@ -207,6 +207,7 @@
     "amenities": "Comodidades",
     "unit": "Fração {unit}",
     "addFraction": "Adicionar fração",
+    "transferAdmin": "Transferir administração",
     "tabs": {
       "overview": "Resumo",
       "units": "Frações",
@@ -376,6 +377,27 @@
       "permillageExceedsTotal": "Este lote ultrapassa o restante {remaining}.",
       "areaInvalid": "Área inválida",
       "formIncomplete": "Corrija as linhas assinaladas antes de guardar."
+    }
+  },
+  "handoff": {
+    "offerTitle": "Transferir administração",
+    "offerSubtitle": "Ofereça {name} a uma nova conta de administrador. Depois de aceitar, o histórico segue com o edifício e mantém leitura e escrita durante o período de transição.",
+    "targetEmail": "Email do novo administrador",
+    "targetEmailPlaceholder": "admin@exemplo.com",
+    "transitionMonths": "Meses de transição (leitura e escrita)",
+    "transitionMonthsHint": "Entre {min} e {max} meses. Depois disso, o acesso temporário termina.",
+    "confirmLabel": "Confirmo que quero oferecer este condomínio ao email acima.",
+    "cancel": "Cancelar",
+    "sendOffer": "Enviar oferta",
+    "errors": {
+      "emailInvalid": "Indique um email válido.",
+      "confirmRequired": "Confirme a transferência para continuar.",
+      "requestFailed": "Não foi possível criar a oferta de transferência.",
+      "cannotHandoffToSelf": "Não pode transferir um condomínio para si próprio.",
+      "targetHostNotFound": "Não existe conta CondoAI com esse email. Peça primeiro o registo.",
+      "handoffPending": "Já existe uma oferta de transferência aberta para este condomínio.",
+      "condominiumNotFound": "Condomínio não encontrado.",
+      "forbidden": "Não tem permissão para transferir este condomínio."
     }
   }
 }

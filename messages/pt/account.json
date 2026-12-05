@@ -9,6 +9,8 @@
     "organizationSubtitle": "Dados da empresa usados em recibos e avisos",
     "team": "Membros da equipa",
     "teamSubtitle": "Convide pessoas e gira os respetivos acessos",
+    "handoff": "Transferências de administração",
+    "handoffSubtitle": "Aceite condomínios oferecidos por outro administrador",
     "dangerZone": "Zona de risco",
     "dangerZoneSubtitle": "Ações irreversíveis sobre a sua organização"
   },
@@ -96,5 +98,24 @@
     "confirmDesc": "Esta ação irá remover permanentemente a organização e todos os dados associados. Escreva o nome da organização para confirmar.",
     "confirm": "Compreendo, eliminar esta organização",
     "cancel": "Cancelar"
+  },
+  "handoff": {
+    "loading": "A carregar ofertas…",
+    "empty": "Não há ofertas de administração pendentes.",
+    "fromHost": "De {email}",
+    "meta": "Transição de {months} meses · oferta expira a {expires}",
+    "accept": "Aceitar",
+    "decline": "Recusar",
+    "acceptConfirm": "Aceitar a administração de {name}? O histórico passa para o seu espaço de trabalho.",
+    "declineConfirm": "Recusar a oferta de {name}?",
+    "accepted": "Condomínio aceite. A abrir o espaço do edifício…",
+    "declined": "Oferta recusada.",
+    "errors": {
+      "requestFailed": "Não foi possível concluir a acção.",
+      "handoffExpired": "Esta oferta expirou.",
+      "handoffNotFound": "Oferta não encontrada.",
+      "forbidden": "Não pode aceitar esta oferta.",
+      "condominiumIdTaken": "O seu espaço já tem um condomínio com este identificador."
+    }
   }
 }

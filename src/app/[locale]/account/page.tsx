@@ -13,6 +13,7 @@ import { useRouter } from "@/i18n/navigation";
 
 import OrganizationForm from "./components/organization-form";
 import TeamMembersSection from "./components/team-members-section";
+import PendingHandoffsSection from "./components/pending-handoffs-section";
 import AccountDangerZone from "./components/account-danger-zone";
 
 import type { Organization, TeamMember, TeamRole } from "./types";
@@ -230,6 +231,13 @@ function AccountPage() {
                 onRemove={canManageTeam ? handleRemoveMember : undefined}
                 onChangeRole={canManageTeam ? handleChangeRole : undefined}
               />
+            </SectionCard>
+
+            <SectionCard
+              title={t("sections.handoff")}
+              description={t("sections.handoffSubtitle")}
+            >
+              <PendingHandoffsSection onBanner={showBanner} />
             </SectionCard>
 
             <SectionCard

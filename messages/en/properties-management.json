@@ -207,6 +207,7 @@
     "amenities": "Amenities",
     "unit": "Unit {unit}",
     "addFraction": "Add fraction",
+    "transferAdmin": "Transfer administration",
     "tabs": {
       "overview": "Overview",
       "units": "Fractions",
@@ -376,6 +377,27 @@
       "permillageExceedsTotal": "This batch exceeds the remaining {remaining}.",
       "areaInvalid": "Invalid area",
       "formIncomplete": "Fix the highlighted rows before saving."
+    }
+  },
+  "handoff": {
+    "offerTitle": "Transfer administration",
+    "offerSubtitle": "Offer {name} to a new administrator account. After they accept, history moves with the building and you keep read/write access for a transition period.",
+    "targetEmail": "New administrator email",
+    "targetEmailPlaceholder": "admin@example.com",
+    "transitionMonths": "Transition months (read & write)",
+    "transitionMonthsHint": "Between {min} and {max} months. Afterwards your temporary access ends.",
+    "confirmLabel": "I confirm that I want to offer this condominium to the email above.",
+    "cancel": "Cancel",
+    "sendOffer": "Send offer",
+    "errors": {
+      "emailInvalid": "Enter a valid email address.",
+      "confirmRequired": "Confirm the transfer to continue.",
+      "requestFailed": "Could not create the handoff offer.",
+      "cannotHandoffToSelf": "You cannot transfer a condominium to yourself.",
+      "targetHostNotFound": "No CondoAI account exists for that email. Ask them to sign up first.",
+      "handoffPending": "An open handoff offer already exists for this condominium.",
+      "condominiumNotFound": "Condominium not found.",
+      "forbidden": "You do not have permission to transfer this condominium."
     }
   }
 }

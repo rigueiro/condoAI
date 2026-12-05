@@ -25,7 +25,8 @@ export type ManagerAction =
   | "readTeam"
   | "manageTeam"
   | "managePortalAccess"
-  | "transferOwnership";
+  | "transferOwnership"
+  | "transferCondominium";
 
 const ALL_READ: ManagerAction[] = [
   "readPortfolio",
@@ -65,6 +66,7 @@ const ADMIN_WRITE: ManagerAction[] = [
   "writeCompliance",
   "manageTeam",
   "managePortalAccess",
+  "transferCondominium",
 ];
 
 function grants(

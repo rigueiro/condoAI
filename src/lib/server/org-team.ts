@@ -15,8 +15,43 @@ function todayIso(): string {
   return new Date().toISOString();
 }
 
+function isTransitionExpired(
+  member: OrgTeamMember,
+  now = Date.now(),
+): boolean {
+  if (!member.transitionUntil) return false;
+  const until = Date.parse(member.transitionUntil);
+  return !Number.isNaN(until) && until < now;
+}
+
+/** Mark handoff-transition members past transitionUntil as inactive. */
+function expireTransitionMembers(hostEmail?: string): void {
+  const now = Date.now();
+  updateStore((store) => {
+    const hosts = hostEmail
+      ? [normalizeEmail(hostEmail)]
+      : Object.keys(store.orgTeamsByHost);
+    for (const host of hosts) {
+      const team = store.orgTeamsByHost[host] ?? [];
+      let changed = false;
+      const next = team.map((member) => {
+        if (
+          member.status !== "inactive" &&
+          isTransitionExpired(member, now)
+        ) {
+          changed = true;
+          return { ...member, status: "inactive" as TeamStatus };
+        }
+        return member;
+      });
+      if (changed) store.orgTeamsByHost[host] = next;
+    }
+  });
+}
+
 function readTeam(hostEmail: string): OrgTeamMember[] {
   const key = normalizeEmail(hostEmail);
+  expireTransitionMembers(key);
   return readStore().orgTeamsByHost[key] ?? [];
 }
 
@@ -44,12 +79,14 @@ export function findTeamMembership(
   memberEmail: string,
 ): { hostEmail: string; member: OrgTeamMember } | null {
   const key = normalizeEmail(memberEmail);
+  expireTransitionMembers();
   const store = readStore();
   for (const [hostEmail, members] of Object.entries(store.orgTeamsByHost)) {
     const member = members.find(
       (item) =>
         item.memberEmail === key &&
-        (item.status === "active" || item.status === "invited"),
+        (item.status === "active" || item.status === "invited") &&
+        !isTransitionExpired(item),
     );
     if (member) {
       return { hostEmail, member };
@@ -127,7 +164,12 @@ export function listTeamMembers(hostEmail: string): OrgTeamMember[] {
 
 export function inviteTeamMember(
   hostEmail: string,
-  input: { memberEmail: string; role: TeamRole; displayName?: string },
+  input: {
+    memberEmail: string;
+    role: TeamRole;
+    displayName?: string;
+    transitionUntil?: string;
+  },
 ): OrgTeamMember {
   const hostKey = normalizeEmail(hostEmail);
   const memberKey = normalizeEmail(input.memberEmail);
@@ -160,6 +202,7 @@ export function inviteTeamMember(
     status: hasAccount ? "active" : "invited",
     invitedAt: todayIso(),
     activatedAt: hasAccount ? todayIso() : undefined,
+    transitionUntil: input.transitionUntil,
   };
 
   saveTeam(hostKey, [...team, invited]);
@@ -246,6 +289,7 @@ export function toTeamMemberView(
     role: member.role,
     status: member.status,
     lastActiveAt: member.lastActiveAt,
+    transitionUntil: member.transitionUntil,
     isCurrentUser: member.memberEmail === sessionKey,
   };
 }

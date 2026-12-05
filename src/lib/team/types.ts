@@ -11,6 +11,11 @@ export interface OrgTeamMember {
   invitedAt: string;
   activatedAt?: string;
   lastActiveAt?: string;
+  /**
+   * When set, access ends after this ISO timestamp (handoff transition).
+   * Expired members are treated as inactive.
+   */
+  transitionUntil?: string;
 }
 
 export function isAssignableTeamRole(

@@ -19,14 +19,17 @@ import UnitRegistry from "../components/unit-registry";
 import WorkspaceTabs from "../components/workspace-tabs";
 import AccessSection from "../components/access-section";
 import BoardSection from "../components/board-section";
+import HandoffOfferModal from "../components/handoff-offer-modal";
 import {
   formatOccurrenceDate,
   toOccurrenceRows,
 } from "@/app/[locale]/occurrences/types";
 import type { Condominium } from "@/types";
 import { useCollections, type AccountReceipt } from "@/lib/collections";
+import { useMemberships } from "@/lib/memberships";
 import { useOccurrences } from "@/lib/occurrences";
 import { useAssemblies } from "@/lib/assemblies";
+import { canManager } from "@/lib/team/permissions";
 import { statusTone, useWorks, worksForCondominium } from "@/lib/works";
 import {
   buildingTypeI18nKey,
@@ -83,6 +86,7 @@ function PropertyDetailContent() {
 
   const { portfolio, isDemo, upsertCondominium, upsertUnit, removeUnit } =
     usePortfolio();
+  const { teamRole } = useMemberships();
   const { quotas, payments, recordPayment, ownersWithBalances, receiptForQuota } =
     useCollections();
   const { occurrences } = useOccurrences();
@@ -91,9 +95,14 @@ function PropertyDetailContent() {
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isRecordPaymentOpen, setIsRecordPaymentOpen] = useState(false);
+  const [isHandoffOpen, setIsHandoffOpen] = useState(false);
   const [addUnitSignal, setAddUnitSignal] = useState(0);
   const [viewingReceipt, setViewingReceipt] = useState<AccountReceipt | null>(
     null,
+  );
+  const canOfferHandoff = canManager(
+    teamRole ?? "owner",
+    "transferCondominium",
   );
 
   const tabParam = searchParams.get("tab");
@@ -408,6 +417,20 @@ function PropertyDetailContent() {
                       <Icon name="Receipt" size={16} className="mr-2 shrink-0" />
                       {t("viewPayments")}
                     </Link>
+                    {canOfferHandoff ? (
+                      <button
+                        type="button"
+                        onClick={() => setIsHandoffOpen(true)}
+                        className="w-full flex items-center px-3 py-2.5 text-sm text-text-secondary hover:text-text-primary hover:bg-secondary-50 rounded-lg transition-smooth"
+                      >
+                        <Icon
+                          name="Handshake"
+                          size={16}
+                          className="mr-2 shrink-0"
+                        />
+                        {t("transferAdmin")}
+                      </button>
+                    ) : null}
                   </div>
                   <Link
                     href="/properties-management"
@@ -667,6 +690,14 @@ function PropertyDetailContent() {
           upsertCondominium(next);
           setIsEditModalOpen(false);
         }}
+      />
+
+      <HandoffOfferModal
+        open={isHandoffOpen}
+        condominiumId={condo.id}
+        condominiumName={condo.name}
+        onClose={() => setIsHandoffOpen(false)}
+        onOffered={() => setIsHandoffOpen(false)}
       />
 
       <RecordPaymentModal

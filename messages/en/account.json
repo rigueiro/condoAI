@@ -9,6 +9,8 @@
     "organizationSubtitle": "Company details used on receipts and notices",
     "team": "Team members",
     "teamSubtitle": "Invite people and manage their access",
+    "handoff": "Administration handoffs",
+    "handoffSubtitle": "Accept condominiums offered by another administrator",
     "dangerZone": "Danger Zone",
     "dangerZoneSubtitle": "Irreversible actions for your organization"
   },
@@ -96,5 +98,24 @@
     "confirmDesc": "This will permanently remove the organization and all associated data. Type the organization name to confirm.",
     "confirm": "I understand, delete this organization",
     "cancel": "Cancel"
+  },
+  "handoff": {
+    "loading": "Loading offers…",
+    "empty": "No pending administration offers.",
+    "fromHost": "From {email}",
+    "meta": "{months} month transition · offer expires {expires}",
+    "accept": "Accept",
+    "decline": "Decline",
+    "acceptConfirm": "Accept administration of {name}? Historical data will move to your workspace.",
+    "declineConfirm": "Decline the offer for {name}?",
+    "accepted": "Condominium accepted. Opening the building workspace…",
+    "declined": "Offer declined.",
+    "errors": {
+      "requestFailed": "Could not complete this action.",
+      "handoffExpired": "This offer has expired.",
+      "handoffNotFound": "Offer not found.",
+      "forbidden": "You cannot accept this offer.",
+      "condominiumIdTaken": "Your workspace already has a condominium with this id."
+    }
   }
 }
