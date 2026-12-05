@@ -439,40 +439,44 @@ function PaymentTracking() {
         <div className="max-w-7xl mx-auto px-6 py-8">
           <Breadcrumb />
 
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-8">
+          <div className="mb-8">
             <div>
               <h1 className="text-3xl font-semibold tracking-tight text-text-primary mb-2">
                 {t("title")}
               </h1>
               <p className="text-text-secondary">{t("subtitle")}</p>
             </div>
-            <div className="flex flex-col sm:flex-row gap-3 mt-4 lg:mt-0">
+            <div className="mt-4 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1">
               <Button
                 variant="outline"
+                size="sm"
                 iconName="CalendarPlus"
                 onClick={() => setIsQuotaRunOpen(true)}
-                className="w-full sm:w-auto"
+                className="shrink-0"
               >
                 {t("quotaRun.issue")}
               </Button>
               <Button
                 variant="outline"
+                size="sm"
                 iconName="Upload"
                 onClick={() => setIsBulkImportModalOpen(true)}
-                className="w-full sm:w-auto"
+                className="shrink-0"
               >
                 {t("bulkImport")}
               </Button>
               <Button
                 variant="outline"
+                size="sm"
                 iconName="Landmark"
                 onClick={() => setIsBankStatementOpen(true)}
-                className="w-full sm:w-auto"
+                className="shrink-0"
               >
                 {t("bankStatement")}
               </Button>
               <Button
                 variant="outline"
+                size="sm"
                 iconName="Download"
                 onClick={() =>
                   handleExportPayments(
@@ -480,14 +484,15 @@ function PaymentTracking() {
                     "payments-report.csv",
                   )
                 }
-                className="w-full sm:w-auto"
+                className="shrink-0"
               >
                 {t("exportReport")}
               </Button>
               <Button
+                size="sm"
                 iconName="Plus"
                 onClick={() => openRecordModal()}
-                className="w-full sm:w-auto text-white"
+                className="shrink-0 text-white"
               >
                 {t("recordPayment")}
               </Button>

@@ -35,21 +35,22 @@ function BulkCollectionBar({
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary-200 bg-primary-50 px-4 py-3"
+      className="flex flex-nowrap items-center justify-between gap-3 overflow-x-auto rounded-lg border border-primary-200 bg-primary-50 px-4 py-3"
     >
-      <div className="flex items-center gap-3">
+      <div className="flex shrink-0 items-center gap-3">
         <Icon name="CheckSquare" size={20} className="text-primary" />
-        <span className="text-sm font-medium text-primary">
+        <span className="text-sm font-medium text-primary whitespace-nowrap">
           {t("selected", { count: selectedCount })}
         </span>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-nowrap items-center gap-2">
         <Button
           variant="outline"
           size="sm"
           iconName="Download"
           disabled={isBusy || selectedCount === 0}
           onClick={onExport}
+          className="shrink-0"
         >
           {t("exportSelected")}
         </Button>
@@ -59,6 +60,7 @@ function BulkCollectionBar({
           iconName="Bell"
           disabled={isBusy || reminderCount === 0}
           onClick={onRemind}
+          className="shrink-0"
         >
           {reminderCount > 0
             ? t("sendRemindersCount", { count: reminderCount })
@@ -70,7 +72,7 @@ function BulkCollectionBar({
           iconName="AlertTriangle"
           disabled={isBusy || escalationCount === 0}
           onClick={onEscalate}
-          className="border-warning text-warning hover:bg-warning-50"
+          className="shrink-0 border-warning text-warning hover:bg-warning-50"
         >
           {escalationCount > 0
             ? t("escalateCount", { count: escalationCount })
@@ -81,14 +83,14 @@ function BulkCollectionBar({
           iconName="Plus"
           disabled={isBusy || !canRecord}
           onClick={onRecord}
-          className="text-white"
+          className="shrink-0 text-white"
         >
           {t("recordPayment")}
         </Button>
         <button
           type="button"
           onClick={onClear}
-          className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-text-primary transition-smooth hover:bg-primary-100"
+          className="inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-text-primary transition-smooth hover:bg-primary-100 whitespace-nowrap"
         >
           <Icon name="X" size={16} />
           {t("clear")}
