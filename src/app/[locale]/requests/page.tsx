@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import Header from "@/components/ui/header";
@@ -48,6 +48,7 @@ function RequestsContent() {
   const requestCopy = useRequestUpdateCopy();
   const searchParams = useSearchParams();
   const openOnly = searchParams.get("open") === "1";
+  const expandId = searchParams.get("expand");
   const { portfolio } = usePortfolio();
   const { requests, isReady, updateStatus } = useRequests();
 
@@ -68,6 +69,17 @@ function RequestsContent() {
   const [flash, setFlash] = useState<{ message: string; tone: ToastTone } | null>(
     null,
   );
+
+  useEffect(() => {
+    if (!isReady || !expandId) return;
+    const request = requests.find((row) => row.id === expandId);
+    if (!request) return;
+    setExpandedId(request.id);
+    setDraftStatus(
+      request.status === "cancelled" ? "in-review" : request.status,
+    );
+    setDraftNote(request.responseNote ?? "");
+  }, [isReady, expandId, requests]);
 
   const condoName = useMemo(() => {
     const map = new Map(

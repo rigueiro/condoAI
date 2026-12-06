@@ -67,6 +67,7 @@ const ERROR_STATUS: Record<string, number> = {
   invalidInstallments: 400,
   invalidMoraRate: 400,
   invalidDate: 400,
+  bookingConflict: 409,
   agreementNotFound: 404,
   installmentNotFound: 404,
   installmentPaid: 409,

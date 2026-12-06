@@ -206,6 +206,7 @@
     "submit": "Enviar pedido",
     "submitting": "A enviar…",
     "submitFailed": "Não foi possível enviar o pedido.",
+    "bookingConflict": "Esse espaço já está reservado para esta data e horário.",
     "cancel": "Fechar",
     "cancelRequest": "Cancelar pedido",
     "cancelling": "A cancelar…",

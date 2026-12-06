@@ -33,7 +33,10 @@ import { buildExerciseReading } from "@/lib/finance/exercise";
 import { getFinance, markBudgetApproved } from "@/lib/server/finance";
 import { sanitizeOccurrencePhotos } from "@/lib/occurrences/photos";
 import { getOccurrences, putOccurrence } from "@/lib/server/occurrences";
-import { validateRequestInput } from "@/lib/requests/storage";
+import {
+  assertNoFacilityBookingConflict,
+  validateRequestInput,
+} from "@/lib/requests/storage";
 import type { ResidentRequest } from "@/lib/requests/types";
 import {
   cancelResidentRequest,
@@ -761,6 +764,17 @@ export function portalCreateRequest(
   }
 
   const validated = validateRequestInput(input, membership.role);
+  if (validated.type === "facility-booking") {
+    assertNoFacilityBookingConflict(
+      getRequests(membership.hostEmail).requests,
+      {
+        condominiumId: membership.condominiumId,
+        facility: validated.facility,
+        requestedDate: validated.requestedDate,
+        timeSlot: validated.timeSlot,
+      },
+    );
+  }
   const now = todayIso();
 
   const linkedUnit =

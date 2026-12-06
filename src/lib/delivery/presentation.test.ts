@@ -20,13 +20,13 @@ describe("relatedHrefForMessage", () => {
     ).toBe("/payment-tracking");
   });
 
-  it("links request status updates to open requests", () => {
+  it("links request status updates to the expanded request row", () => {
     expect(
       relatedHrefForMessage({
         kind: "request-status-update",
         relatedIds: ["req-1", "condo-1"],
       }),
-    ).toBe("/requests?open=1");
+    ).toBe("/requests?expand=req-1");
   });
 
   it("links occurrence status updates to the detail page", () => {

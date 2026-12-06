@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import Button from "@/components/ui/button";
 import Select from "@/components/ui/select";
-import { apiFetch } from "@/lib/api/client";
+import { ApiError, apiFetch } from "@/lib/api/client";
 import type { PortalMembershipView, PortalRequest } from "@/lib/memberships";
 import {
   availableRequestCatalogFor,
@@ -113,8 +113,11 @@ export default function PortalSubmitRequestForm({
         },
       );
       onCreated(result.request);
-    } catch {
-      setSubmitError(t("submitFailed"));
+    } catch (err) {
+      const code = err instanceof ApiError ? err.message : "";
+      setSubmitError(
+        code === "bookingConflict" ? t("bookingConflict") : t("submitFailed"),
+      );
     } finally {
       setSaving(false);
     }

@@ -206,6 +206,7 @@
     "submit": "Submit request",
     "submitting": "Submitting…",
     "submitFailed": "Could not submit the request.",
+    "bookingConflict": "That facility is already booked for this date and time.",
     "cancel": "Close",
     "cancelRequest": "Cancel request",
     "cancelling": "Cancelling…",

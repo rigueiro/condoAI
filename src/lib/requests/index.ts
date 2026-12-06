@@ -13,6 +13,8 @@ export {
   type BookableFacility,
 } from "./types";
 export {
+  assertNoFacilityBookingConflict,
+  hasFacilityBookingConflict,
   isOpenRequestStatus,
   updateRequestStatus,
   validateRequestInput,

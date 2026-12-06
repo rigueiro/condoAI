@@ -32,7 +32,7 @@ export function relatedHrefForMessage(
     case "owner-mailing":
       return "/announcements";
     case "request-status-update":
-      return "/requests?open=1";
+      return `/requests?expand=${encodeURIComponent(id)}`;
     case "occurrence-status-update":
       return `/occurrences/${id}`;
     case "payment-reminder":

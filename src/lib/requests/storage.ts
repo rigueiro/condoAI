@@ -169,3 +169,53 @@ export function cancelRequest(
 export function isOpenRequestStatus(status: ResidentRequestStatus): boolean {
   return status === "pending" || status === "in-review";
 }
+
+const FACILITY_BOOKING_INACTIVE = new Set<ResidentRequestStatus>([
+  "cancelled",
+  "rejected",
+]);
+
+function normalizeTimeSlot(value: string | null | undefined): string {
+  return (value ?? "").trim().toLowerCase();
+}
+
+/** True when another active booking holds the same facility/date/slot. */
+export function hasFacilityBookingConflict(
+  existing: ResidentRequest[],
+  candidate: {
+    condominiumId: string;
+    facility: BookableFacility | null;
+    requestedDate: string | null;
+    timeSlot: string | null;
+    excludeId?: string | null;
+  },
+): boolean {
+  if (!candidate.facility || !candidate.requestedDate) return false;
+  const slot = normalizeTimeSlot(candidate.timeSlot);
+  return existing.some((row) => {
+    if (candidate.excludeId && row.id === candidate.excludeId) return false;
+    if (row.type !== "facility-booking") return false;
+    if (FACILITY_BOOKING_INACTIVE.has(row.status)) return false;
+    if (row.condominiumId !== candidate.condominiumId) return false;
+    if (row.facility !== candidate.facility) return false;
+    if (row.requestedDate !== candidate.requestedDate) return false;
+    const existingSlot = normalizeTimeSlot(row.timeSlot);
+    if (!slot || !existingSlot) return true;
+    return existingSlot === slot;
+  });
+}
+
+export function assertNoFacilityBookingConflict(
+  existing: ResidentRequest[],
+  candidate: {
+    condominiumId: string;
+    facility: BookableFacility | null;
+    requestedDate: string | null;
+    timeSlot: string | null;
+    excludeId?: string | null;
+  },
+): void {
+  if (hasFacilityBookingConflict(existing, candidate)) {
+    throw new Error("bookingConflict");
+  }
+}

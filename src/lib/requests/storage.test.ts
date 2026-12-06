@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { UserRole } from "@/app/types";
 import {
   cancelRequest,
+  hasFacilityBookingConflict,
   validateRequestInput,
 } from "./storage";
 import type { RequestsState, ResidentRequest } from "./types";
@@ -69,6 +70,68 @@ describe("validateRequestInput", () => {
     expect(() =>
       validateRequestInput({ type: "general", subject: "Hi" }, UserRole.Resident),
     ).toThrow("badRequest");
+  });
+});
+
+describe("hasFacilityBookingConflict", () => {
+  it("detects the same facility, date, and time slot", () => {
+    const existing = [
+      baseRequest({
+        type: "facility-booking",
+        facility: "pool",
+        requestedDate: "2026-12-20",
+        timeSlot: "10:00-11:00",
+        status: "pending",
+      }),
+    ];
+    expect(
+      hasFacilityBookingConflict(existing, {
+        condominiumId: "1",
+        facility: "pool",
+        requestedDate: "2026-12-20",
+        timeSlot: "10:00-11:00",
+      }),
+    ).toBe(true);
+  });
+
+  it("allows a different slot on the same day", () => {
+    const existing = [
+      baseRequest({
+        type: "facility-booking",
+        facility: "pool",
+        requestedDate: "2026-12-20",
+        timeSlot: "10:00-11:00",
+        status: "approved",
+      }),
+    ];
+    expect(
+      hasFacilityBookingConflict(existing, {
+        condominiumId: "1",
+        facility: "pool",
+        requestedDate: "2026-12-20",
+        timeSlot: "11:00-12:00",
+      }),
+    ).toBe(false);
+  });
+
+  it("ignores cancelled and rejected bookings", () => {
+    const existing = [
+      baseRequest({
+        type: "facility-booking",
+        facility: "gym",
+        requestedDate: "2026-12-21",
+        timeSlot: null,
+        status: "cancelled",
+      }),
+    ];
+    expect(
+      hasFacilityBookingConflict(existing, {
+        condominiumId: "1",
+        facility: "gym",
+        requestedDate: "2026-12-21",
+        timeSlot: null,
+      }),
+    ).toBe(false);
   });
 });
 
