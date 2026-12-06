@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import Header from "@/components/ui/header";
 import Breadcrumb from "@/components/ui/breadcrumb";
@@ -46,9 +47,11 @@ function requestTitle(
   return t(`types.${request.type}`);
 }
 
-export default function RequestsPage() {
+function RequestsContent() {
   const t = useTranslations("requests");
   const locale = useLocale();
+  const searchParams = useSearchParams();
+  const openOnly = searchParams.get("open") === "1";
   const { portfolio } = usePortfolio();
   const { requests, isReady, updateStatus } = useRequests();
 
@@ -85,6 +88,7 @@ export default function RequestsPage() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return requests.filter((request) => {
+      if (openOnly && !isOpenRequestStatus(request.status)) return false;
       if (statusFilter && request.status !== statusFilter) return false;
       if (condoFilter && request.condominiumId !== condoFilter) return false;
       if (!q) return true;
@@ -100,7 +104,7 @@ export default function RequestsPage() {
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [requests, statusFilter, condoFilter, search, t]);
+  }, [requests, statusFilter, condoFilter, search, t, openOnly]);
 
   const openRow = (request: ResidentRequest) => {
     setExpandedId(request.id);
@@ -122,8 +126,7 @@ export default function RequestsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
+    <>
       <main className="mx-auto max-w-7xl px-6 py-8">
         <Breadcrumb />
 
@@ -368,6 +371,23 @@ export default function RequestsPage() {
           onDismiss={() => setFlash(null)}
         />
       )}
+    </>
+  );
+}
+
+export default function RequestsPage() {
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-7xl px-6 py-8">
+            <div className="h-40 rounded-lg border border-border-light bg-surface" />
+          </div>
+        }
+      >
+        <RequestsContent />
+      </Suspense>
     </div>
   );
 }

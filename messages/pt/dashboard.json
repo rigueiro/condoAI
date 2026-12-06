@@ -140,6 +140,21 @@
       "withOverdue": "{count, plural, one {# projecto} other {# projectos}} · {overdue, plural, one {# em atraso} other {# em atraso}}"
     }
   },
+  "operationsInbox": {
+    "title": "Caixa operacional",
+    "subtitle": "Ocorrências e pedidos de condóminos que precisam de triagem.",
+    "open": "Abrir",
+    "occurrences": {
+      "label": "Ocorrências",
+      "count": "{count, plural, one {# ocorrência aberta} other {# ocorrências abertas}}",
+      "withUrgent": "{count, plural, one {# aberta} other {# abertas}} · {urgent, plural, one {# alta/urgente} other {# altas/urgentes}}"
+    },
+    "requests": {
+      "label": "Pedidos de condóminos",
+      "count": "{count, plural, one {# pedido aberto} other {# pedidos abertos}}",
+      "withUrgent": "{count, plural, one {# aberto} other {# abertos}} · {urgent, plural, one {# pendente} other {# pendentes}}"
+    }
+  },
   "activity": {
     "paymentReceived": "Pagamento recebido",
     "paymentOverdue": "Pagamento em atraso"

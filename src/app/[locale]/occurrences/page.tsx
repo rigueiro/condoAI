@@ -9,7 +9,7 @@ import Icon from "@/components/icon";
 import { downloadCsv } from "@/lib/export-csv";
 import { useRouter } from "@/i18n/navigation";
 import { usePortfolio } from "@/lib/portfolio";
-import { useOccurrences } from "@/lib/occurrences";
+import { isOpenOccurrenceStatus, useOccurrences } from "@/lib/occurrences";
 import { useResolveVendorLabel } from "@/lib/operations";
 
 import NewOccurrenceModal from "./components/new-occurrence-modal";
@@ -59,6 +59,7 @@ function OccurrencesContent() {
       ? condoFromQuery
       : (condominiums[0]?.id ?? "");
   const openNew = searchParams.get("new") === "1";
+  const openOnly = searchParams.get("open") === "1";
   const {
     occurrences,
     upsertOccurrence,
@@ -100,6 +101,7 @@ function OccurrencesContent() {
     const q = filters.search.trim().toLowerCase();
     return occurrenceRows.filter((row) => {
       const { occurrence } = row;
+      if (openOnly && !isOpenOccurrenceStatus(occurrence.status)) return false;
       return (
         occurrenceMatchesSearch(row, q) &&
         (!filters.category || occurrence.category === filters.category) &&
@@ -107,7 +109,7 @@ function OccurrencesContent() {
         (!filters.priority || occurrence.priority === filters.priority)
       );
     });
-  }, [occurrenceRows, filters]);
+  }, [occurrenceRows, filters, openOnly]);
 
   const handleAddOccurrence = useCallback(() => {
     setEditingOccurrence(null);

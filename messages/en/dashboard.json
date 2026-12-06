@@ -140,6 +140,21 @@
       "withOverdue": "{count, plural, one {# project} other {# projects}} · {overdue, plural, one {# overdue} other {# overdue}}"
     }
   },
+  "operationsInbox": {
+    "title": "Operations inbox",
+    "subtitle": "Open ocorrências and resident requests that need triage.",
+    "open": "Open",
+    "occurrences": {
+      "label": "Ocorrências",
+      "count": "{count, plural, one {# open occurrence} other {# open occurrences}}",
+      "withUrgent": "{count, plural, one {# open} other {# open}} · {urgent, plural, one {# high/urgent} other {# high/urgent}}"
+    },
+    "requests": {
+      "label": "Resident requests",
+      "count": "{count, plural, one {# open request} other {# open requests}}",
+      "withUrgent": "{count, plural, one {# open} other {# open}} · {urgent, plural, one {# pending} other {# pending}}"
+    }
+  },
   "activity": {
     "paymentReceived": "Payment received",
     "paymentOverdue": "Overdue payment"

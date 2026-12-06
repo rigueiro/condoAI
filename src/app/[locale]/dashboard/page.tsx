@@ -17,6 +17,7 @@ import QuickActions from "./components/quick-actions";
 import OverdueCollections from "./components/overdue-collections";
 import MandateAttention from "./components/mandate-attention";
 import RenewalsDeadlines from "./components/renewals-deadlines";
+import OperationsInbox from "./components/operations-inbox";
 import { useCollections } from "@/lib/collections";
 import {
   collectionRate,
@@ -458,6 +459,7 @@ function Dashboard() {
             <div className="lg:col-span-4 space-y-8">
               <MandateAttention />
               <RenewalsDeadlines />
+              <OperationsInbox />
               <OverdueCollections formatCurrency={formatCurrency} />
               <QuickActions />
             </div>

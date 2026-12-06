@@ -10,3 +10,8 @@ export {
   canTransitionOccurrence,
   nextOccurrenceStatuses,
 } from "./status";
+export {
+  buildOccurrenceAttentionItems,
+  isOpenOccurrenceStatus,
+} from "./views";
+export type { OccurrenceAttentionItem } from "./views";
