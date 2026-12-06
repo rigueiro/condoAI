@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -27,6 +27,13 @@ import { inter, newsreader } from "@/lib/fonts";
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#1A7A72" },
+    { media: "(prefers-color-scheme: dark)", color: "#14665F" },
+  ],
+};
 
 export async function generateMetadata({
   params,

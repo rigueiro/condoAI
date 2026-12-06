@@ -9,4 +9,5 @@
     <path d="M10 14h4"/>
     <path d="M10 18h4"/>
   </g>
+  <circle cx="27" cy="5" r="3.25" fill="#D4A017"/>
 </svg>
