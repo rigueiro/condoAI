@@ -119,6 +119,34 @@
       "missing": "Sem orçamento"
     }
   },
+  "exerciseClose": {
+    "title": "Fechar exercício",
+    "hint": "Bloqueia orçamentos e despesas deste condomínio e ano quando o pacote de prestação de contas estiver pronto.",
+    "statusOpen": "Aberto",
+    "statusClosed": "Fechado",
+    "checklist": {
+      "approvedBudget": "Orçamento anual aprovado",
+      "reserveMet": "Fundo de reserva no mínimo legal",
+      "monthsBilled": "Quotas ordinárias emitidas no ano",
+      "collectionsSettled": "Sem quotas em aberto no ano"
+    },
+    "ok": "Concluído",
+    "missing": "Em falta",
+    "acknowledgeOutstanding": "Fechar com quotas ainda em aberto",
+    "close": "Fechar exercício",
+    "reopen": "Reabrir exercício",
+    "blockedHint": "Conclua a checklist antes de fechar.",
+    "closedAt": "Fechado em {date}.",
+    "snapshotLine": "Instantâneo — despesas {expenses} € · desvio {variance} € · em aberto {outstanding} €",
+    "closedOk": "Exercício fechado.",
+    "reopenedOk": "Exercício reaberto.",
+    "errors": {
+      "failed": "Não foi possível actualizar o exercício.",
+      "exerciseClosed": "Este ano já está fechado.",
+      "exerciseAlreadyClosed": "Este ano já está fechado.",
+      "exerciseNotClosed": "Este ano não está fechado."
+    }
+  },
   "aging": {
     "title": "Aging de cobranças",
     "subtitle": "Quotas em aberto por dias de atraso — à data de {date}.",

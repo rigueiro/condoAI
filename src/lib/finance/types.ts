@@ -28,11 +28,31 @@ export type IssueExtraordinaryInput = {
   dueDate?: string;
 };
 
+/** Snapshot captured when an accounting year is locked. */
+export type ClosedExerciseSnapshot = {
+  ordinaryTotal: number;
+  expenseTotal: number;
+  variance: number;
+  bankTotal: number;
+  quotasOutstanding: number;
+};
+
+export type ClosedExercise = {
+  id: string;
+  condominiumId: string;
+  year: number;
+  closedAt: string;
+  closedByEmail: string | null;
+  note: string | null;
+  snapshot: ClosedExerciseSnapshot;
+};
+
 export interface FinanceState {
   budgets: AnnualBudget[];
   expenses: Expense[];
   accounts: BankAccount[];
   extraordinaryQuotas: ExtraordinaryQuota[];
+  closedExercises: ClosedExercise[];
 }
 
 export const EMPTY_FINANCE: FinanceState = {
@@ -40,6 +60,7 @@ export const EMPTY_FINANCE: FinanceState = {
   expenses: [],
   accounts: [],
   extraordinaryQuotas: [],
+  closedExercises: [],
 };
 
 export type FinanceKind = "budget" | "expense" | "bank";

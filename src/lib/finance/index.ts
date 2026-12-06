@@ -1,4 +1,6 @@
 export type {
+  ClosedExercise,
+  ClosedExerciseSnapshot,
   DraftBudgetItem,
   ExtraordinaryAllocation,
   ExtraordinaryQuota,
@@ -23,3 +25,11 @@ export {
   allocateExtraordinary,
   ownerCountFromAllocations,
 } from "./extraordinary";
+export {
+  closedExerciseFor,
+  exerciseCloseBlocking,
+  exerciseCloseChecklist,
+  snapshotFromPrestacao,
+} from "./exercise-close";
+export type { ExerciseCloseItem, ExerciseCloseItemId } from "./exercise-close";
+export { findClosedExercise, isExerciseClosed } from "./storage";

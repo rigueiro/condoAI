@@ -17,15 +17,21 @@ import {
 import {
   appendExtraordinary,
   approveBudget,
+  findClosedExercise,
+  isExerciseClosed,
   removeAccount,
   removeBudget,
+  removeClosedExercise,
   removeExpense,
   upsertAccount,
   upsertBudget,
+  upsertClosedExercise,
   upsertExpense,
 } from "@/lib/finance/storage";
 import {
   EMPTY_FINANCE,
+  type ClosedExercise,
+  type ClosedExerciseSnapshot,
   type ExtraordinaryQuota,
   type FinanceState,
   type IssueExtraordinaryInput,
@@ -52,6 +58,24 @@ function normalizeExtraordinary(item: ExtraordinaryQuota): ExtraordinaryQuota {
   return { ...item, allocations, totalAmount, ownerCount };
 }
 
+function normalizeClosedExercise(row: ClosedExercise): ClosedExercise {
+  return {
+    id: row.id,
+    condominiumId: row.condominiumId,
+    year: Number(row.year) || 0,
+    closedAt: row.closedAt,
+    closedByEmail: row.closedByEmail ?? null,
+    note: row.note ?? null,
+    snapshot: {
+      ordinaryTotal: Number(row.snapshot?.ordinaryTotal) || 0,
+      expenseTotal: Number(row.snapshot?.expenseTotal) || 0,
+      variance: Number(row.snapshot?.variance) || 0,
+      bankTotal: Number(row.snapshot?.bankTotal) || 0,
+      quotasOutstanding: Number(row.snapshot?.quotasOutstanding) || 0,
+    },
+  };
+}
+
 function normalizeFinance(parsed: FinanceState): FinanceState {
   return {
     budgets: Array.isArray(parsed.budgets)
@@ -69,7 +93,25 @@ function normalizeFinance(parsed: FinanceState): FinanceState {
     extraordinaryQuotas: Array.isArray(parsed.extraordinaryQuotas)
       ? parsed.extraordinaryQuotas.map(normalizeExtraordinary)
       : [],
+    closedExercises: Array.isArray(parsed.closedExercises)
+      ? parsed.closedExercises.map(normalizeClosedExercise)
+      : [],
   };
+}
+
+function yearFromDate(value: Date | string | undefined): number {
+  const year = Number(String(value ?? "").slice(0, 4));
+  return Number.isFinite(year) ? year : 0;
+}
+
+function assertExerciseWritable(
+  state: FinanceState,
+  condominiumId: string,
+  year: number,
+): void {
+  if (year && isExerciseClosed(state, condominiumId, year)) {
+    throw new Error("exerciseClosed");
+  }
 }
 
 function loadFinance(email: string): {
@@ -116,23 +158,108 @@ function mutateFinance(
 }
 
 export function putBudget(email: string, budget: AnnualBudget): FinanceState {
-  return mutateFinance(email, (current) => upsertBudget(current, budget));
+  return mutateFinance(email, (current) => {
+    assertExerciseWritable(current, budget.condominiumId, budget.year);
+    return upsertBudget(current, budget);
+  });
 }
 
 export function deleteBudget(email: string, id: string): FinanceState {
-  return mutateFinance(email, (current) => removeBudget(current, id));
+  return mutateFinance(email, (current) => {
+    const budget = current.budgets.find((row) => row.id === id);
+    if (budget) {
+      assertExerciseWritable(current, budget.condominiumId, budget.year);
+    }
+    return removeBudget(current, id);
+  });
 }
 
 export function markBudgetApproved(email: string, id: string): FinanceState {
-  return mutateFinance(email, (current) => approveBudget(current, id));
+  return mutateFinance(email, (current) => {
+    const budget = current.budgets.find((row) => row.id === id);
+    if (budget) {
+      assertExerciseWritable(current, budget.condominiumId, budget.year);
+    }
+    return approveBudget(current, id);
+  });
 }
 
 export function putExpense(email: string, expense: Expense): FinanceState {
-  return mutateFinance(email, (current) => upsertExpense(current, expense));
+  return mutateFinance(email, (current) => {
+    assertExerciseWritable(
+      current,
+      expense.condominiumId,
+      yearFromDate(expense.date),
+    );
+    return upsertExpense(current, expense);
+  });
 }
 
 export function deleteExpense(email: string, id: string): FinanceState {
-  return mutateFinance(email, (current) => removeExpense(current, id));
+  return mutateFinance(email, (current) => {
+    const expense = current.expenses.find((row) => row.id === id);
+    if (expense) {
+      assertExerciseWritable(
+        current,
+        expense.condominiumId,
+        yearFromDate(expense.date),
+      );
+    }
+    return removeExpense(current, id);
+  });
+}
+
+export function closeAccountingExercise(
+  email: string,
+  input: {
+    condominiumId: string;
+    year: number;
+    snapshot: ClosedExerciseSnapshot;
+    note?: string | null;
+    closedByEmail?: string | null;
+  },
+): FinanceState {
+  const condominiumId = input.condominiumId.trim();
+  const year = Math.floor(input.year);
+  if (!condominiumId || !Number.isFinite(year) || year < 2000) {
+    throw new Error("badRequest");
+  }
+  const portfolio = getPortfolio(email);
+  if (!portfolio.condominiums.some((condo) => condo.id === condominiumId)) {
+    throw new Error("condominiumNotFound");
+  }
+
+  return mutateFinance(email, (current) => {
+    if (findClosedExercise(current, condominiumId, year)) {
+      throw new Error("exerciseAlreadyClosed");
+    }
+    const exercise: ClosedExercise = {
+      id: crypto.randomUUID(),
+      condominiumId,
+      year,
+      closedAt: new Date().toISOString(),
+      closedByEmail: input.closedByEmail ?? null,
+      note: input.note?.trim() || null,
+      snapshot: input.snapshot,
+    };
+    return upsertClosedExercise(current, exercise);
+  });
+}
+
+export function reopenAccountingExercise(
+  email: string,
+  condominiumId: string,
+  year: number,
+): FinanceState {
+  const id = condominiumId.trim();
+  const y = Math.floor(year);
+  if (!id || !Number.isFinite(y)) throw new Error("badRequest");
+  return mutateFinance(email, (current) => {
+    if (!findClosedExercise(current, id, y)) {
+      throw new Error("exerciseNotClosed");
+    }
+    return removeClosedExercise(current, id, y);
+  });
 }
 
 export function putAccount(email: string, account: BankAccount): FinanceState {
@@ -218,6 +345,7 @@ export function issueExtraordinaryQuotaRecord(
 
   const collections = getCollections(email);
   const finance = getFinance(email);
+  assertExerciseWritable(finance, condominiumId, yearFromDate(date));
   const nextCollections = normalizeLedger(
     addChargesToState(collections, charges),
   );

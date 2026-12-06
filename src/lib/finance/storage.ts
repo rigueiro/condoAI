@@ -1,5 +1,9 @@
 import type { AnnualBudget, BankAccount, Expense } from "@/types";
-import type { ExtraordinaryQuota, FinanceState } from "./types";
+import type {
+  ClosedExercise,
+  ExtraordinaryQuota,
+  FinanceState,
+} from "./types";
 
 function upsertById<T extends { id: string }>(items: T[], item: T): T[] {
   const index = items.findIndex((i) => i.id === item.id);
@@ -73,5 +77,50 @@ export function appendExtraordinary(
   return {
     ...state,
     extraordinaryQuotas: [item, ...(state.extraordinaryQuotas ?? [])],
+  };
+}
+
+export function findClosedExercise(
+  state: FinanceState,
+  condominiumId: string,
+  year: number,
+): ClosedExercise | undefined {
+  return (state.closedExercises ?? []).find(
+    (row) => row.condominiumId === condominiumId && row.year === year,
+  );
+}
+
+export function isExerciseClosed(
+  state: FinanceState,
+  condominiumId: string,
+  year: number,
+): boolean {
+  return Boolean(findClosedExercise(state, condominiumId, year));
+}
+
+export function upsertClosedExercise(
+  state: FinanceState,
+  exercise: ClosedExercise,
+): FinanceState {
+  const rest = (state.closedExercises ?? []).filter(
+    (row) =>
+      !(
+        row.condominiumId === exercise.condominiumId &&
+        row.year === exercise.year
+      ),
+  );
+  return { ...state, closedExercises: [exercise, ...rest] };
+}
+
+export function removeClosedExercise(
+  state: FinanceState,
+  condominiumId: string,
+  year: number,
+): FinanceState {
+  return {
+    ...state,
+    closedExercises: (state.closedExercises ?? []).filter(
+      (row) => !(row.condominiumId === condominiumId && row.year === year),
+    ),
   };
 }

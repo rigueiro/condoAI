@@ -1,5 +1,6 @@
 import type { AnnualBudget, BankAccount, Expense } from "@/types";
 import {
+  closeAccountingExercise,
   deleteAccount,
   deleteBudget,
   deleteExpense,
@@ -9,11 +10,29 @@ import {
   putAccount,
   putBudget,
   putExpense,
+  reopenAccountingExercise,
 } from "@/lib/server/finance";
 import { requireManagerAccess } from "@/lib/server/manager-access";
 import { handleRouteError, jsonError, jsonOk } from "@/lib/server/http";
-import type { IssueExtraordinaryInput } from "@/lib/finance/types";
+import type {
+  ClosedExerciseSnapshot,
+  IssueExtraordinaryInput,
+} from "@/lib/finance/types";
 import { apiRoute } from "@/lib/server/api-route";
+import type { ManagerAction } from "@/lib/team/permissions";
+
+const PATCH_PERMISSION: Record<string, ManagerAction> = {
+  upsertBudget: "writeFinance",
+  removeBudget: "writeFinance",
+  approveBudget: "writeFinance",
+  upsertExpense: "writeFinance",
+  removeExpense: "writeFinance",
+  upsertAccount: "writeFinance",
+  removeAccount: "writeFinance",
+  issueExtraordinary: "writeFinance",
+  closeExercise: "writeFinance",
+  reopenExercise: "writeFinance",
+};
 
 function hasCondoEntity<T extends { id?: string; condominiumId?: string }>(
   entity: T | undefined,
@@ -32,7 +51,7 @@ export const GET = apiRoute(async function GET() {
 
 export const PATCH = apiRoute(async function PATCH(request: Request) {
   try {
-    const { workspaceEmail } = await requireManagerAccess("writeFinance");
+    const ctx = await requireManagerAccess();
     const body = (await request.json()) as {
       action?: string;
       budget?: AnnualBudget;
@@ -44,7 +63,17 @@ export const PATCH = apiRoute(async function PATCH(request: Request) {
       totalAmount?: number | string;
       date?: string;
       dueDate?: string;
+      year?: number;
+      note?: string | null;
+      snapshot?: ClosedExerciseSnapshot;
     };
+
+    const permission = body.action ? PATCH_PERMISSION[body.action] : undefined;
+    if (!permission || !ctx.can(permission)) {
+      throw new Error("forbidden");
+    }
+
+    const workspaceEmail = ctx.workspaceEmail;
 
     switch (body.action) {
       case "upsertBudget":
@@ -87,6 +116,34 @@ export const PATCH = apiRoute(async function PATCH(request: Request) {
           ? jsonOk({ state: issueExtraordinaryQuota(workspaceEmail, extra) })
           : jsonError("badRequest");
       }
+      case "closeExercise": {
+        if (
+          !body.condominiumId ||
+          typeof body.year !== "number" ||
+          !body.snapshot
+        ) {
+          return jsonError("badRequest");
+        }
+        return jsonOk({
+          state: closeAccountingExercise(workspaceEmail, {
+            condominiumId: body.condominiumId,
+            year: body.year,
+            snapshot: body.snapshot,
+            note: body.note,
+            closedByEmail: ctx.sessionEmail ?? null,
+          }),
+        });
+      }
+      case "reopenExercise":
+        return body.condominiumId && typeof body.year === "number"
+          ? jsonOk({
+              state: reopenAccountingExercise(
+                workspaceEmail,
+                body.condominiumId,
+                body.year,
+              ),
+            })
+          : jsonError("badRequest");
       default:
         return jsonError("badRequest");
     }

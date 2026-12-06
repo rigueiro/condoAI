@@ -6,7 +6,7 @@ import Breadcrumb from "@/components/ui/breadcrumb";
 import Header from "@/components/ui/header";
 import Button from "@/components/ui/button";
 import Select from "@/components/ui/select";
-import { useFinance } from "@/lib/finance";
+import { closedExerciseFor, useFinance } from "@/lib/finance";
 import { useCollections } from "@/lib/collections";
 import { usePortfolio } from "@/lib/portfolio";
 import {
@@ -26,15 +26,31 @@ import { ReportEmpty } from "./components/report-ui";
 import MapaRateioReport from "./components/mapa-rateio-report";
 import PrestacaoContasReport from "./components/prestacao-contas-report";
 import CollectionAgingReport from "./components/collection-aging-report";
+import ExerciseClosePanel from "./components/exercise-close-panel";
 
 const ALL_CONDOS = "__all__";
 
 function ReportsAnalytics() {
   const t = useTranslations("reportsAnalytics");
   const { portfolio } = usePortfolio();
-  const { budgets, expenses, accounts, extraordinaryQuotas } = useFinance();
+  const {
+    budgets,
+    expenses,
+    accounts,
+    extraordinaryQuotas,
+    closedExercises,
+    closeExercise,
+    reopenExercise,
+  } = useFinance();
   const { quotas } = useCollections();
   const print = usePrintDocument(true);
+  const financeState = {
+    budgets,
+    expenses,
+    accounts,
+    extraordinaryQuotas,
+    closedExercises,
+  };
 
   const condominiums = portfolio.condominiums;
   const [reportKind, setReportKind] = useState<ReportKind>("mapa-rateio");
@@ -237,7 +253,22 @@ function ReportsAnalytics() {
           ) : activeReport?.kind === "mapa-rateio" ? (
             <MapaRateioReport report={activeReport.data} />
           ) : activeReport?.kind === "prestacao-contas" ? (
-            <PrestacaoContasReport report={activeReport.data} />
+            <>
+              <ExerciseClosePanel
+                report={activeReport.data}
+                finance={financeState}
+                units={portfolio.units}
+                quotas={quotas}
+                closed={closedExerciseFor(
+                  financeState,
+                  activeReport.data.condominiumId,
+                  activeReport.data.year,
+                )}
+                onClose={closeExercise}
+                onReopen={reopenExercise}
+              />
+              <PrestacaoContasReport report={activeReport.data} />
+            </>
           ) : activeReport?.kind === "collection-aging" ? (
             <CollectionAgingReport report={activeReport.data} />
           ) : (

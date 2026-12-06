@@ -59,12 +59,14 @@ export function sliceFinance(
     current.extraordinaryQuotas,
     condominiumId,
   );
+  const closedExercises = byCondoId(current.closedExercises, condominiumId);
   return {
     keep: {
       budgets: budgets.keep,
       expenses: expenses.keep,
       accounts: accounts.keep,
       extraordinaryQuotas: extraordinaryQuotas.keep,
+      closedExercises: closedExercises.keep,
     },
     move: {
       budgets: budgets.move,
@@ -77,6 +79,7 @@ export function sliceFinance(
           ownerId: allocation.ownerId,
         })),
       })),
+      closedExercises: closedExercises.move,
     },
   };
 }
@@ -110,6 +113,10 @@ export function mergeFinance(
     extraordinaryQuotas: [
       ...base.extraordinaryQuotas,
       ...incoming.extraordinaryQuotas,
+    ],
+    closedExercises: [
+      ...base.closedExercises,
+      ...incoming.closedExercises,
     ],
   };
 }

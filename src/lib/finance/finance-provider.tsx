@@ -18,6 +18,8 @@ import type { AnnualBudget, BankAccount, Expense } from "@/types";
 import { useCollectionsRefresh } from "@/lib/collections";
 import {
   EMPTY_FINANCE,
+  type ClosedExercise,
+  type ClosedExerciseSnapshot,
   type DraftBudgetItem,
   type ExtraordinaryQuota,
   type FinanceState,
@@ -32,6 +34,7 @@ interface FinanceContextValue {
   expenses: Expense[];
   accounts: BankAccount[];
   extraordinaryQuotas: ExtraordinaryQuota[];
+  closedExercises: ClosedExercise[];
   draftItems: DraftBudgetItem[];
   upsertAnnualBudget: (budget: AnnualBudget) => void;
   removeAnnualBudget: (id: string) => void;
@@ -42,6 +45,16 @@ interface FinanceContextValue {
   removeBankAccount: (id: string) => void;
   issueExtraordinaryQuota: (
     input: IssueExtraordinaryInput,
+  ) => Promise<{ ok: true } | { ok: false; code: string }>;
+  closeExercise: (input: {
+    condominiumId: string;
+    year: number;
+    snapshot: ClosedExerciseSnapshot;
+    note?: string | null;
+  }) => Promise<{ ok: true } | { ok: false; code: string }>;
+  reopenExercise: (
+    condominiumId: string,
+    year: number,
   ) => Promise<{ ok: true } | { ok: false; code: string }>;
   refresh: () => void;
 }
@@ -142,6 +155,49 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     [refreshCollections],
   );
 
+  const closeExercise = useCallback(
+    async (input: {
+      condominiumId: string;
+      year: number;
+      snapshot: ClosedExerciseSnapshot;
+      note?: string | null;
+    }) => {
+      try {
+        const data = await apiFetch<{ state: FinanceState }>("/api/finance", {
+          method: "PATCH",
+          body: JSON.stringify({ action: "closeExercise", ...input }),
+        });
+        setState(data.state);
+        return { ok: true as const };
+      } catch (err) {
+        const code = err instanceof ApiError ? err.message : "requestFailed";
+        return { ok: false as const, code };
+      }
+    },
+    [],
+  );
+
+  const reopenExercise = useCallback(
+    async (condominiumId: string, year: number) => {
+      try {
+        const data = await apiFetch<{ state: FinanceState }>("/api/finance", {
+          method: "PATCH",
+          body: JSON.stringify({
+            action: "reopenExercise",
+            condominiumId,
+            year,
+          }),
+        });
+        setState(data.state);
+        return { ok: true as const };
+      } catch (err) {
+        const code = err instanceof ApiError ? err.message : "requestFailed";
+        return { ok: false as const, code };
+      }
+    },
+    [],
+  );
+
   const value = useMemo<FinanceContextValue>(
     () => ({
       demand,
@@ -150,6 +206,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       expenses: state.expenses,
       accounts: state.accounts,
       extraordinaryQuotas: state.extraordinaryQuotas ?? [],
+      closedExercises: state.closedExercises ?? [],
       draftItems,
       upsertAnnualBudget: (budget) => {
         void patchFinance({ action: "upsertBudget", budget });
@@ -173,6 +230,8 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         void patchFinance({ action: "removeAccount", id });
       },
       issueExtraordinaryQuota,
+      closeExercise,
+      reopenExercise,
       refresh,
     }),
     [
@@ -182,9 +241,12 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       state.expenses,
       state.accounts,
       state.extraordinaryQuotas,
+      state.closedExercises,
       draftItems,
       patchFinance,
       issueExtraordinaryQuota,
+      closeExercise,
+      reopenExercise,
       refresh,
     ],
   );

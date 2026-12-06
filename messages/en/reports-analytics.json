@@ -119,6 +119,34 @@
       "missing": "No budget"
     }
   },
+  "exerciseClose": {
+    "title": "Close accounting year",
+    "hint": "Lock budgets and expenses for this condominium and year after the annual accounts pack is ready.",
+    "statusOpen": "Open",
+    "statusClosed": "Closed",
+    "checklist": {
+      "approvedBudget": "Approved annual budget",
+      "reserveMet": "Reserve fund meets the legal minimum",
+      "monthsBilled": "Ordinary quotas issued for the year",
+      "collectionsSettled": "No outstanding quotas for the year"
+    },
+    "ok": "Done",
+    "missing": "Missing",
+    "acknowledgeOutstanding": "Close with outstanding quotas still open",
+    "close": "Close exercise",
+    "reopen": "Reopen exercise",
+    "blockedHint": "Finish the checklist before closing.",
+    "closedAt": "Closed on {date}.",
+    "snapshotLine": "Snapshot — expenses {expenses} € · variance {variance} € · outstanding {outstanding} €",
+    "closedOk": "Accounting year closed.",
+    "reopenedOk": "Accounting year reopened.",
+    "errors": {
+      "failed": "Could not update the exercise.",
+      "exerciseClosed": "This year is already closed.",
+      "exerciseAlreadyClosed": "This year is already closed.",
+      "exerciseNotClosed": "This year is not closed."
+    }
+  },
   "aging": {
     "title": "Collection aging",
     "subtitle": "Outstanding quotas by days past due — as of {date}.",

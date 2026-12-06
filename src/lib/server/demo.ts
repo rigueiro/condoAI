@@ -330,6 +330,7 @@ export function buildDemoFinance(): FinanceState {
       ...quota,
       allocations: quota.allocations.map((row) => ({ ...row })),
     })),
+    closedExercises: [],
   };
 }
 

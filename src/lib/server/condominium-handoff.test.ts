@@ -105,6 +105,7 @@ function seedWorkspaces() {
     expenses: [],
     accounts: [],
     extraordinaryQuotas: [],
+    closedExercises: [],
   };
   store.portfolios["b@example.com"] = {
     ...EMPTY_PORTFOLIO,
