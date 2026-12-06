@@ -12,6 +12,8 @@ export type ManagerAction =
   | "writeFinance"
   | "readCompliance"
   | "writeCompliance"
+  | "readDocuments"
+  | "writeDocuments"
   | "readOccurrences"
   | "writeOccurrences"
   | "readAssemblies"
@@ -35,6 +37,7 @@ const ALL_READ: ManagerAction[] = [
   "readCollections",
   "readFinance",
   "readCompliance",
+  "readDocuments",
   "readOccurrences",
   "readAssemblies",
   "readOperations",
@@ -49,6 +52,7 @@ const MANAGER_WRITE: ManagerAction[] = [
   "writeCollections",
   "recordPayment",
   "issueDebtCertificate",
+  "writeDocuments",
   "writeOccurrences",
   "writeAssemblies",
   "writeOperations",
@@ -69,6 +73,7 @@ const ADMIN_WRITE: ManagerAction[] = [
   "writeOrganization",
   "writeFinance",
   "writeCompliance",
+  "writeDocuments",
   "manageTeam",
   "managePortalAccess",
   "transferCondominium",

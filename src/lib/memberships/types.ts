@@ -48,7 +48,8 @@ export type PortalDocumentKind =
   | "internal-regulations"
   | "insurance"
   | "certificate"
-  | "assembly-minutes";
+  | "assembly-minutes"
+  | "general";
 
 export type PortalDocument = {
   id: string;

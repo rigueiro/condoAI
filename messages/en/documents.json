@@ -1,6 +1,6 @@
 {
   "title": "Document archive",
-  "subtitle": "One library per building — title deed, regulations, minutes, insurance, certificates, invoices, contracts, and works quotes.",
+  "subtitle": "One library per building — title deed, regulations, minutes, insurance, certificates, invoices, contracts, works quotes, and uploads.",
   "tabs": {
     "all": "All",
     "constitutive-title": "Title deed",
@@ -10,7 +10,8 @@
     "certificate": "Certificates",
     "invoice": "Invoices",
     "maintenance-contract": "Contracts",
-    "works-quote": "Works quotes"
+    "works-quote": "Works quotes",
+    "general": "Uploads"
   },
   "stats": {
     "total": "Listed documents",
@@ -29,7 +30,8 @@
     "certificate": "Certificate",
     "invoice": "Supplier invoice",
     "maintenance-contract": "Maintenance contract",
-    "works-quote": "Works quote"
+    "works-quote": "Works quote",
+    "general": "General document"
   },
   "table": {
     "condominium": "Condominium",
@@ -43,7 +45,9 @@
     "textOnly": "Text only",
     "viewFile": "View {type}",
     "upload": "Upload file",
-    "manage": "Open source record"
+    "manage": "Open source record",
+    "delete": "Delete upload",
+    "confirmDelete": "Delete this uploaded document? This cannot be undone."
   },
   "modal": {
     "editTitle": "Upload {kind}",
@@ -53,7 +57,22 @@
     "cancel": "Cancel",
     "save": "Save"
   },
+  "upload": {
+    "cta": "Upload document",
+    "title": "Upload to archive",
+    "condominium": "Condominium",
+    "docTitle": "Title",
+    "docTitlePlaceholder": "e.g. Energy certificate cover letter",
+    "date": "Date",
+    "visibility": "Visibility",
+    "visibilityPortal": "Managers and portal",
+    "visibilityManager": "Managers only",
+    "visibilityHint": "Portal visibility shares the file with owners of this building.",
+    "validation": "Choose a building, title, and file.",
+    "failed": "Could not save the document."
+  },
   "flash": {
-    "saved": "Document saved."
+    "saved": "Document saved.",
+    "deleted": "Document deleted."
   }
 }

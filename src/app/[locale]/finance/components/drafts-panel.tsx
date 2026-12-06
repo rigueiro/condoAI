@@ -10,7 +10,7 @@ function DraftsPanel({
   onApprove,
 }: {
   items: DraftBudgetItem[];
-  onApprove: (item: DraftBudgetItem) => void;
+  onApprove?: (item: DraftBudgetItem) => void;
 }) {
   const t = useTranslations("finance");
   const { formatCurrency } = useFormatCurrency();
@@ -58,14 +58,16 @@ function DraftsPanel({
                 {t("attention.categories", { count: item.categoryCount })}
               </p>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              iconName="Check"
-              onClick={() => onApprove(item)}
-            >
-              {t("attention.approve")}
-            </Button>
+            {onApprove && (
+              <Button
+                variant="outline"
+                size="sm"
+                iconName="Check"
+                onClick={() => onApprove(item)}
+              >
+                {t("attention.approve")}
+              </Button>
+            )}
           </li>
         ))}
       </ul>

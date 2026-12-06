@@ -1,0 +1,46 @@
+{
+  "title": "Calendário do portfolio",
+  "subtitle": "Prazos de cobranças, assembleias, conformidade, contratos, mandatos e cotações de obras.",
+  "monthPrev": "Mês anterior",
+  "monthNext": "Mês seguinte",
+  "empty": "Sem prazos neste mês.",
+  "emptyHint": "Experimente outro mês ou limpe o filtro de domínio.",
+  "filters": {
+    "allProperties": "Todos os condomínios",
+    "domain": "Domínio"
+  },
+  "domains": {
+    "all": "Todos",
+    "compliance": "Conformidade",
+    "assemblies": "Assembleias",
+    "collections": "Pagamentos",
+    "finance": "Orçamentos",
+    "operations": "Contratos",
+    "board": "Administração",
+    "works": "Obras"
+  },
+  "kinds": {
+    "insurance-renewal": "Renovação de seguro",
+    "certificate-validity": "Validade de certificado",
+    "assembly": "Assembleia",
+    "assembly-notice": "Prazo de convocatória",
+    "quota-due": "Quotas ordinárias a pagar",
+    "extraordinary-due": "Quota extraordinária a pagar",
+    "contract-end": "Fim de contrato",
+    "mandate-end": "Fim de mandato",
+    "mandate-start": "Início de mandato",
+    "works-quote": "Validade de cotação"
+  },
+  "urgency": {
+    "overdue": "Em atraso",
+    "due-soon": "Em breve",
+    "scheduled": "Agendado"
+  },
+  "stats": {
+    "total": "Este mês",
+    "overdue": "Em atraso",
+    "dueSoon": "Em breve"
+  },
+  "quotaOwners": "{count, plural, one {# quota em aberto} other {# quotas em aberto}}",
+  "openSource": "Abrir"
+}

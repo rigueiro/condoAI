@@ -61,9 +61,18 @@ function buildEntries(
 
 export function buildNavigation(
   t: TranslateNav,
-  options: { portal: true } | { portal: false; role: TeamRole },
+  options: { portal: true } | { portal: false; role: TeamRole | null },
 ): NavEntry[] {
   if (options.portal) return buildEntries(PORTAL_NAV, t);
+  // Before teamRole is known, only show the unscoped dashboard entry.
+  if (!options.role) {
+    return buildEntries(
+      MANAGER_NAV.filter(
+        (entry) => entry.type === "link" && entry.link.path === "/dashboard",
+      ),
+      t,
+    );
+  }
   return buildEntries(MANAGER_NAV, t, options.role);
 }
 

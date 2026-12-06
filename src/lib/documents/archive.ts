@@ -212,6 +212,8 @@ export function documentSourceHref(document: ManagerDocument): string {
       return "/operations";
     case "works":
       return document.sourceId ? `/works/${document.sourceId}` : "/works";
+    case "documents":
+      return "/documents";
     default:
       return "/documents";
   }

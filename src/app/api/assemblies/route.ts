@@ -1,4 +1,7 @@
-import type { Assembly } from "@/lib/assemblies/types";
+import type {
+  Assembly,
+  SummonsRecipientDelivery,
+} from "@/lib/assemblies/types";
 import {
   attachAssemblyProof,
   closeAssembly,
@@ -53,6 +56,7 @@ export const PATCH = apiRoute(async function PATCH(request: Request) {
       emailed?: number;
       skipped?: number;
       lastAt?: string | null;
+      recipients?: SummonsRecipientDelivery[];
       signedByOwnerId?: string | null;
     };
 

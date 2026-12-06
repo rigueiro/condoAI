@@ -18,7 +18,8 @@ export function useAppNavigation(isPortal: boolean, teamRole: TeamRole | null) {
       ? buildNavigation(translate, { portal: true })
       : buildNavigation(translate, {
           portal: false,
-          role: teamRole ?? "owner",
+          // null until memberships load — avoid flashing owner-level nav
+          role: teamRole,
         });
 
     return {

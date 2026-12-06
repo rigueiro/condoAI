@@ -18,6 +18,7 @@ function Breadcrumb() {
       parent: "/dashboard",
     },
     "/owners-management": { labelKey: "owners" as const, parent: "/dashboard" },
+    "/calendar": { labelKey: "calendar" as const, parent: "/dashboard" },
     "/payment-tracking": { labelKey: "payments" as const, parent: "/dashboard" },
     "/finance": { labelKey: "finance" as const, parent: "/dashboard" },
     "/assemblies": { labelKey: "assemblies" as const, parent: "/dashboard" },

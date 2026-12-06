@@ -18,6 +18,7 @@ import AccountDangerZone from "./components/account-danger-zone";
 
 import type { Organization, TeamMember, TeamRole } from "./types";
 import { EMPTY_ORGANIZATION } from "./types";
+import { useManagerCan } from "@/lib/team";
 
 const TEAM_ERROR_CODES = new Set(["cannotInviteSelf", "teamMemberExists"]);
 
@@ -38,6 +39,10 @@ function AccountPage() {
     updateOrganization,
   } = usePortfolio();
   const router = useRouter();
+  const { can } = useManagerCan();
+  const canEditOrg = can("writeOrganization");
+  const canTransferCondo = can("transferCondominium");
+  const canDeleteWorkspace = can("writeOrganization");
 
   const [banner, setBanner] = useState<Banner>(null);
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
@@ -218,6 +223,7 @@ function AccountPage() {
               <OrganizationForm
                 organization={organization}
                 onSave={handleSaveOrganization}
+                readOnly={!canEditOrg}
               />
             </SectionCard>
 
@@ -233,23 +239,27 @@ function AccountPage() {
               />
             </SectionCard>
 
-            <SectionCard
-              title={t("sections.handoff")}
-              description={t("sections.handoffSubtitle")}
-            >
-              <PendingHandoffsSection onBanner={showBanner} />
-            </SectionCard>
+            {canTransferCondo && (
+              <SectionCard
+                title={t("sections.handoff")}
+                description={t("sections.handoffSubtitle")}
+              >
+                <PendingHandoffsSection onBanner={showBanner} />
+              </SectionCard>
+            )}
 
-            <SectionCard
-              title={t("sections.dangerZone")}
-              description={t("sections.dangerZoneSubtitle")}
-              tone="danger"
-            >
-              <AccountDangerZone
-                organizationName={organization.name}
-                onConfirmDelete={handleConfirmDelete}
-              />
-            </SectionCard>
+            {canDeleteWorkspace && (
+              <SectionCard
+                title={t("sections.dangerZone")}
+                description={t("sections.dangerZoneSubtitle")}
+                tone="danger"
+              >
+                <AccountDangerZone
+                  organizationName={organization.name}
+                  onConfirmDelete={handleConfirmDelete}
+                />
+              </SectionCard>
+            )}
           </div>
         </div>
       </main>

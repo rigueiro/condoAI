@@ -1,0 +1,192 @@
+import {
+  buildDocumentArchive,
+  type DocumentArchiveInput,
+} from "@/lib/documents/archive";
+import {
+  mergeDocumentArchive,
+  normalizeDocumentsState,
+  removeStoredDocument,
+  upsertStoredDocument,
+} from "@/lib/documents/storage";
+import {
+  EMPTY_DOCUMENTS,
+  type DocumentsState,
+  type ManagerDocument,
+  type StoredDocument,
+  type UpsertStoredDocumentInput,
+} from "@/lib/documents/types";
+import type { PortalDocument, PortalDocumentKind } from "@/lib/memberships/types";
+import { getAssemblies } from "./assemblies";
+import { getCompliance } from "./compliance";
+import { getFinance } from "./finance";
+import { getOperations } from "./operations";
+import { getPortfolio } from "./portfolio";
+import { readStore, writeStore } from "./store";
+import { getWorks } from "./works";
+
+const PORTAL_KINDS = new Set<PortalDocumentKind>([
+  "constitutive-title",
+  "internal-regulations",
+  "insurance",
+  "certificate",
+  "assembly-minutes",
+  "general",
+]);
+
+function loadDocuments(email: string): { key: string; state: DocumentsState } {
+  const key = email.trim().toLowerCase();
+  const existing = readStore().documents[key];
+  if (existing) {
+    return { key, state: normalizeDocumentsState(existing) };
+  }
+  return { key, state: { ...EMPTY_DOCUMENTS } };
+}
+
+export function getDocumentsState(email: string): DocumentsState {
+  return loadDocuments(email).state;
+}
+
+function mutateDocuments(
+  email: string,
+  mutator: (current: DocumentsState) => DocumentsState,
+): DocumentsState {
+  const { key, state } = loadDocuments(email);
+  const next = normalizeDocumentsState(mutator(state));
+  const store = readStore();
+  store.documents[key] = next;
+  writeStore(store);
+  return next;
+}
+
+function archiveInputForHost(email: string): DocumentArchiveInput {
+  const portfolio = getPortfolio(email);
+  const compliance = getCompliance(email);
+  const assemblies = getAssemblies(email);
+  const finance = getFinance(email);
+  const operations = getOperations(email);
+  const works = getWorks(email);
+  return {
+    condominiums: portfolio.condominiums,
+    policies: compliance.policies,
+    certificates: compliance.certificates,
+    assemblies: assemblies.assemblies,
+    expenses: finance.expenses,
+    contracts: operations.contracts,
+    worksProjects: works.projects,
+  };
+}
+
+/** Manager archive: domain projections + first-class stored documents. */
+export function listManagerDocuments(
+  email: string,
+  condominiumId?: string | null,
+): ManagerDocument[] {
+  const projected = buildDocumentArchive({
+    ...archiveInputForHost(email),
+    condominiumId: condominiumId ?? null,
+  });
+  const stored = getDocumentsState(email).documents.filter((doc) =>
+    !condominiumId || doc.condominiumId === condominiumId,
+  );
+  return mergeDocumentArchive(projected, stored);
+}
+
+export function upsertDocument(
+  email: string,
+  input: UpsertStoredDocumentInput,
+): DocumentsState {
+  if (!input.condominiumId.trim() || !input.title.trim()) {
+    throw new Error("badRequest");
+  }
+  const portfolio = getPortfolio(email);
+  if (!portfolio.condominiums.some((condo) => condo.id === input.condominiumId)) {
+    throw new Error("condominiumNotFound");
+  }
+  return mutateDocuments(email, (current) =>
+    upsertStoredDocument(current, input),
+  );
+}
+
+export function deleteDocument(email: string, id: string): DocumentsState {
+  const existing = getDocumentsState(email).documents.find((row) => row.id === id);
+  if (!existing) throw new Error("notFound");
+  if (existing.source !== "documents") {
+    throw new Error("documentLinked");
+  }
+  return mutateDocuments(email, (current) => removeStoredDocument(current, id));
+}
+
+/**
+ * Dual-write core property files into the documents catalogue when the
+ * condominium record changes.
+ */
+export function syncCorePropertyDocuments(
+  email: string,
+  condominium: {
+    id: string;
+    name: string;
+    propertyRegistryNumber?: string;
+    deedDate?: string | Date | null;
+    constitutiveTitle: string | null;
+    internalRegulations: {
+      version: string;
+      date: string | Date;
+      file: string | null;
+    };
+  },
+): void {
+  const deedDate = condominium.deedDate
+    ? String(condominium.deedDate).slice(0, 10)
+    : null;
+  mutateDocuments(email, (current) => {
+    let next = upsertStoredDocument(current, {
+      condominiumId: condominium.id,
+      kind: "constitutive-title",
+      title: condominium.propertyRegistryNumber || condominium.name,
+      date: deedDate,
+      file: condominium.constitutiveTitle,
+      source: "property",
+      sourceId: condominium.id,
+      visibility: "portal",
+    });
+    next = upsertStoredDocument(next, {
+      condominiumId: condominium.id,
+      kind: "internal-regulations",
+      title: condominium.internalRegulations.version
+        ? `v${condominium.internalRegulations.version}`
+        : condominium.name,
+      date: String(condominium.internalRegulations.date).slice(0, 10),
+      file: condominium.internalRegulations.file,
+      source: "property",
+      sourceId: condominium.id,
+      visibility: "portal",
+    });
+    return next;
+  });
+}
+
+function toPortalDocument(doc: ManagerDocument): PortalDocument | null {
+  if (!PORTAL_KINDS.has(doc.kind as PortalDocumentKind)) return null;
+  if (doc.visibility === "manager") return null;
+  if (doc.kind === "general" && doc.visibility !== "portal") return null;
+  return {
+    id: doc.id,
+    kind: doc.kind as PortalDocumentKind,
+    title: doc.title,
+    subtitle: doc.subtitle,
+    date: doc.date,
+    file: doc.file,
+  };
+}
+
+/** Portal-facing document list for one condominium (shared with manager catalogue). */
+export function listPortalDocuments(
+  hostEmail: string,
+  condominiumId: string,
+): PortalDocument[] {
+  return listManagerDocuments(hostEmail, condominiumId)
+    .map(toPortalDocument)
+    .filter((doc): doc is PortalDocument => doc != null);
+}
+
+export type { StoredDocument, DocumentsState };

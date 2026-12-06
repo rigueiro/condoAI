@@ -5,6 +5,7 @@ import {
   removeCondominium,
   upsertCondominium,
 } from "@/lib/server/portfolio";
+import { syncCorePropertyDocuments } from "@/lib/server/documents";
 import { requireManagerAccess } from "@/lib/server/manager-access";
 import { handleRouteError, jsonOk } from "@/lib/server/http";
 import { apiRoute } from "@/lib/server/api-route";
@@ -34,6 +35,7 @@ export const PUT = apiRoute(async function PUT(request: Request, context: Ctx) {
       return NextResponse.json({ error: "badRequest" }, { status: 400 });
     }
     const portfolio = upsertCondominium(workspaceEmail, body.condominium);
+    syncCorePropertyDocuments(workspaceEmail, body.condominium);
     return jsonOk({ portfolio, condominium: body.condominium });
   } catch (err) {
     return handleRouteError(err);

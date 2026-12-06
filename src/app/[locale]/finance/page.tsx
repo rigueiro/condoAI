@@ -25,6 +25,7 @@ import FinanceModal, {
 } from "./components/finance-modal";
 import { compareBankAccounts } from "@/lib/finance/bank-accounts";
 import { useExpenseCategoryLabel } from "@/lib/finance/category-label";
+import { useManagerCan } from "@/lib/team";
 import type { BankAccount } from "@/types";
 import RecordsTable from "./components/records-table";
 
@@ -44,6 +45,8 @@ function FinancePage() {
   const categoryLabel = useExpenseCategoryLabel();
   const { formatCurrency } = useFormatCurrency();
   const { portfolio } = usePortfolio();
+  const { can } = useManagerCan();
+  const canWrite = can("writeFinance");
   const condominiums = portfolio.condominiums;
   const preferredId = condominiums[0]?.id ?? "";
 
@@ -223,7 +226,8 @@ function FinancePage() {
   const defaultKind: FinanceKind =
     tab === "attention" || tab === "extraordinary" ? "budget" : tab;
 
-  const actionCell = (record: FinanceRecord) => (
+  const actionCell = (record: FinanceRecord) =>
+    canWrite ? (
     <td className="px-4 py-3 text-right">
       <div className="flex justify-end gap-1">
         <button
@@ -244,7 +248,9 @@ function FinancePage() {
         </button>
       </div>
     </td>
-  );
+    ) : (
+      <td className="px-4 py-3" />
+    );
 
   return (
     <div className="min-h-screen bg-background">
@@ -270,13 +276,15 @@ function FinancePage() {
                 </Link>
               </p>
             </div>
-            <Button
-              variant="primary"
-              iconName="Plus"
-              onClick={openAdd}
-            >
-              {tab === "extraordinary" ? t("addExtraordinary") : t("add")}
-            </Button>
+            {canWrite && (
+              <Button
+                variant="primary"
+                iconName="Plus"
+                onClick={openAdd}
+              >
+                {tab === "extraordinary" ? t("addExtraordinary") : t("add")}
+              </Button>
+            )}
           </div>
 
           {flash && (
@@ -369,7 +377,10 @@ function FinancePage() {
           </div>
 
           {tab === "attention" && (
-            <DraftsPanel items={draftItems} onApprove={handleApprove} />
+            <DraftsPanel
+              items={draftItems}
+              onApprove={canWrite ? handleApprove : undefined}
+            />
           )}
 
           {tab === "budget" && (

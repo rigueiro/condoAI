@@ -10,6 +10,7 @@ import type { Announcement } from "@/lib/announcements";
 import { useActiveCondominium } from "@/lib/portfolio/active-condominium";
 import { usePortfolio } from "@/lib/portfolio";
 import ComposeModal from "./components/compose-modal";
+import { useManagerCan } from "@/lib/team";
 
 type AnnouncementsResponse = {
   announcements: Announcement[];
@@ -20,6 +21,8 @@ export default function AnnouncementsPage() {
   const tAudience = useTranslations("announcements.audience");
   const { portfolio } = usePortfolio();
   const { activeId } = useActiveCondominium();
+  const { can } = useManagerCan();
+  const canCompose = can("writeAnnouncements");
   const condominiumId = activeId ?? portfolio.condominiums[0]?.id ?? "";
   const condoName = useMemo(
     () =>
@@ -69,13 +72,15 @@ export default function AnnouncementsPage() {
               <p className="mt-2 text-sm text-text-secondary">{condoName}</p>
             )}
           </div>
-          <Button
-            iconName="Send"
-            onClick={() => setModalOpen(true)}
-            disabled={!condominiumId}
-          >
-            {t("compose")}
-          </Button>
+          {canCompose && (
+            <Button
+              iconName="Send"
+              onClick={() => setModalOpen(true)}
+              disabled={!condominiumId}
+            >
+              {t("compose")}
+            </Button>
+          )}
         </div>
 
         {loading ? (

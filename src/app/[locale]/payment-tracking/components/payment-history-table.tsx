@@ -12,8 +12,8 @@ interface PaymentHistoryTableProps {
   onPaymentSelect: (paymentId: number, isSelected: boolean) => void;
   onSelectAll: (isSelected: boolean) => void;
   onViewReceipt: (payment: PaymentRow) => void;
-  onSendReminder: (payment: PaymentRow) => void;
-  onMarkDisputed: (payment: PaymentRow) => void;
+  onSendReminder?: (payment: PaymentRow) => void;
+  onMarkDisputed?: (payment: PaymentRow) => void;
   onRecordPayment?: (payment: PaymentRow) => void;
   onEscalate?: (payment: PaymentRow) => void;
 }
@@ -366,7 +366,8 @@ function PaymentHistoryTable({
                       </button>
                     ) : null}
                     {(payment.status === "pending" ||
-                      payment.status === "failed") && (
+                      payment.status === "failed") &&
+                      onSendReminder && (
                       <button
                         onClick={() => onSendReminder(payment)}
                         className="p-1 text-text-secondary hover:text-warning transition-smooth"
@@ -388,7 +389,7 @@ function PaymentHistoryTable({
                         <Icon name="Flag" size={16} />
                       </button>
                     ) : null}
-                    {payment.status !== "completed" && (
+                    {payment.status !== "completed" && onMarkDisputed && (
                       <button
                         onClick={() => onMarkDisputed(payment)}
                         className={`p-1 transition-smooth ${
@@ -496,7 +497,8 @@ function PaymentHistoryTable({
                       </button>
                     ) : null}
                     {(payment.status === "pending" ||
-                      payment.status === "failed") && (
+                      payment.status === "failed") &&
+                      onSendReminder && (
                       <button
                         onClick={() => onSendReminder(payment)}
                         className="p-1 text-text-secondary hover:text-warning transition-smooth"
@@ -517,7 +519,7 @@ function PaymentHistoryTable({
                         <Icon name="Flag" size={14} />
                       </button>
                     ) : null}
-                    {payment.status !== "completed" && (
+                    {payment.status !== "completed" && onMarkDisputed && (
                       <button
                         onClick={() => onMarkDisputed(payment)}
                         className={`p-1 transition-smooth ${

@@ -1,47 +1,62 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import Icon from "@/components/icon";
+import { useManagerCan } from "@/lib/team";
 
 function QuickActions() {
   const t = useTranslations("dashboard.quickActions");
+  const { can } = useManagerCan();
 
-  const quickActions = [
-    {
-      title: t("addProperty"),
-      description: t("addPropertyDesc"),
-      icon: "Building2",
-      iconColor: "var(--color-primary)",
-      bgColor: "bg-primary-50",
-      link: "/properties-management",
-    },
-    {
-      title: t("addOwner"),
-      description: t("addOwnerDesc"),
-      icon: "UserPlus",
-      iconColor: "var(--color-accent)",
-      bgColor: "bg-accent-50",
-      link: "/owners-management",
-    },
-    {
-      title: t("addPayment"),
-      description: t("addPaymentDesc"),
-      icon: "CreditCard",
-      iconColor: "var(--color-success)",
-      bgColor: "bg-success-50",
-      link: "/payment-tracking",
-    },
-    {
-      title: t("generateReport"),
-      description: t("generateReportDesc"),
-      icon: "FileText",
-      iconColor: "var(--color-warning)",
-      bgColor: "bg-warning-50",
-      link: "/reports-analytics",
-    },
-  ];
+  const quickActions = useMemo(() => {
+    const actions = [
+      {
+        title: t("addProperty"),
+        description: t("addPropertyDesc"),
+        icon: "Building2",
+        iconColor: "var(--color-primary)",
+        bgColor: "bg-primary-50",
+        link: "/properties-management",
+        show: can("writePortfolio"),
+      },
+      {
+        title: t("addOwner"),
+        description: t("addOwnerDesc"),
+        icon: "UserPlus",
+        iconColor: "var(--color-accent)",
+        bgColor: "bg-accent-50",
+        link: "/owners-management",
+        show: can("writePortfolio"),
+      },
+      {
+        title: t("addPayment"),
+        description: t("addPaymentDesc"),
+        icon: "CreditCard",
+        iconColor: "var(--color-success)",
+        bgColor: "bg-success-50",
+        link: "/payment-tracking",
+        show: can("recordPayment"),
+      },
+      {
+        title: t("generateReport"),
+        description: t("generateReportDesc"),
+        icon: "FileText",
+        iconColor: "var(--color-warning)",
+        bgColor: "bg-warning-50",
+        link: "/reports-analytics",
+        show: can("readCollections"),
+      },
+    ];
+    return actions.filter((action) => action.show);
+  }, [can, t]);
+
+  const canWritePortfolio = can("writePortfolio");
+
+  if (quickActions.length === 0 && !canWritePortfolio) {
+    return null;
+  }
 
   return (
     <div className="bg-surface rounded-2xl p-6 shadow-card border border-border-light">
@@ -50,9 +65,9 @@ function QuickActions() {
       </h2>
 
       <div className="space-y-4">
-        {quickActions.map((action, index) => (
+        {quickActions.map((action) => (
           <Link
-            key={index}
+            key={action.link + action.title}
             href={action.link}
             className="block p-4 rounded-lg border border-border-light hover:border-primary-200 hover:bg-primary-50 transition-smooth group"
           >
@@ -83,25 +98,27 @@ function QuickActions() {
         ))}
       </div>
 
-      <div className="mt-6 pt-4 border-t border-border-light">
-        <div className="grid grid-cols-2 gap-3">
-          <Link
-            href="/properties-management"
-            className="flex items-center justify-center space-x-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-700 transition-smooth text-sm font-medium"
-          >
-            <Icon name="Plus" size={16} />
-            <span>{t("addProperty")}</span>
-          </Link>
+      {canWritePortfolio && (
+        <div className="mt-6 pt-4 border-t border-border-light">
+          <div className="grid grid-cols-2 gap-3">
+            <Link
+              href="/properties-management"
+              className="flex items-center justify-center space-x-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-700 transition-smooth text-sm font-medium"
+            >
+              <Icon name="Plus" size={16} />
+              <span>{t("addProperty")}</span>
+            </Link>
 
-          <Link
-            href="/owners-management"
-            className="flex items-center justify-center space-x-2 px-4 py-2 bg-secondary-100 text-text-primary rounded-lg hover:bg-secondary-200 transition-smooth text-sm font-medium"
-          >
-            <Icon name="Users" size={16} />
-            <span>{t("manageOwners")}</span>
-          </Link>
+            <Link
+              href="/owners-management"
+              className="flex items-center justify-center space-x-2 px-4 py-2 bg-secondary-100 text-text-primary rounded-lg hover:bg-secondary-200 transition-smooth text-sm font-medium"
+            >
+              <Icon name="Users" size={16} />
+              <span>{t("manageOwners")}</span>
+            </Link>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

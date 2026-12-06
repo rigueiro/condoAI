@@ -83,6 +83,7 @@ export const MANAGER_NAV: NavEntryDef[] = [
   group("portfolio", "groups.portfolio", "Briefcase", [
     item("properties", "/properties-management", "Building2", "readPortfolio"),
     item("owners", "/owners-management", "Users", "readPortfolio"),
+    item("calendar", "/calendar", "Calendar", "readPortfolio"),
   ]),
   group("finance", "groups.finance", "Wallet", [
     item("payments", "/payment-tracking", "CreditCard", "readCollections"),
@@ -103,7 +104,7 @@ export const MANAGER_NAV: NavEntryDef[] = [
   group("governance", "groups.governance", "ScrollText", [
     item("assemblies", "/assemblies", "Gavel", "readAssemblies"),
     item("compliance", "/compliance", "ShieldCheck", "readCompliance"),
-    item("documentsArchive", "/documents", "FolderOpen", "readCompliance"),
+    item("documentsArchive", "/documents", "FolderOpen", "readDocuments"),
   ]),
   link("reports", "/reports-analytics", "BarChart3", "readCollections"),
 ];

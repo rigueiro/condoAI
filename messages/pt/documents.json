@@ -1,6 +1,6 @@
 {
   "title": "Arquivo documental",
-  "subtitle": "Uma biblioteca por edifício — título, regulamento, atas, seguros, certificados, faturas, contratos e cotações de obras.",
+  "subtitle": "Uma biblioteca por edifício — título, regulamento, atas, seguros, certificados, faturas, contratos, cotações de obras e carregamentos.",
   "tabs": {
     "all": "Todos",
     "constitutive-title": "Título",
@@ -10,7 +10,8 @@
     "certificate": "Certificados",
     "invoice": "Faturas",
     "maintenance-contract": "Contratos",
-    "works-quote": "Cotações de obras"
+    "works-quote": "Cotações de obras",
+    "general": "Carregamentos"
   },
   "stats": {
     "total": "Documentos listados",
@@ -29,7 +30,8 @@
     "certificate": "Certificado",
     "invoice": "Fatura de fornecedor",
     "maintenance-contract": "Contrato de manutenção",
-    "works-quote": "Cotação de obras"
+    "works-quote": "Cotação de obras",
+    "general": "Documento geral"
   },
   "table": {
     "condominium": "Condomínio",
@@ -43,7 +45,9 @@
     "textOnly": "Só texto",
     "viewFile": "Ver {type}",
     "upload": "Carregar ficheiro",
-    "manage": "Abrir registo de origem"
+    "manage": "Abrir registo de origem",
+    "delete": "Eliminar carregamento",
+    "confirmDelete": "Eliminar este documento carregado? Esta acção não pode ser anulada."
   },
   "modal": {
     "editTitle": "Carregar {kind}",
@@ -53,7 +57,22 @@
     "cancel": "Cancelar",
     "save": "Guardar"
   },
+  "upload": {
+    "cta": "Carregar documento",
+    "title": "Carregar para o arquivo",
+    "condominium": "Condomínio",
+    "docTitle": "Título",
+    "docTitlePlaceholder": "ex. Carta do certificado energético",
+    "date": "Data",
+    "visibility": "Visibilidade",
+    "visibilityPortal": "Gestores e portal",
+    "visibilityManager": "Só gestores",
+    "visibilityHint": "A visibilidade no portal partilha o ficheiro com os condóminos deste edifício.",
+    "validation": "Escolha o edifício, o título e o ficheiro.",
+    "failed": "Não foi possível guardar o documento."
+  },
   "flash": {
-    "saved": "Documento guardado."
+    "saved": "Documento guardado.",
+    "deleted": "Documento eliminado."
   }
 }

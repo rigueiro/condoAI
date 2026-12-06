@@ -10,6 +10,7 @@ import type { Organization } from "../types";
 interface OrganizationFormProps {
   organization: Organization;
   onSave: (next: Organization) => Promise<void>;
+  readOnly?: boolean;
 }
 
 type FieldErrors = Partial<Record<keyof Organization, string>>;
@@ -21,7 +22,11 @@ const TAX_ID_REGEX = /^[A-Z0-9-]{6,}$/i;
 /** ISO 3166-1 codes; display names come from `Intl.DisplayNames` in the active locale. */
 const COUNTRY_CODES = ["PT", "ES", "FR", "IT", "DE", "GB", "BR"] as const;
 
-function OrganizationForm({ organization, onSave }: OrganizationFormProps) {
+function OrganizationForm({
+  organization,
+  onSave,
+  readOnly = false,
+}: OrganizationFormProps) {
   const t = useTranslations("account.organization");
   const tVal = useTranslations("account.organization.validation");
   const locale = useLocale();
@@ -125,7 +130,7 @@ function OrganizationForm({ organization, onSave }: OrganizationFormProps) {
         value={form[field] as string}
         onChange={(event) => handleField(field, event.target.value)}
         placeholder={placeholder}
-        disabled={isSaving}
+        disabled={isSaving || readOnly}
         className={`w-full rounded-lg border bg-surface px-3 py-2 text-sm text-text-primary focus:ring-2 focus:ring-primary focus:border-transparent disabled:opacity-60 ${
           errors[field] ? "border-error" : "border-border-medium"
         }`}
@@ -183,7 +188,7 @@ function OrganizationForm({ organization, onSave }: OrganizationFormProps) {
             id="org-country"
             value={form.country}
             onChange={(event) => handleField("country", event.target.value)}
-            disabled={isSaving}
+            disabled={isSaving || readOnly}
           >
             {countries.map((country) => (
               <option key={country.value} value={country.value}>
@@ -194,25 +199,27 @@ function OrganizationForm({ organization, onSave }: OrganizationFormProps) {
         </div>
       </div>
 
-      <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 mt-6 pt-6 border-t border-border-light">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={handleCancel}
-          disabled={!isDirty || isSaving}
-        >
-          {t("cancel")}
-        </Button>
-        <Button
-          type="submit"
-          loading={isSaving}
-          disabled={!isDirty || isSaving}
-          iconName="Save"
-          className="text-white"
-        >
-          {isSaving ? t("saving") : t("save")}
-        </Button>
-      </div>
+      {!readOnly && (
+        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 mt-6 pt-6 border-t border-border-light">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleCancel}
+            disabled={!isDirty || isSaving}
+          >
+            {t("cancel")}
+          </Button>
+          <Button
+            type="submit"
+            loading={isSaving}
+            disabled={!isDirty || isSaving}
+            iconName="Save"
+            className="text-white"
+          >
+            {isSaving ? t("saving") : t("save")}
+          </Button>
+        </div>
+      )}
     </form>
   );
 }

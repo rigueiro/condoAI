@@ -49,6 +49,7 @@ import { useFinance } from "@/lib/finance";
 import type { IssueOrdinaryInput } from "@/lib/collections/quota-run";
 import MonthlyQuotaModal from "./components/monthly-quota-modal";
 import ReceiptModal from "@/app/[locale]/owners-management/components/receipt-modal";
+import { useManagerCan } from "@/lib/team";
 
 function overdueDayCount(dueDate: string): number {
   const due = new Date(`${dueDate}T00:00:00`);
@@ -85,6 +86,9 @@ function PaymentTracking() {
   const { portfolio } = usePortfolio();
   const { activeId } = useActiveCondominium();
   const { budgets } = useFinance();
+  const { can } = useManagerCan();
+  const canRecord = can("recordPayment");
+  const canWriteCollections = can("writeCollections");
   const reminderCopy = useReminderCopy();
   const exportPayments = useExportPayments();
   const {
@@ -526,33 +530,39 @@ function PaymentTracking() {
               </p>
             </div>
             <div className="mt-4 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1">
-              <Button
-                variant="outline"
-                size="sm"
-                iconName="CalendarPlus"
-                onClick={() => setIsQuotaRunOpen(true)}
-                className="shrink-0"
-              >
-                {t("quotaRun.issue")}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                iconName="Upload"
-                onClick={() => setIsBulkImportModalOpen(true)}
-                className="shrink-0"
-              >
-                {t("bulkImport")}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                iconName="Landmark"
-                onClick={() => setIsBankStatementOpen(true)}
-                className="shrink-0"
-              >
-                {t("bankStatement")}
-              </Button>
+              {canWriteCollections && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  iconName="CalendarPlus"
+                  onClick={() => setIsQuotaRunOpen(true)}
+                  className="shrink-0"
+                >
+                  {t("quotaRun.issue")}
+                </Button>
+              )}
+              {canRecord && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  iconName="Upload"
+                  onClick={() => setIsBulkImportModalOpen(true)}
+                  className="shrink-0"
+                >
+                  {t("bulkImport")}
+                </Button>
+              )}
+              {canRecord && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  iconName="Landmark"
+                  onClick={() => setIsBankStatementOpen(true)}
+                  className="shrink-0"
+                >
+                  {t("bankStatement")}
+                </Button>
+              )}
               <Button
                 variant="outline"
                 size="sm"
@@ -567,36 +577,40 @@ function PaymentTracking() {
               >
                 {t("exportReport")}
               </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                iconName="Mail"
-                disabled={
-                  digestBusy || digestSentToday || overdueItems.length === 0
-                }
-                loading={digestBusy}
-                onClick={() => void handleSendDigest()}
-                className="shrink-0"
-                title={
-                  digestSentToday
-                    ? tDash("digestSentToday")
-                    : t("collectionsDigestHint", {
-                        count: overdueItems.length,
-                      })
-                }
-              >
-                {digestSentToday
-                  ? t("collectionsDigestSent")
-                  : t("collectionsDigest")}
-              </Button>
-              <Button
-                size="sm"
-                iconName="Plus"
-                onClick={() => openRecordModal()}
-                className="shrink-0 text-white"
-              >
-                {t("recordPayment")}
-              </Button>
+              {canWriteCollections && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  iconName="Mail"
+                  disabled={
+                    digestBusy || digestSentToday || overdueItems.length === 0
+                  }
+                  loading={digestBusy}
+                  onClick={() => void handleSendDigest()}
+                  className="shrink-0"
+                  title={
+                    digestSentToday
+                      ? tDash("digestSentToday")
+                      : t("collectionsDigestHint", {
+                          count: overdueItems.length,
+                        })
+                  }
+                >
+                  {digestSentToday
+                    ? t("collectionsDigestSent")
+                    : t("collectionsDigest")}
+                </Button>
+              )}
+              {canRecord && (
+                <Button
+                  size="sm"
+                  iconName="Plus"
+                  onClick={() => openRecordModal()}
+                  className="shrink-0 text-white"
+                >
+                  {t("recordPayment")}
+                </Button>
+              )}
             </div>
           </div>
 
@@ -612,13 +626,25 @@ function PaymentTracking() {
               {selectedPayments.length > 0 && (
                 <BulkCollectionBar
                   selectedCount={selectedPayments.length}
-                  reminderCount={bulkReminderIds.length}
-                  escalationCount={bulkEscalationIds.length}
-                  canRecord={selectedOpenRows.length === 1}
+                  reminderCount={
+                    canWriteCollections ? bulkReminderIds.length : 0
+                  }
+                  escalationCount={
+                    canWriteCollections ? bulkEscalationIds.length : 0
+                  }
+                  canRecord={canRecord && selectedOpenRows.length === 1}
                   isBusy={bulkBusy}
-                  onRemind={() => void handleBulkRemind()}
-                  onEscalate={() => void handleBulkEscalate()}
-                  onRecord={handleBulkRecord}
+                  onRemind={
+                    canWriteCollections
+                      ? () => void handleBulkRemind()
+                      : () => undefined
+                  }
+                  onEscalate={
+                    canWriteCollections
+                      ? () => void handleBulkEscalate()
+                      : () => undefined
+                  }
+                  onRecord={canRecord ? handleBulkRecord : () => undefined}
                   onExport={() =>
                     handleExportPayments(
                       selectedRows,
@@ -645,12 +671,24 @@ function PaymentTracking() {
                   }
                   setViewingReceipt(receipt);
                 }}
-                onSendReminder={handleSendReminder}
-                onRecordPayment={(payment) => openRecordModal(payment)}
-                onEscalate={handleEscalateRow}
-                onMarkDisputed={(payment) => {
-                  void handleToggleDisputed(payment);
-                }}
+                onSendReminder={
+                  canWriteCollections ? handleSendReminder : undefined
+                }
+                onRecordPayment={
+                  canRecord
+                    ? (payment) => openRecordModal(payment)
+                    : undefined
+                }
+                onEscalate={
+                  canWriteCollections ? handleEscalateRow : undefined
+                }
+                onMarkDisputed={
+                  canWriteCollections
+                    ? (payment) => {
+                        void handleToggleDisputed(payment);
+                      }
+                    : undefined
+                }
               />
             </div>
 

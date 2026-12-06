@@ -24,8 +24,8 @@ function AttentionPanel({
 }: {
   items: AttentionItem[];
   digestSentToday: boolean;
-  onRenew: (item: AttentionItem) => void;
-  onSendDigest: () => void;
+  onRenew?: (item: AttentionItem) => void;
+  onSendDigest?: () => void;
 }) {
   const t = useTranslations("compliance");
   const canSendDigest = items.length > 0 && !digestSentToday;
@@ -49,15 +49,17 @@ function AttentionPanel({
                 {t("digest.sentToday")}
               </span>
             )}
-            <Button
-              variant="outline"
-              size="sm"
-              iconName="Mail"
-              onClick={onSendDigest}
-              disabled={!canSendDigest}
-            >
-              {digestSentToday ? t("digest.sent") : t("digest.send")}
-            </Button>
+            {onSendDigest && (
+              <Button
+                variant="outline"
+                size="sm"
+                iconName="Mail"
+                onClick={onSendDigest}
+                disabled={!canSendDigest}
+              >
+                {digestSentToday ? t("digest.sent") : t("digest.send")}
+              </Button>
+            )}
           </div>
         </div>
       </div>
@@ -115,14 +117,16 @@ function AttentionPanel({
                       {urgencyLabel(item, t)}
                     </p>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    iconName="RefreshCw"
-                    onClick={() => onRenew(item)}
-                  >
-                    {t("attention.markRenewed")}
-                  </Button>
+                  {onRenew && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      iconName="RefreshCw"
+                      onClick={() => onRenew(item)}
+                    >
+                      {t("attention.markRenewed")}
+                    </Button>
+                  )}
                 </li>
               );
             })}

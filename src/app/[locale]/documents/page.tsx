@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import Header from "@/components/ui/header";
 import Breadcrumb from "@/components/ui/breadcrumb";
+import Button from "@/components/ui/button";
 import Icon from "@/components/icon";
 import Toast from "@/components/ui/toast";
 import { Link } from "@/i18n/navigation";
@@ -18,6 +19,8 @@ import {
   DOCUMENT_TAB_KEYS,
   documentSourceHref,
   isCorePropertyDocument,
+  mergeDocumentArchive,
+  useDocuments,
   type DocumentsTab,
   type ManagerDocument,
 } from "@/lib/documents";
@@ -27,6 +30,8 @@ import {
 } from "@/lib/compliance/files";
 import { useDocumentSubtitle } from "@/lib/documents/use-document-subtitle";
 import CoreDocumentModal from "./components/core-document-modal";
+import UploadDocumentModal from "./components/upload-document-modal";
+import { useManagerCan } from "@/lib/team";
 
 function filterBySearch<T>(
   items: T[],
@@ -48,6 +53,10 @@ function DocumentsPage() {
   const { expenses } = useFinance();
   const { contracts } = useOperations();
   const { projects } = useWorks();
+  const { state: documentsState, upsert, remove, refresh } = useDocuments();
+  const { can } = useManagerCan();
+  const canWriteDocs = can("writeDocuments");
+  const canWritePortfolio = can("writePortfolio");
 
   const condominiums = portfolio.condominiums;
   const [condoFilter, setCondoFilter] = useState<string>("");
@@ -57,6 +66,7 @@ function DocumentsPage() {
     condominiumId: string;
     kind: "constitutive-title" | "internal-regulations";
   } | null>(null);
+  const [uploadOpen, setUploadOpen] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
 
   const dismissFlash = useCallback(() => setFlash(null), []);
@@ -75,29 +85,32 @@ function DocumentsPage() {
   const searchLower = search.trim().toLowerCase();
   const showCondoColumn = !condoFilter;
 
-  const archive = useMemo(
-    () =>
-      buildDocumentArchive({
-        condominiums,
-        policies,
-        certificates,
-        assemblies,
-        expenses,
-        contracts,
-        worksProjects: projects,
-        condominiumId: condoFilter || null,
-      }),
-    [
-      assemblies,
-      certificates,
+  const archive = useMemo(() => {
+    const projected = buildDocumentArchive({
       condominiums,
-      condoFilter,
-      contracts,
-      expenses,
       policies,
-      projects,
-    ],
-  );
+      certificates,
+      assemblies,
+      expenses,
+      contracts,
+      worksProjects: projects,
+      condominiumId: condoFilter || null,
+    });
+    const stored = documentsState.documents.filter(
+      (doc) => !condoFilter || doc.condominiumId === condoFilter,
+    );
+    return mergeDocumentArchive(projected, stored);
+  }, [
+    assemblies,
+    certificates,
+    condominiums,
+    condoFilter,
+    contracts,
+    documentsState.documents,
+    expenses,
+    policies,
+    projects,
+  ]);
 
   const filtered = useMemo(() => {
     const byTab =
@@ -132,6 +145,7 @@ function DocumentsPage() {
   const handleCoreSave = (condominium: Parameters<typeof upsertCondominium>[0]) => {
     upsertCondominium(condominium);
     setCoreEdit(null);
+    refresh();
     setFlash(t("flash.saved"));
   };
 
@@ -162,7 +176,7 @@ function DocumentsPage() {
 
   const actionCell = (doc: ManagerDocument) => (
     <div className="flex justify-end gap-1">
-      {isCorePropertyDocument(doc.kind) && (
+      {isCorePropertyDocument(doc.kind) && canWritePortfolio && (
         <button
           type="button"
           className="rounded-lg p-2 text-text-secondary hover:bg-secondary-50 hover:text-text-primary"
@@ -178,13 +192,31 @@ function DocumentsPage() {
           <Icon name="Upload" size={16} />
         </button>
       )}
-      <Link
-        href={documentSourceHref(doc)}
-        className="rounded-lg p-2 text-text-secondary hover:bg-secondary-50 hover:text-text-primary"
-        title={t("table.manage")}
-      >
-        <Icon name="ExternalLink" size={16} />
-      </Link>
+      {doc.source === "documents" && canWriteDocs && (
+        <button
+          type="button"
+          className="rounded-lg p-2 text-text-secondary hover:bg-secondary-50 hover:text-error"
+          title={t("table.delete")}
+          onClick={() => {
+            void (async () => {
+              if (!window.confirm(t("table.confirmDelete"))) return;
+              const ok = await remove(doc.id);
+              if (ok) setFlash(t("flash.deleted"));
+            })();
+          }}
+        >
+          <Icon name="Trash2" size={16} />
+        </button>
+      )}
+      {doc.source !== "documents" && (
+        <Link
+          href={documentSourceHref(doc)}
+          className="rounded-lg p-2 text-text-secondary hover:bg-secondary-50 hover:text-text-primary"
+          title={t("table.manage")}
+        >
+          <Icon name="ExternalLink" size={16} />
+        </Link>
+      )}
     </div>
   );
 
@@ -194,13 +226,25 @@ function DocumentsPage() {
       <div className="mx-auto max-w-7xl px-6 py-8">
         <Breadcrumb />
 
-        <div className="mb-8">
-          <h1 className="text-3xl font-semibold tracking-tight text-text-primary">
-            {t("title")}
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm text-text-secondary sm:text-base">
-            {t("subtitle")}
-          </p>
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <h1 className="text-3xl font-semibold tracking-tight text-text-primary">
+              {t("title")}
+            </h1>
+            <p className="mt-1 max-w-2xl text-sm text-text-secondary sm:text-base">
+              {t("subtitle")}
+            </p>
+          </div>
+          {canWriteDocs && condoOptions.length > 0 && (
+            <Button
+              type="button"
+              onClick={() => setUploadOpen(true)}
+              className="shrink-0"
+            >
+              <Icon name="Upload" size={16} className="mr-2" />
+              {t("upload.cta")}
+            </Button>
+          )}
         </div>
 
         <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -348,6 +392,19 @@ function DocumentsPage() {
           kind={coreEdit.kind}
           onClose={() => setCoreEdit(null)}
           onSave={handleCoreSave}
+        />
+      )}
+
+      {uploadOpen && (
+        <UploadDocumentModal
+          condominiums={condoOptions}
+          defaultCondominiumId={condoFilter || undefined}
+          onClose={() => setUploadOpen(false)}
+          onSave={async (input) => {
+            const ok = await upsert(input);
+            if (ok) setFlash(t("flash.saved"));
+            return ok;
+          }}
         />
       )}
 

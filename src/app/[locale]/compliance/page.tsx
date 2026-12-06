@@ -23,6 +23,7 @@ import ComplianceModal, {
 } from "./components/compliance-modal";
 import DocumentCell from "./components/document-cell";
 import RecordsTable from "./components/records-table";
+import { useManagerCan } from "@/lib/team";
 
 function filterBySearch<T>(
   items: T[],
@@ -38,6 +39,8 @@ function filterBySearch<T>(
 function CompliancePage() {
   const t = useTranslations("compliance");
   const { formatCurrency } = useFormatCurrency();
+  const { can } = useManagerCan();
+  const canWrite = can("writeCompliance");
   const { portfolio } = usePortfolio();
   const condominiums = portfolio.condominiums;
   const preferredId = condominiums[0]?.id ?? "";
@@ -165,7 +168,8 @@ function CompliancePage() {
   const defaultKind: ComplianceKind =
     tab === "certificate" ? "certificate" : "insurance";
 
-  const actionCell = (record: ComplianceRecord) => (
+  const actionCell = (record: ComplianceRecord) =>
+    canWrite ? (
     <td className="px-4 py-3 text-right">
       <div className="flex justify-end gap-1">
         <button
@@ -186,7 +190,9 @@ function CompliancePage() {
         </button>
       </div>
     </td>
-  );
+    ) : (
+      <td className="px-4 py-3" />
+    );
 
   return (
     <div className="min-h-screen bg-background">
@@ -203,9 +209,11 @@ function CompliancePage() {
                 {t("subtitle")}
               </p>
             </div>
-            <Button variant="primary" iconName="Plus" onClick={openAdd}>
-              {t("add")}
-            </Button>
+            {canWrite && (
+              <Button variant="primary" iconName="Plus" onClick={openAdd}>
+                {t("add")}
+              </Button>
+            )}
           </div>
 
           <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -289,8 +297,8 @@ function CompliancePage() {
             <AttentionPanel
               items={attentionItems}
               digestSentToday={digestSentToday}
-              onRenew={handleRenew}
-              onSendDigest={handleSendDigest}
+              onRenew={canWrite ? handleRenew : undefined}
+              onSendDigest={canWrite ? handleSendDigest : undefined}
             />
           )}
 

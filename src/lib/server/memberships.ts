@@ -40,12 +40,11 @@ import {
   getRequests,
   putRequest,
 } from "@/lib/server/requests";
-import { getAssemblies } from "./assemblies";
 import { getBoard } from "./board";
 import { currentMandate } from "@/lib/board/views";
 import { mandateStatus, sortedSeats } from "@/lib/board/rules";
 import { getCollections } from "./collections";
-import { getCompliance } from "./compliance";
+import { listPortalDocuments } from "./documents";
 import { getPortfolio } from "./portfolio";
 import { getWorks } from "./works";
 import { readStore, updateStore } from "./store";
@@ -58,11 +57,6 @@ function normalizeEmail(email: string): string {
 
 function todayIso(): string {
   return new Date().toISOString();
-}
-
-function isoDate(value: string | Date | null | undefined): string | null {
-  if (!value) return null;
-  return String(value).slice(0, 10);
 }
 
 export function listMembershipsForHost(hostEmail: string): CondoMembership[] {
@@ -364,12 +358,6 @@ export function portalExtract(
   };
 }
 
-function portalDoc(
-  partial: Omit<PortalDocument, "subtitle"> & { subtitle?: string | null },
-): PortalDocument {
-  return { subtitle: null, ...partial };
-}
-
 export function portalDocuments(
   memberEmail: string,
   condominiumId: string,
@@ -383,70 +371,9 @@ export function portalDocuments(
   const condo = portfolio.condominiums.find((c) => c.id === condominiumId);
   if (!condo) throw new Error("condominiumNotFound");
 
-  const compliance = getCompliance(membership.hostEmail);
-  const assemblies = getAssemblies(membership.hostEmail);
-  const documents: PortalDocument[] = [
-    portalDoc({
-      id: `title-${condo.id}`,
-      kind: "constitutive-title",
-      title: condo.propertyRegistryNumber || "",
-      date: isoDate(condo.deedDate),
-      file: condo.constitutiveTitle,
-    }),
-    portalDoc({
-      id: `regs-${condo.id}`,
-      kind: "internal-regulations",
-      title: condo.internalRegulations.version
-        ? `v${condo.internalRegulations.version}`
-        : "",
-      date: isoDate(condo.internalRegulations.date),
-      file: condo.internalRegulations.file,
-    }),
-  ];
-
-  for (const policy of compliance.policies) {
-    if (policy.condominiumId !== condominiumId) continue;
-    documents.push(
-      portalDoc({
-        id: `ins-${policy.id}`,
-        kind: "insurance",
-        title: policy.insurer,
-        subtitle: policy.number,
-        date: isoDate(policy.renewalDate),
-        file: null,
-      }),
-    );
-  }
-
-  for (const cert of compliance.certificates) {
-    if (cert.condominiumId !== condominiumId) continue;
-    documents.push(
-      portalDoc({
-        id: `cert-${cert.id}`,
-        kind: "certificate",
-        title: cert.type,
-        date: isoDate(cert.validity),
-        file: cert.file,
-      }),
-    );
-  }
-
-  for (const assembly of assemblies.assemblies) {
-    if (assembly.condominiumId !== condominiumId) continue;
-    if (!assembly.minutes?.file && !assembly.minutes?.text) continue;
-    documents.push(
-      portalDoc({
-        id: `minutes-${assembly.id}`,
-        kind: "assembly-minutes",
-        title: assembly.title,
-        subtitle: assembly.type,
-        date: isoDate(assembly.scheduledDate),
-        file: assembly.minutes.file,
-      }),
-    );
-  }
-
-  return { documents };
+  return {
+    documents: listPortalDocuments(membership.hostEmail, condominiumId),
+  };
 }
 
 function isoDateTime(value: string | Date | null | undefined): string | null {

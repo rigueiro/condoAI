@@ -1,0 +1,46 @@
+{
+  "title": "Portfolio calendar",
+  "subtitle": "Deadlines across collections, assemblies, compliance, contracts, board terms, and works quotes.",
+  "monthPrev": "Previous month",
+  "monthNext": "Next month",
+  "empty": "No deadlines in this month.",
+  "emptyHint": "Try another month or clear the domain filter.",
+  "filters": {
+    "allProperties": "All condominiums",
+    "domain": "Domain"
+  },
+  "domains": {
+    "all": "All",
+    "compliance": "Compliance",
+    "assemblies": "Assemblies",
+    "collections": "Payments",
+    "finance": "Budgets",
+    "operations": "Contracts",
+    "board": "Board",
+    "works": "Works"
+  },
+  "kinds": {
+    "insurance-renewal": "Insurance renewal",
+    "certificate-validity": "Certificate validity",
+    "assembly": "Assembly",
+    "assembly-notice": "Summons deadline",
+    "quota-due": "Ordinary quotas due",
+    "extraordinary-due": "Extraordinary quota due",
+    "contract-end": "Contract ends",
+    "mandate-end": "Board term ends",
+    "mandate-start": "Board term starts",
+    "works-quote": "Works quote validity"
+  },
+  "urgency": {
+    "overdue": "Overdue",
+    "due-soon": "Due soon",
+    "scheduled": "Scheduled"
+  },
+  "stats": {
+    "total": "This month",
+    "overdue": "Overdue",
+    "dueSoon": "Due soon"
+  },
+  "quotaOwners": "{count, plural, one {# open quota} other {# open quotas}}",
+  "openSource": "Open"
+}

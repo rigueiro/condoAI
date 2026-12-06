@@ -29,6 +29,7 @@ const messageNamespaces = [
   "works",
   "board",
   "requests",
+  "calendar",
 ] as const;
 
 const messageFiles: Record<(typeof messageNamespaces)[number], string> = {
@@ -58,6 +59,7 @@ const messageFiles: Record<(typeof messageNamespaces)[number], string> = {
   works: "works",
   board: "board",
   requests: "requests",
+  calendar: "calendar",
 };
 
 export default getRequestConfig(async ({ requestLocale }) => {

@@ -26,10 +26,9 @@ import {
 } from "@/app/[locale]/occurrences/types";
 import type { Condominium } from "@/types";
 import { useCollections, type AccountReceipt } from "@/lib/collections";
-import { useMemberships } from "@/lib/memberships";
 import { useOccurrences } from "@/lib/occurrences";
 import { useAssemblies } from "@/lib/assemblies";
-import { canManager } from "@/lib/team/permissions";
+import { useManagerCan } from "@/lib/team";
 import { statusTone, useWorks, worksForCondominium } from "@/lib/works";
 import {
   buildingTypeI18nKey,
@@ -82,7 +81,7 @@ function PropertyDetailContent() {
 
   const { portfolio, upsertCondominium, upsertUnit, removeUnit } =
     usePortfolio();
-  const { teamRole } = useMemberships();
+  const { can } = useManagerCan();
   const { quotas, payments, recordPayment, ownersWithBalances, receiptForQuota } =
     useCollections();
   const { occurrences } = useOccurrences();
@@ -96,10 +95,7 @@ function PropertyDetailContent() {
   const [viewingReceipt, setViewingReceipt] = useState<AccountReceipt | null>(
     null,
   );
-  const canOfferHandoff = canManager(
-    teamRole ?? "owner",
-    "transferCondominium",
-  );
+  const canOfferHandoff = can("transferCondominium");
 
   const tabParam = searchParams.get("tab");
   const tab: BuildingWorkspaceTab = isBuildingWorkspaceTab(tabParam)
