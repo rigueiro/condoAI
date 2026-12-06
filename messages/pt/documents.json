@@ -53,7 +53,7 @@
   },
   "attach": {
     "title": "Anexar ficheiro ao arquivo",
-    "hint": "Guarda o ficheiro no catálogo de documentos deste edifício. Anexos de certificado e contrato de manutenção actualizam também Conformidade / Operações; os outros módulos de origem mantêm os seus próprios campos de upload até o dual-write ser alargado.",
+    "hint": "Guarda o ficheiro no catálogo de documentos deste edifício. Anexos de certificado, contrato de manutenção e fatura actualizam também Conformidade / Operações / Financeiro; os outros módulos de origem mantêm os seus próprios campos de upload até o dual-write ser alargado.",
     "validation": "Escolha um ficheiro para anexar.",
     "failed": "Não foi possível anexar o ficheiro."
   },

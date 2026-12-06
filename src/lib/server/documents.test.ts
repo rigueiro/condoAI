@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { EMPTY_COMPLIANCE } from "@/lib/compliance/types";
+import { EMPTY_FINANCE } from "@/lib/finance/types";
 import { EMPTY_OPERATIONS } from "@/lib/operations/types";
 import { EMPTY_PORTFOLIO } from "@/lib/portfolio/types";
 import {
@@ -9,9 +10,11 @@ import {
 import {
   listManagerDocuments,
   syncComplianceCertificateDocument,
+  syncFinanceExpenseDocument,
   syncOperationsContractDocument,
   upsertDocument,
 } from "./documents";
+import { getFinance, putExpense } from "./finance";
 import { getOperations, putContract } from "./operations";
 import { cloneEmptyStore, writeStore } from "./store";
 
@@ -82,6 +85,21 @@ function seedWorkspace() {
         startDate: "2026-01-01",
         endDate: "2026-12-31",
         document: null,
+      },
+    ],
+  };
+  store.finance[EMAIL] = {
+    ...EMPTY_FINANCE,
+    expenses: [
+      {
+        id: "exp-1",
+        condominiumId: "condo-1",
+        date: "2026-03-15",
+        amount: 250,
+        category: "maintenance",
+        vendorId: null,
+        supplier: "ElevaLda",
+        invoice: null,
       },
     ],
   };
@@ -183,6 +201,54 @@ describe("maintenance contract document dual-write", () => {
 
     const archived = listManagerDocuments(EMAIL).find(
       (doc) => doc.source === "operations" && doc.sourceId === "contract-1",
+    );
+    expect(archived?.file).toBe("data:application/pdf;base64,Yg==");
+  });
+});
+
+describe("invoice document dual-write", () => {
+  beforeEach(() => {
+    seedWorkspace();
+  });
+
+  it("writes the finance expense invoice when attaching from the archive", () => {
+    upsertDocument(EMAIL, {
+      condominiumId: "condo-1",
+      kind: "invoice",
+      title: "ElevaLda",
+      subtitle: "maintenance",
+      date: "2026-03-15",
+      file: "data:application/pdf;base64,YQ==",
+      source: "finance",
+      sourceId: "exp-1",
+      visibility: "manager",
+    });
+
+    const expense = getFinance(EMAIL).expenses.find((row) => row.id === "exp-1");
+    expect(expense?.invoice).toBe("data:application/pdf;base64,YQ==");
+
+    const archived = listManagerDocuments(EMAIL).find(
+      (doc) => doc.source === "finance" && doc.sourceId === "exp-1",
+    );
+    expect(archived?.file).toBe("data:application/pdf;base64,YQ==");
+  });
+
+  it("syncs catalogue when an expense is saved with an invoice", () => {
+    const expense = {
+      id: "exp-1",
+      condominiumId: "condo-1",
+      date: "2026-03-15",
+      amount: 250,
+      category: "maintenance",
+      vendorId: null,
+      supplier: "ElevaLda",
+      invoice: "data:application/pdf;base64,Yg==",
+    };
+    putExpense(EMAIL, expense);
+    syncFinanceExpenseDocument(EMAIL, expense);
+
+    const archived = listManagerDocuments(EMAIL).find(
+      (doc) => doc.source === "finance" && doc.sourceId === "exp-1",
     );
     expect(archived?.file).toBe("data:application/pdf;base64,Yg==");
   });

@@ -12,6 +12,7 @@ import {
   putExpense,
   reopenAccountingExercise,
 } from "@/lib/server/finance";
+import { syncFinanceExpenseDocument } from "@/lib/server/documents";
 import { requireManagerAccess } from "@/lib/server/manager-access";
 import { handleRouteError, jsonError, jsonOk } from "@/lib/server/http";
 import type {
@@ -88,10 +89,12 @@ export const PATCH = apiRoute(async function PATCH(request: Request) {
         return body.id
           ? jsonOk({ state: markBudgetApproved(workspaceEmail, body.id) })
           : jsonError("badRequest");
-      case "upsertExpense":
-        return hasCondoEntity(body.expense)
-          ? jsonOk({ state: putExpense(workspaceEmail, body.expense) })
-          : jsonError("badRequest");
+      case "upsertExpense": {
+        if (!hasCondoEntity(body.expense)) return jsonError("badRequest");
+        const state = putExpense(workspaceEmail, body.expense);
+        syncFinanceExpenseDocument(workspaceEmail, body.expense);
+        return jsonOk({ state });
+      }
       case "removeExpense":
         return body.id
           ? jsonOk({ state: deleteExpense(workspaceEmail, body.id) })

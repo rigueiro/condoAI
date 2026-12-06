@@ -84,6 +84,13 @@ export const PATCH = apiRoute(async function PATCH(request: Request) {
       ) {
         throw new Error("forbidden");
       }
+      if (
+        body.source === "finance" &&
+        body.kind === "invoice" &&
+        !ctx.can("writeFinance")
+      ) {
+        throw new Error("forbidden");
+      }
       const visibility: DocumentVisibility | undefined =
         body.visibility && isDocumentVisibility(body.visibility)
           ? body.visibility

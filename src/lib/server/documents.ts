@@ -16,10 +16,10 @@ import {
   type UpsertStoredDocumentInput,
 } from "@/lib/documents/types";
 import type { PortalDocument, PortalDocumentKind } from "@/lib/memberships/types";
-import type { Certificate, MaintenanceContract } from "@/types";
+import type { Certificate, Expense, MaintenanceContract } from "@/types";
 import { getAssemblies } from "./assemblies";
 import { getCompliance, putCertificate } from "./compliance";
-import { getFinance } from "./finance";
+import { getFinance, putExpense } from "./finance";
 import { getOperations, putContract } from "./operations";
 import { getPortfolio } from "./portfolio";
 import { readStore, writeStore } from "./store";
@@ -127,6 +127,18 @@ export function upsertDocument(
     if (!contract) throw new Error("notFound");
     putContract(email, { ...contract, document: input.file });
   }
+  if (
+    input.source === "finance" &&
+    input.kind === "invoice" &&
+    input.sourceId &&
+    input.file
+  ) {
+    const expense = getFinance(email).expenses.find(
+      (row) => row.id === input.sourceId,
+    );
+    if (!expense) throw new Error("notFound");
+    putExpense(email, { ...expense, invoice: input.file });
+  }
   return mutateDocuments(email, (current) =>
     upsertStoredDocument(current, input),
   );
@@ -180,6 +192,29 @@ export function syncOperationsContractDocument(
       file: contract.document,
       source: "operations",
       sourceId: contract.id,
+      visibility: "manager",
+    }),
+  );
+}
+
+/**
+ * Dual-write a supplier invoice into the documents catalogue when the
+ * finance expense record changes.
+ */
+export function syncFinanceExpenseDocument(
+  email: string,
+  expense: Expense,
+): void {
+  mutateDocuments(email, (current) =>
+    upsertStoredDocument(current, {
+      condominiumId: expense.condominiumId,
+      kind: "invoice",
+      title: expense.supplier,
+      subtitle: expense.category,
+      date: String(expense.date).slice(0, 10),
+      file: expense.invoice,
+      source: "finance",
+      sourceId: expense.id,
       visibility: "manager",
     }),
   );
