@@ -4,6 +4,7 @@ import {
   removeContract,
   removeEquipment,
   removeVendor,
+  renewContract,
   upsertContract,
   upsertEquipment,
   upsertVendor,
@@ -103,6 +104,13 @@ export function putContract(
 
 export function deleteContract(email: string, id: string): OperationsState {
   return mutateOperations(email, (current) => removeContract(current, id));
+}
+
+export function markContractRenewed(
+  email: string,
+  id: string,
+): OperationsState {
+  return mutateOperations(email, (current) => renewContract(current, id));
 }
 
 export function putEquipment(

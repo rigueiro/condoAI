@@ -3,6 +3,7 @@
   "subtitle": "Fornecedores, contratos de manutenção e equipamentos do edifício.",
   "add": "Adicionar registo",
   "tabs": {
+    "attention": "Atenção",
     "vendor": "Fornecedores",
     "contract": "Contratos",
     "equipment": "Equipamentos"
@@ -15,12 +16,14 @@
   },
   "attention": {
     "title": "Contratos a terminar",
+    "subtitle": "Contratos de manutenção a terminar nos próximos 60 dias — marcar renovado antecipa a data de fim em um ano.",
     "empty": "Nenhum contrato a terminar nos próximos 60 dias.",
     "overdue": "Terminado",
     "dueSoon": "A terminar",
     "daysOverdue": "{count, plural, one {# dia após o fim} other {# dias após o fim}}",
     "daysLeft": "{count, plural, one {# dia restante} other {# dias restantes}}",
-    "dueToday": "Termina hoje"
+    "dueToday": "Termina hoje",
+    "markRenewed": "Marcar renovado"
   },
   "filters": {
     "search": "Pesquisar…"
@@ -115,6 +118,7 @@
   "flash": {
     "saved": "Registo guardado",
     "deleted": "Registo eliminado",
+    "renewed": "Contrato renovado por um ano",
     "vendorBlocked": "Não é possível eliminar um fornecedor ligado a contratos, despesas, ocorrências ou obras"
   }
 }

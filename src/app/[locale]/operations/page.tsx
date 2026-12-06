@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { Suspense, useCallback, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Header from "@/components/ui/header";
 import Breadcrumb from "@/components/ui/breadcrumb";
@@ -13,14 +14,15 @@ import {
   useOperations,
   vendorNameById,
   buildVendorReferenceCounts,
-  type ContractAttentionItem,
   type OperationsKind,
   type OperationsTab,
 } from "@/lib/operations";
 import { useFinance } from "@/lib/finance";
 import { useOccurrences } from "@/lib/occurrences";
 import { useWorks, worksVendorIds } from "@/lib/works";
+import { useManagerCan } from "@/lib/team";
 import type { Equipment } from "@/types";
+import AttentionPanel from "./components/attention-panel";
 import DocumentCell from "./components/document-cell";
 import OperationsModal, {
   type OperationsRecord,
@@ -48,20 +50,24 @@ function statusBadgeClass(status: Equipment["status"]): string {
   return "bg-error-50 text-error";
 }
 
-function attentionLabel(
-  item: ContractAttentionItem,
-  t: (key: string, values?: Record<string, number>) => string,
-): string {
-  if (item.daysUntil < 0) {
-    return t("attention.daysOverdue", { count: Math.abs(item.daysUntil) });
+function tabFromParam(value: string | null): OperationsTab {
+  if (
+    value === "attention" ||
+    value === "vendor" ||
+    value === "contract" ||
+    value === "equipment"
+  ) {
+    return value;
   }
-  if (item.daysUntil === 0) return t("attention.dueToday");
-  return t("attention.daysLeft", { count: item.daysUntil });
+  return "attention";
 }
 
-function OperationsPage() {
+function OperationsContent() {
   const t = useTranslations("operations");
   const { formatCurrency } = useFormatCurrency();
+  const { can } = useManagerCan();
+  const canWrite = can("writeOperations");
+  const searchParams = useSearchParams();
   const { portfolio } = usePortfolio();
   const condominiums = portfolio.condominiums;
   const preferredId = condominiums[0]?.id ?? "";
@@ -75,6 +81,7 @@ function OperationsPage() {
     removeVendor,
     upsertContract,
     removeContract,
+    renewContract,
     upsertEquipment,
     removeEquipment,
   } = useOperations();
@@ -82,7 +89,9 @@ function OperationsPage() {
   const { occurrences } = useOccurrences();
   const { projects, interventions } = useWorks();
 
-  const [tab, setTab] = useState<OperationsTab>("vendor");
+  const [tab, setTab] = useState<OperationsTab>(() =>
+    tabFromParam(searchParams.get("tab")),
+  );
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<OperationsRecord | null>(null);
@@ -156,6 +165,7 @@ function OperationsPage() {
   );
 
   const tabs: { key: OperationsTab; count: number }[] = [
+    { key: "attention", count: contractAttention.length },
     { key: "vendor", count: filteredVendors.length },
     { key: "contract", count: filteredContracts.length },
     { key: "equipment", count: filteredEquipment.length },
@@ -196,43 +206,50 @@ function OperationsPage() {
     setFlash({ message: t("flash.deleted"), tone: "success" });
   };
 
-  const defaultKind: OperationsKind = tab;
+  const handleRenew = (id: string) => {
+    renewContract(id);
+    setFlash({ message: t("flash.renewed"), tone: "success" });
+  };
+
+  const defaultKind: OperationsKind =
+    tab === "equipment" ? "equipment" : tab === "vendor" ? "vendor" : "contract";
 
   const actionCell = (
     record: OperationsRecord,
     options?: { deleteDisabled?: boolean },
-  ) => (
-    <td className="px-4 py-3 text-right">
-      <div className="flex justify-end gap-1">
-        <button
-          type="button"
-          className="rounded-lg p-2 text-text-secondary hover:bg-secondary-50 hover:text-text-primary"
-          title={t("table.edit")}
-          onClick={() => openEdit(record)}
-        >
-          <Icon name="Edit2" size={16} />
-        </button>
-        <button
-          type="button"
-          className="rounded-lg p-2 text-text-secondary hover:bg-error-50 hover:text-error disabled:cursor-not-allowed disabled:opacity-40"
-          title={
-            options?.deleteDisabled
-              ? t("table.deleteBlocked")
-              : t("table.delete")
-          }
-          disabled={options?.deleteDisabled}
-          onClick={() => void handleDelete(record.kind, record.data.id)}
-        >
-          <Icon name="Trash2" size={16} />
-        </button>
-      </div>
-    </td>
-  );
+  ) =>
+    canWrite ? (
+      <td className="px-4 py-3 text-right">
+        <div className="flex justify-end gap-1">
+          <button
+            type="button"
+            className="rounded-lg p-2 text-text-secondary hover:bg-secondary-50 hover:text-text-primary"
+            title={t("table.edit")}
+            onClick={() => openEdit(record)}
+          >
+            <Icon name="Edit2" size={16} />
+          </button>
+          <button
+            type="button"
+            className="rounded-lg p-2 text-text-secondary hover:bg-error-50 hover:text-error disabled:cursor-not-allowed disabled:opacity-40"
+            title={
+              options?.deleteDisabled
+                ? t("table.deleteBlocked")
+                : t("table.delete")
+            }
+            disabled={options?.deleteDisabled}
+            onClick={() => void handleDelete(record.kind, record.data.id)}
+          >
+            <Icon name="Trash2" size={16} />
+          </button>
+        </div>
+      </td>
+    ) : (
+      <td className="px-4 py-3" />
+    );
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <div className="mx-auto max-w-7xl px-6 py-8">
+    <div className="mx-auto max-w-7xl px-6 py-8">
         <Breadcrumb />
 
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -244,37 +261,45 @@ function OperationsPage() {
               {t("subtitle")}
             </p>
           </div>
-          <Button variant="primary" iconName="Plus" onClick={openAdd}>
-            {t("add")}
-          </Button>
+          {canWrite && (
+            <Button variant="primary" iconName="Plus" onClick={openAdd}>
+              {t("add")}
+            </Button>
+          )}
         </div>
 
-        <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-4">
+        <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
             {
+              key: "vendor" as const,
               label: t("stats.vendors"),
               value: filteredVendors.length,
               icon: "Building2",
             },
             {
+              key: "contract" as const,
               label: t("stats.contracts"),
               value: filteredContracts.length,
               icon: "FileText",
             },
             {
+              key: "equipment" as const,
               label: t("stats.equipment"),
               value: filteredEquipment.length,
               icon: "Cog",
             },
             {
+              key: "attention" as const,
               label: t("stats.attention"),
               value: contractAttention.length,
               icon: "AlertTriangle",
             },
           ].map((stat) => (
-            <div
+            <button
               key={stat.label}
-              className="rounded-xl border border-border-light bg-surface px-4 py-3"
+              type="button"
+              onClick={() => setTab(stat.key)}
+              className="rounded-xl border border-border-light bg-surface px-4 py-3 text-left transition-smooth hover:border-border-medium"
             >
               <div className="flex items-center gap-2 text-text-secondary">
                 <Icon name={stat.icon} size={16} />
@@ -285,26 +310,28 @@ function OperationsPage() {
               <p className="mt-2 text-2xl font-semibold text-text-primary">
                 {stat.value}
               </p>
-            </div>
+            </button>
           ))}
         </div>
 
-        <div className="mb-4">
-          <div className="relative">
-            <Icon
-              name="Search"
-              size={16}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={t("filters.search")}
-              className="w-full rounded-lg border border-border-medium bg-surface py-2 pl-9 pr-3 text-sm text-text-primary focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary"
-            />
+        {tab !== "attention" && (
+          <div className="mb-4">
+            <div className="relative">
+              <Icon
+                name="Search"
+                size={16}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary"
+              />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t("filters.search")}
+                className="w-full rounded-lg border border-border-medium bg-surface py-2 pl-9 pr-3 text-sm text-text-primary focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary"
+              />
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="mb-4 flex flex-wrap gap-1 border-b border-border-light">
           {tabs.map(({ key, count }) => (
@@ -325,6 +352,15 @@ function OperationsPage() {
             </button>
           ))}
         </div>
+
+        {tab === "attention" && (
+          <AttentionPanel
+            items={contractAttention}
+            onRenew={
+              canWrite ? (item) => handleRenew(item.id) : undefined
+            }
+          />
+        )}
 
         {tab === "vendor" && (
           <RecordsTable
@@ -366,79 +402,43 @@ function OperationsPage() {
         )}
 
         {tab === "contract" && (
-          <div className="space-y-4">
-            {contractAttention.length > 0 && (
-              <div className="rounded-xl border border-border-light bg-surface p-4">
-                <h2 className="mb-3 text-sm font-semibold text-text-primary">
-                  {t("attention.title")}
-                </h2>
-                <ul className="space-y-2">
-                  {contractAttention.map((item) => (
-                    <li
-                      key={item.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border-light px-3 py-2 text-sm"
-                    >
-                      <div>
-                        <p className="font-medium text-text-primary">
-                          {item.vendorName} · {item.service}
-                        </p>
-                        <p className="text-xs text-text-secondary">
-                          {item.condominiumName} · {item.endDate}
-                        </p>
-                      </div>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                          item.urgency === "overdue"
-                            ? "bg-error-50 text-error"
-                            : "bg-warning-50 text-warning"
-                        }`}
-                      >
-                        {attentionLabel(item, t)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <RecordsTable
-              headers={[
-                t("table.condominium"),
-                t("table.vendor"),
-                t("table.service"),
-                t("table.monthlyValue"),
-                t("table.startDate"),
-                t("table.endDate"),
-                t("table.document"),
-                t("table.actions"),
-              ]}
-              colSpan={8}
-              empty={filteredContracts.length === 0}
-            >
-              {filteredContracts.map((c) => (
-                <tr key={c.id}>
-                  <td className="px-4 py-3">{nameOf(c.condominiumId)}</td>
-                  <td className="px-4 py-3 font-medium">
-                    {vendorNames.get(c.vendorId) ?? c.vendorId}
-                  </td>
-                  <td className="px-4 py-3 text-text-secondary">{c.service}</td>
-                  <td className="px-4 py-3">
-                    {formatCurrency(c.monthlyValue)}
-                  </td>
-                  <td className="px-4 py-3">
-                    {String(c.startDate).slice(0, 10)}
-                  </td>
-                  <td className="px-4 py-3 text-text-secondary">
-                    {c.endDate
-                      ? String(c.endDate).slice(0, 10)
-                      : t("table.openEnded")}
-                  </td>
-                  <DocumentCell value={c.document} />
-                  {actionCell({ kind: "contract", data: c })}
-                </tr>
-              ))}
-            </RecordsTable>
-          </div>
+          <RecordsTable
+            headers={[
+              t("table.condominium"),
+              t("table.vendor"),
+              t("table.service"),
+              t("table.monthlyValue"),
+              t("table.startDate"),
+              t("table.endDate"),
+              t("table.document"),
+              t("table.actions"),
+            ]}
+            colSpan={8}
+            empty={filteredContracts.length === 0}
+          >
+            {filteredContracts.map((c) => (
+              <tr key={c.id}>
+                <td className="px-4 py-3">{nameOf(c.condominiumId)}</td>
+                <td className="px-4 py-3 font-medium">
+                  {vendorNames.get(c.vendorId) ?? c.vendorId}
+                </td>
+                <td className="px-4 py-3 text-text-secondary">{c.service}</td>
+                <td className="px-4 py-3">
+                  {formatCurrency(c.monthlyValue)}
+                </td>
+                <td className="px-4 py-3">
+                  {String(c.startDate).slice(0, 10)}
+                </td>
+                <td className="px-4 py-3 text-text-secondary">
+                  {c.endDate
+                    ? String(c.endDate).slice(0, 10)
+                    : t("table.openEnded")}
+                </td>
+                <DocumentCell value={c.document} />
+                {actionCell({ kind: "contract", data: c })}
+              </tr>
+            ))}
+          </RecordsTable>
         )}
 
         {tab === "equipment" && (
@@ -476,7 +476,6 @@ function OperationsPage() {
             ))}
           </RecordsTable>
         )}
-      </div>
 
       {modalOpen && (
         <OperationsModal
@@ -500,6 +499,23 @@ function OperationsPage() {
           onDismiss={dismissFlash}
         />
       )}
+    </div>
+  );
+}
+
+function OperationsPage() {
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-7xl px-6 py-8">
+            <div className="h-40 rounded-lg border border-border-light bg-surface" />
+          </div>
+        }
+      >
+        <OperationsContent />
+      </Suspense>
     </div>
   );
 }

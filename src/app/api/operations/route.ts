@@ -4,6 +4,7 @@ import {
   deleteEquipment,
   deleteVendor,
   getOperations,
+  markContractRenewed,
   putContract,
   putEquipment,
   putVendor,
@@ -54,6 +55,10 @@ export const PATCH = apiRoute(async function PATCH(request: Request) {
       case "removeContract":
         return body.id
           ? jsonOk({ state: deleteContract(workspaceEmail, body.id) })
+          : jsonError("badRequest");
+      case "renewContract":
+        return body.id
+          ? jsonOk({ state: markContractRenewed(workspaceEmail, body.id) })
           : jsonError("badRequest");
       case "upsertEquipment":
         return hasCondoEntity(body.equipment)

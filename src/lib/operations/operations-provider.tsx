@@ -33,6 +33,7 @@ interface OperationsContextValue {
   removeVendor: (id: string) => Promise<boolean>;
   upsertContract: (contract: MaintenanceContract) => void;
   removeContract: (id: string) => void;
+  renewContract: (id: string) => void;
   upsertEquipment: (equipment: Equipment) => void;
   removeEquipment: (id: string) => void;
   refresh: () => void;
@@ -149,6 +150,11 @@ export function OperationsProvider({ children }: { children: ReactNode }) {
       },
       removeContract: (id) => {
         void patchOperations({ action: "removeContract", id }).catch(
+          () => undefined,
+        );
+      },
+      renewContract: (id) => {
+        void patchOperations({ action: "renewContract", id }).catch(
           () => undefined,
         );
       },

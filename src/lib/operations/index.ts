@@ -19,5 +19,6 @@ export {
   vendorsForCondominium,
   buildVendorReferenceCounts,
 } from "./views";
+export { renewContract } from "./storage";
 export { useResolveVendorLabel, useVendorNames } from "./use-vendor-label";
 export { VendorSelectField } from "./vendor-select-field";

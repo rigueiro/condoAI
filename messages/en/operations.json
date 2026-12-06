@@ -3,6 +3,7 @@
   "subtitle": "Vendors, maintenance contracts, and building equipment.",
   "add": "Add record",
   "tabs": {
+    "attention": "Attention",
     "vendor": "Vendors",
     "contract": "Contracts",
     "equipment": "Equipment"
@@ -15,12 +16,14 @@
   },
   "attention": {
     "title": "Contracts ending soon",
+    "subtitle": "Maintenance contracts ending within 60 days — mark renewed to roll the end date forward one year.",
     "empty": "No contracts ending in the next 60 days.",
     "overdue": "Ended",
     "dueSoon": "Ending soon",
     "daysOverdue": "{count, plural, one {# day past end} other {# days past end}}",
     "daysLeft": "{count, plural, one {# day left} other {# days left}}",
-    "dueToday": "Ends today"
+    "dueToday": "Ends today",
+    "markRenewed": "Mark renewed"
   },
   "filters": {
     "search": "Search…"
@@ -115,6 +118,7 @@
   "flash": {
     "saved": "Record saved",
     "deleted": "Record deleted",
+    "renewed": "Contract renewed for one year",
     "vendorBlocked": "Cannot delete a vendor linked to contracts, expenses, occurrences, or obras"
   }
 }

@@ -14,9 +14,9 @@ export const EMPTY_OPERATIONS: OperationsState = {
 
 export type OperationsKind = "vendor" | "contract" | "equipment";
 
-export type OperationsTab = OperationsKind;
+export type OperationsTab = "attention" | OperationsKind;
 
-/** Contract ending soon / expired row for the Contracts tab banner. */
+/** Contract ending soon / expired row for the Attention tab. */
 export type ContractAttentionItem = {
   id: string;
   condominiumId: string;
