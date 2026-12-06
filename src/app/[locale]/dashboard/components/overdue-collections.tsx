@@ -227,7 +227,7 @@ function OverdueCollections({
             <p className="text-sm text-text-secondary mt-1">{t("subtitle")}</p>
           </div>
           <Link
-            href="/payment-tracking"
+            href="/payment-tracking?focus=overdue"
             className="text-primary hover:text-primary-700 text-sm font-medium transition-smooth shrink-0"
           >
             {t("viewAll")}
@@ -460,7 +460,7 @@ function OverdueCollections({
             </button>
 
             <Link
-              href="/payment-tracking"
+              href="/payment-tracking?focus=overdue"
               className="flex items-center justify-center space-x-2 px-4 py-2 bg-secondary-100 text-text-primary rounded-lg hover:bg-secondary-200 transition-smooth text-sm font-medium"
             >
               <Icon name="CreditCard" size={16} />

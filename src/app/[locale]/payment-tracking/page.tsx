@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useCallback, useMemo, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import CollectionSummary from "./components/collection-summary";
 import PaymentHistoryTable from "./components/payment-history-table";
@@ -79,10 +80,12 @@ interface Filters {
   searchTerm: string;
 }
 
-function PaymentTracking() {
+function PaymentTrackingContent() {
   const t = useTranslations("paymentTracking");
   const tDash = useTranslations("dashboard.upcomingPayments");
   const tReceipt = useTranslations("currentAccount.receipt");
+  const searchParams = useSearchParams();
+  const focusOverdue = searchParams.get("focus") === "overdue";
   const { portfolio } = usePortfolio();
   const { activeId } = useActiveCondominium();
   const { budgets } = useFinance();
@@ -126,13 +129,19 @@ function PaymentTracking() {
     tone: ToastTone;
   } | null>(null);
   const dismissFlash = useCallback(() => setFlash(null), []);
-  const [filters, setFilters] = useState<Filters>({
+  const [filters, setFilters] = useState<Filters>(() => ({
     dateRange: { start: "", end: "" },
     property: "",
-    status: "",
+    status: focusOverdue ? "failed" : "",
     amountRange: { min: "", max: "" },
     searchTerm: "",
-  });
+  }));
+
+  useEffect(() => {
+    if (!focusOverdue) return;
+    const node = document.getElementById("payment-overdue");
+    node?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [focusOverdue]);
 
   const attemptById = useMemo(() => {
     const map = new Map<string, ContactAttempt>();
@@ -616,7 +625,10 @@ function PaymentTracking() {
 
           <CollectionSummary collectionData={collectionData} />
 
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 mt-8">
+          <div
+            id="payment-overdue"
+            className="grid grid-cols-1 xl:grid-cols-12 gap-8 mt-8 scroll-mt-24"
+          >
             <div className="xl:col-span-8 space-y-6">
               <PaymentFilters
                 filters={filters}
@@ -753,4 +765,19 @@ function PaymentTracking() {
   );
 }
 
-export default PaymentTracking;
+export default function PaymentTracking() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-background">
+          <Header />
+          <div className="mx-auto max-w-7xl px-6 py-8">
+            <div className="h-40 rounded-lg border border-border-light bg-surface" />
+          </div>
+        </div>
+      }
+    >
+      <PaymentTrackingContent />
+    </Suspense>
+  );
+}

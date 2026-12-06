@@ -22,7 +22,7 @@ export function relatedHrefForMessage(
       return "/compliance?tab=attention";
     }
     if (message.kind === "collections-digest") {
-      return "/payment-tracking";
+      return "/payment-tracking?focus=overdue";
     }
     return null;
   }
@@ -41,7 +41,7 @@ export function relatedHrefForMessage(
     case "payment-escalation":
       return `/owners-management/${id}`;
     case "collections-digest":
-      return "/payment-tracking";
+      return "/payment-tracking?focus=overdue";
     case "compliance-digest":
       return "/compliance?tab=attention";
   }

@@ -17,7 +17,7 @@ describe("relatedHrefForMessage", () => {
     ).toBe("/compliance?tab=attention");
     expect(
       relatedHrefForMessage({ kind: "collections-digest", relatedIds: [] }),
-    ).toBe("/payment-tracking");
+    ).toBe("/payment-tracking?focus=overdue");
   });
 
   it("links request status updates to the expanded request row", () => {
