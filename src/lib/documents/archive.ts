@@ -92,7 +92,7 @@ export function buildDocumentArchive(input: DocumentArchiveInput): ManagerDocume
         title: policy.insurer,
         subtitle: policy.number,
         date: isoDate(policy.renewalDate),
-        file: null,
+        file: policy.file,
         source: "compliance",
         sourceId: policy.id,
       }),

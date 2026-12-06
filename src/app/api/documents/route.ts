@@ -72,7 +72,7 @@ export const PATCH = apiRoute(async function PATCH(request: Request) {
       }
       if (
         body.source === "compliance" &&
-        body.kind === "certificate" &&
+        (body.kind === "certificate" || body.kind === "insurance") &&
         !ctx.can("writeCompliance")
       ) {
         throw new Error("forbidden");

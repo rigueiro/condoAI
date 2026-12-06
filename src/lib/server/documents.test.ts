@@ -11,11 +11,13 @@ import { getAssemblies } from "./assemblies";
 import {
   getCompliance,
   putCertificate,
+  putPolicy,
 } from "./compliance";
 import {
   listManagerDocuments,
   syncAssemblyMinutesDocument,
   syncComplianceCertificateDocument,
+  syncComplianceInsuranceDocument,
   syncFinanceExpenseDocument,
   syncOperationsContractDocument,
   syncWorksQuoteDocument,
@@ -71,6 +73,19 @@ function seedWorkspace() {
   };
   store.compliance[EMAIL] = {
     ...EMPTY_COMPLIANCE,
+    policies: [
+      {
+        id: "pol-1",
+        condominiumId: "condo-1",
+        insurer: "Fidelidade",
+        number: "AP-1",
+        coverages: ["fire"],
+        insuredCapital: 1_000_000,
+        annualPremium: 100,
+        renewalDate: "2027-01-01",
+        file: null,
+      },
+    ],
     certificates: [
       {
         id: "cert-1",
@@ -167,6 +182,57 @@ function seedWorkspace() {
   };
   writeStore(store);
 }
+
+describe("insurance policy document dual-write", () => {
+  beforeEach(() => {
+    seedWorkspace();
+  });
+
+  it("writes the insurance policy file when attaching from the archive", () => {
+    upsertDocument(EMAIL, {
+      condominiumId: "condo-1",
+      kind: "insurance",
+      title: "Fidelidade",
+      subtitle: "AP-1",
+      date: "2027-01-01",
+      file: "data:application/pdf;base64,YQ==",
+      source: "compliance",
+      sourceId: "pol-1",
+      visibility: "portal",
+    });
+
+    const policy = getCompliance(EMAIL).policies.find(
+      (row) => row.id === "pol-1",
+    );
+    expect(policy?.file).toBe("data:application/pdf;base64,YQ==");
+
+    const archived = listManagerDocuments(EMAIL).find(
+      (doc) => doc.source === "compliance" && doc.sourceId === "pol-1",
+    );
+    expect(archived?.file).toBe("data:application/pdf;base64,YQ==");
+  });
+
+  it("syncs catalogue when a policy is saved with a file", () => {
+    const policy = {
+      id: "pol-1",
+      condominiumId: "condo-1",
+      insurer: "Fidelidade",
+      number: "AP-1",
+      coverages: ["fire"],
+      insuredCapital: 1_000_000,
+      annualPremium: 100,
+      renewalDate: "2027-01-01",
+      file: "data:application/pdf;base64,Yg==",
+    };
+    putPolicy(EMAIL, policy);
+    syncComplianceInsuranceDocument(EMAIL, policy);
+
+    const archived = listManagerDocuments(EMAIL).find(
+      (doc) => doc.source === "compliance" && doc.sourceId === "pol-1",
+    );
+    expect(archived?.file).toBe("data:application/pdf;base64,Yg==");
+  });
+});
 
 describe("certificate document dual-write", () => {
   beforeEach(() => {

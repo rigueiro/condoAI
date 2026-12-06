@@ -177,6 +177,7 @@ export interface InsurancePolicy {
     insuredCapital: number;
     annualPremium: number;
     renewalDate: Date | string;
+    file: string | null;
 }
 
 export interface Claim {

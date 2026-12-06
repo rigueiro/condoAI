@@ -168,6 +168,7 @@ export const mega8Insurance: InsurancePolicy = {
   insuredCapital: 9_600_000,
   annualPremium: 10_800,
   renewalDate: "2027-07-01",
+  file: null,
 };
 
 export const mega8Certificate: Certificate = {

@@ -9,7 +9,10 @@ import {
   putCertificate,
   putPolicy,
 } from "@/lib/server/compliance";
-import { syncComplianceCertificateDocument } from "@/lib/server/documents";
+import {
+  syncComplianceCertificateDocument,
+  syncComplianceInsuranceDocument,
+} from "@/lib/server/documents";
 import {
   listLegalProcesses,
   openLegalProcess,
@@ -75,10 +78,12 @@ export const PATCH = apiRoute(async function PATCH(request: Request) {
     const { workspaceEmail } = ctx;
 
     switch (body.action) {
-      case "upsertPolicy":
-        return hasCondoEntity(body.policy)
-          ? jsonOk({ state: putPolicy(workspaceEmail, body.policy) })
-          : jsonError("badRequest");
+      case "upsertPolicy": {
+        if (!hasCondoEntity(body.policy)) return jsonError("badRequest");
+        const state = putPolicy(workspaceEmail, body.policy);
+        syncComplianceInsuranceDocument(workspaceEmail, body.policy);
+        return jsonOk({ state });
+      }
       case "removePolicy":
         return body.id
           ? jsonOk({ state: deletePolicy(workspaceEmail, body.id) })

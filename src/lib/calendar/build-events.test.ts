@@ -50,6 +50,7 @@ describe("buildPortfolioCalendarEvents", () => {
           insuredCapital: 1_000_000,
           annualPremium: 100,
           renewalDate: "2026-06-15",
+          file: null,
         },
       ],
       certificates: [],

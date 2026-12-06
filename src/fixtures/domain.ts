@@ -689,6 +689,7 @@ export const mockInsurancePolicies: InsurancePolicy[] = [
     insuredCapital: 4_200_000,
     annualPremium: 9_600,
     renewalDate: "2026-08-28",
+    file: null,
   },
   {
     id: "ins2",
@@ -699,6 +700,7 @@ export const mockInsurancePolicies: InsurancePolicy[] = [
     insuredCapital: 8_500_000,
     annualPremium: 14_400,
     renewalDate: "2026-09-15",
+    file: null,
   },
   {
     id: "ins3",
@@ -709,6 +711,7 @@ export const mockInsurancePolicies: InsurancePolicy[] = [
     insuredCapital: 1_800_000,
     annualPremium: 3_600,
     renewalDate: "2026-11-01",
+    file: null,
   },
   {
     id: "ins4",
@@ -719,6 +722,7 @@ export const mockInsurancePolicies: InsurancePolicy[] = [
     insuredCapital: 12_000_000,
     annualPremium: 19_200,
     renewalDate: "2026-07-20",
+    file: null,
   },
   {
     id: "ins5",
@@ -729,6 +733,7 @@ export const mockInsurancePolicies: InsurancePolicy[] = [
     insuredCapital: 2_400_000,
     annualPremium: 6_000,
     renewalDate: "2027-02-10",
+    file: null,
   },
   mega8Insurance,
 ];

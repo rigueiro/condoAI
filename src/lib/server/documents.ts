@@ -18,13 +18,18 @@ import {
 import type { PortalDocument, PortalDocumentKind } from "@/lib/memberships/types";
 import type { Assembly } from "@/lib/assemblies/types";
 import type { WorksProject, WorksQuote } from "@/lib/works/types";
-import type { Certificate, Expense, MaintenanceContract } from "@/types";
+import type {
+  Certificate,
+  Expense,
+  InsurancePolicy,
+  MaintenanceContract,
+} from "@/types";
 import {
   formatWorksQuoteSourceId,
   parseWorksQuoteSourceId,
 } from "@/lib/documents/works-quote-source";
 import { getAssemblies, patchAssemblyMinutesFile } from "./assemblies";
-import { getCompliance, putCertificate } from "./compliance";
+import { getCompliance, putCertificate, putPolicy } from "./compliance";
 import { getFinance, putExpense } from "./finance";
 import { getOperations, putContract } from "./operations";
 import { getPortfolio } from "./portfolio";
@@ -122,6 +127,18 @@ export function upsertDocument(
     putCertificate(email, { ...certificate, file: input.file });
   }
   if (
+    input.source === "compliance" &&
+    input.kind === "insurance" &&
+    input.sourceId &&
+    input.file
+  ) {
+    const policy = getCompliance(email).policies.find(
+      (row) => row.id === input.sourceId,
+    );
+    if (!policy) throw new Error("notFound");
+    putPolicy(email, { ...policy, file: input.file });
+  }
+  if (
     input.source === "operations" &&
     input.kind === "maintenance-contract" &&
     input.sourceId &&
@@ -212,6 +229,29 @@ export function syncComplianceCertificateDocument(
       file: certificate.file,
       source: "compliance",
       sourceId: certificate.id,
+      visibility: "portal",
+    }),
+  );
+}
+
+/**
+ * Dual-write an insurance policy PDF into the documents catalogue when the
+ * policy record changes.
+ */
+export function syncComplianceInsuranceDocument(
+  email: string,
+  policy: InsurancePolicy,
+): void {
+  mutateDocuments(email, (current) =>
+    upsertStoredDocument(current, {
+      condominiumId: policy.condominiumId,
+      kind: "insurance",
+      title: policy.insurer,
+      subtitle: policy.number,
+      date: String(policy.renewalDate).slice(0, 10),
+      file: policy.file,
+      source: "compliance",
+      sourceId: policy.id,
       visibility: "portal",
     }),
   );

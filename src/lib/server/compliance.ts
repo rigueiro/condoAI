@@ -17,7 +17,12 @@ import { readStore, writeStore } from "./store";
 
 function normalizeCompliance(parsed: ComplianceState): ComplianceState {
   return {
-    policies: Array.isArray(parsed.policies) ? parsed.policies : [],
+    policies: Array.isArray(parsed.policies)
+      ? parsed.policies.map((policy) => ({
+          ...policy,
+          file: policy.file ?? null,
+        }))
+      : [],
     certificates: Array.isArray(parsed.certificates)
       ? parsed.certificates
       : [],

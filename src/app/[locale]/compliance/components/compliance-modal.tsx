@@ -71,7 +71,9 @@ function ComplianceModal({
       : "",
   );
   const [documentFile, setDocumentFile] = useState<string | null>(
-    record?.kind === "certificate" ? record.data.file : null,
+    record?.kind === "certificate" || record?.kind === "insurance"
+      ? record.data.file
+      : null,
   );
   const [errors, setErrors] = useState<Errors>({});
 
@@ -113,6 +115,7 @@ function ComplianceModal({
           insuredCapital: Number(insuredCapital) || 0,
           annualPremium: Number(annualPremium) || 0,
           renewalDate,
+          file: documentFile,
         },
       });
       return;
@@ -262,6 +265,11 @@ function ComplianceModal({
                   <p className="mt-1 text-xs text-error">{errors.renewalDate}</p>
                 )}
               </div>
+              <DocumentUpload
+                label={t("modal.file.document")}
+                value={documentFile}
+                onChange={setDocumentFile}
+              />
             </>
           )}
 

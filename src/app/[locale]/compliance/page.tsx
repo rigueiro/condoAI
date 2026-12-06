@@ -324,9 +324,10 @@ function ComplianceContent() {
                 t("table.policyNumber"),
                 t("table.premium"),
                 t("table.renewal"),
+                t("table.document"),
                 t("table.actions"),
               ]}
-              colSpan={6}
+              colSpan={7}
               empty={filteredPolicies.length === 0}
             >
               {filteredPolicies.map((p) => (
@@ -342,6 +343,7 @@ function ComplianceContent() {
                   <td className="px-4 py-3">
                     {String(p.renewalDate).slice(0, 10)}
                   </td>
+                  <DocumentCell value={p.file} />
                   {actionCell({ kind: "insurance", data: p })}
                 </tr>
               ))}
