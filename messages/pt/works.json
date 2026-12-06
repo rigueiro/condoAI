@@ -2,15 +2,38 @@
   "title": "Obras",
   "subtitle": "Cotações, deliberação da assembleia, quota extraordinária, fornecedor e diário de intervenção — um projecto por trabalho.",
   "add": "Novo projecto",
+  "tabs": {
+    "attention": "Atenção",
+    "projects": "Projectos"
+  },
   "filters": {
     "search": "Pesquisar projectos…",
     "allStatuses": "Todos os estados"
   },
   "stats": {
+    "attention": "A requer atenção",
     "quoting": "Em cotação",
     "pendingVote": "À espera de voto",
     "inProgress": "Em curso",
     "completed": "Concluídas"
+  },
+  "attention": {
+    "title": "Projectos que precisam de seguimento",
+    "subtitle": "Cotações a expirar e etapas do pipeline paradas no portfolio.",
+    "empty": "Nenhum projecto de obras precisa de atenção neste momento.",
+    "overdue": "Em atraso",
+    "dueSoon": "A aproximar-se",
+    "daysOverdue": "{count, plural, one {# dia em atraso} other {# dias em atraso}}",
+    "daysLeft": "{count, plural, one {# dia restante} other {# dias restantes}}",
+    "dueToday": "Termina hoje",
+    "open": "Abrir projecto",
+    "kinds": {
+      "quote_expiring": "Validade da cotação",
+      "pending_vote": "À espera de voto em assembleia",
+      "approved_no_quota": "Aprovado — emitir quota extraordinária",
+      "funded_stall": "Financiado — iniciar obra",
+      "in_progress_stall": "Em curso — sem registo recente"
+    }
   },
   "table": {
     "number": "Número",

@@ -80,6 +80,31 @@ export const EMPTY_WORKS: WorksState = {
   seqByYear: {},
 };
 
+export type WorksTab = "attention" | "projects";
+
+export type WorksAttentionKind =
+  | "quote_expiring"
+  | "pending_vote"
+  | "approved_no_quota"
+  | "funded_stall"
+  | "in_progress_stall";
+
+/** Pipeline bottleneck or expiring quote for the Attention tab. */
+export type WorksAttentionItem = {
+  id: string;
+  kind: WorksAttentionKind;
+  projectId: string;
+  quoteId?: string;
+  condominiumId: string;
+  condominiumName: string;
+  projectNumber: string;
+  title: string;
+  referenceDate: string;
+  daysUntil: number;
+  urgency: "overdue" | "due-soon";
+  href: string;
+};
+
 export type CreateWorksProjectInput = {
   condominiumId: string;
   title: string;

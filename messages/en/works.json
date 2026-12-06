@@ -2,15 +2,38 @@
   "title": "Works",
   "subtitle": "Quotes, assembly resolution, extra quota, vendor, and the intervention work log — one project per job.",
   "add": "New project",
+  "tabs": {
+    "attention": "Attention",
+    "projects": "Projects"
+  },
   "filters": {
     "search": "Search projects…",
     "allStatuses": "All statuses"
   },
   "stats": {
+    "attention": "Needs attention",
     "quoting": "Quoting",
     "pendingVote": "Awaiting vote",
     "inProgress": "In progress",
     "completed": "Completed"
+  },
+  "attention": {
+    "title": "Projects that need follow-up",
+    "subtitle": "Expiring quotes and stalled pipeline steps across the portfolio.",
+    "empty": "No obras projects need attention right now.",
+    "overdue": "Overdue",
+    "dueSoon": "Due soon",
+    "daysOverdue": "{count, plural, one {# day overdue} other {# days overdue}}",
+    "daysLeft": "{count, plural, one {# day left} other {# days left}}",
+    "dueToday": "Due today",
+    "open": "Open project",
+    "kinds": {
+      "quote_expiring": "Quote validity",
+      "pending_vote": "Awaiting assembly vote",
+      "approved_no_quota": "Approved — issue extra quota",
+      "funded_stall": "Funded — start work",
+      "in_progress_stall": "In progress — no recent log"
+    }
   },
   "table": {
     "number": "Number",
