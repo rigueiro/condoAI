@@ -1,0 +1,41 @@
+{
+  "title": "Outbox",
+  "subtitle": "Simulated emails and SMS sent from this workspace — stored until a real delivery provider is connected.",
+  "filters": {
+    "search": "Search recipient, subject, or body…",
+    "allKinds": "All kinds"
+  },
+  "stats": {
+    "total": "Messages",
+    "email": "Email",
+    "sms": "SMS"
+  },
+  "table": {
+    "when": "Sent",
+    "kind": "Kind",
+    "channel": "Channel",
+    "to": "To",
+    "subject": "Subject",
+    "empty": "No outbound messages yet.",
+    "loading": "Loading outbox…",
+    "openRelated": "Open related",
+    "noSubject": "(no subject)"
+  },
+  "kinds": {
+    "payment-reminder": "Payment reminder",
+    "payment-escalation": "Payment escalation",
+    "collections-digest": "Collections digest",
+    "compliance-digest": "Compliance digest",
+    "assembly-summons": "Assembly summons",
+    "owner-mailing": "Owner mailing"
+  },
+  "channels": {
+    "email": "Email",
+    "sms": "SMS"
+  },
+  "detail": {
+    "title": "Message",
+    "close": "Close",
+    "body": "Body"
+  }
+}

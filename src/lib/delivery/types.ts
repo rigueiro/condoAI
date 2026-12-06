@@ -1,4 +1,4 @@
-/** Client-local outbound delivery until a real email/SMS provider exists. */
+/** Simulated outbound delivery persisted on the workspace store until a real provider exists. */
 
 export type DeliveryChannel = "email" | "sms";
 

@@ -1,0 +1,50 @@
+import type { DeliveryKind, OutboundMessage } from "./types";
+
+export const DELIVERY_KINDS: DeliveryKind[] = [
+  "payment-reminder",
+  "payment-escalation",
+  "collections-digest",
+  "compliance-digest",
+  "assembly-summons",
+  "owner-mailing",
+];
+
+/** Best-effort deep link from kind + relatedIds stored on the outbox row. */
+export function relatedHrefForMessage(
+  message: Pick<OutboundMessage, "kind" | "relatedIds">,
+): string | null {
+  const id = message.relatedIds[0];
+  if (!id) {
+    if (message.kind === "compliance-digest") {
+      return "/compliance?tab=attention";
+    }
+    if (message.kind === "collections-digest") {
+      return "/payment-tracking";
+    }
+    return null;
+  }
+
+  switch (message.kind) {
+    case "assembly-summons":
+      return `/assemblies/${id}`;
+    case "owner-mailing":
+      return "/announcements";
+    case "payment-reminder":
+    case "payment-escalation":
+      return `/owners-management/${id}`;
+    case "collections-digest":
+      return "/payment-tracking";
+    case "compliance-digest":
+      return "/compliance?tab=attention";
+  }
+}
+
+export function messageMatchesSearch(
+  message: OutboundMessage,
+  query: string,
+): boolean {
+  if (!query) return true;
+  const haystack =
+    `${message.to} ${message.subject ?? ""} ${message.body} ${message.kind}`.toLowerCase();
+  return haystack.includes(query);
+}

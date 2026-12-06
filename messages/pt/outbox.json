@@ -1,0 +1,41 @@
+{
+  "title": "Caixa de saída",
+  "subtitle": "Emails e SMS simulados enviados neste espaço de trabalho — guardados até haver um fornecedor de entrega real.",
+  "filters": {
+    "search": "Pesquisar destinatário, assunto ou corpo…",
+    "allKinds": "Todos os tipos"
+  },
+  "stats": {
+    "total": "Mensagens",
+    "email": "Email",
+    "sms": "SMS"
+  },
+  "table": {
+    "when": "Enviado",
+    "kind": "Tipo",
+    "channel": "Canal",
+    "to": "Para",
+    "subject": "Assunto",
+    "empty": "Ainda sem mensagens de saída.",
+    "loading": "A carregar a caixa de saída…",
+    "openRelated": "Abrir relacionado",
+    "noSubject": "(sem assunto)"
+  },
+  "kinds": {
+    "payment-reminder": "Aviso de pagamento",
+    "payment-escalation": "Escalonamento de pagamento",
+    "collections-digest": "Resumo de cobranças",
+    "compliance-digest": "Resumo de conformidade",
+    "assembly-summons": "Convocatória de assembleia",
+    "owner-mailing": "Comunicação a condóminos"
+  },
+  "channels": {
+    "email": "Email",
+    "sms": "SMS"
+  },
+  "detail": {
+    "title": "Mensagem",
+    "close": "Fechar",
+    "body": "Corpo"
+  }
+}

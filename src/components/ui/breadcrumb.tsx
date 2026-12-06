@@ -34,6 +34,10 @@ function Breadcrumb() {
       labelKey: "announcements" as const,
       parent: "/dashboard",
     },
+    "/outbox": {
+      labelKey: "outbox" as const,
+      parent: "/dashboard",
+    },
     "/requests": {
       labelKey: "requestsInbox" as const,
       parent: "/dashboard",
