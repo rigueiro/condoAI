@@ -17,6 +17,12 @@ export {
   updateRequestStatus,
   validateRequestInput,
 } from "./storage";
+export {
+  requestDisplayTitle,
+  shouldNotifyRequestStatusChange,
+} from "./presentation";
+export { deliverRequestStatusUpdate } from "./send";
+export { useRequestUpdateCopy } from "./use-request-update-copy";
 export { buildRequestAttentionItems } from "./views";
 export type { RequestAttentionItem } from "./views";
 export { RequestsProvider, useRequests } from "./requests-provider";

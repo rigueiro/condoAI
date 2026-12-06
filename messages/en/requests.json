@@ -38,7 +38,15 @@
     "save": "Update request",
     "saving": "Saving…",
     "saved": "Request updated.",
+    "savedNotified": "Request updated. Requester notified via outbox.",
+    "notifyFailed": "Request updated, but the outbox notification could not be queued.",
     "saveFailed": "Could not update the request."
+  },
+  "email": {
+    "subject": "Request update — {status}: {title}",
+    "body": "Dear {name},\n\nYour request \"{title}\" at {property} (unit {unit}) is now {status}.\n\nManager note:\n{response}\n\nThank you.",
+    "noUnit": "n/a",
+    "noResponse": "(no additional note)"
   },
   "types": {
     "sale-statement": "Quota payment confirmation",

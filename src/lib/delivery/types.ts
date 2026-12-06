@@ -8,7 +8,8 @@ export type DeliveryKind =
   | "collections-digest"
   | "compliance-digest"
   | "assembly-summons"
-  | "owner-mailing";
+  | "owner-mailing"
+  | "request-status-update";
 
 export type OutboundMessage = {
   id: string;

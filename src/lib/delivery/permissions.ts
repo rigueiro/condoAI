@@ -12,6 +12,8 @@ export function writeActionForDeliveryKind(
       return "writeAssemblies";
     case "compliance-digest":
       return "writeCompliance";
+    case "request-status-update":
+      return "writeRequests";
     case "payment-reminder":
     case "payment-escalation":
     case "collections-digest":

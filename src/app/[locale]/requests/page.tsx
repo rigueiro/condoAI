@@ -9,11 +9,16 @@ import Button from "@/components/ui/button";
 import Select from "@/components/ui/select";
 import StatusBadge, { type StatusTone } from "@/components/ui/status-badge";
 import Toast, { type ToastTone } from "@/components/ui/toast";
+import { useUser } from "@/lib/auth";
 import { formatIsoDate } from "@/lib/collections/dates";
 import { usePortfolio } from "@/lib/portfolio";
 import {
+  deliverRequestStatusUpdate,
   isOpenRequestStatus,
+  requestDisplayTitle,
   REQUEST_STATUSES,
+  shouldNotifyRequestStatusChange,
+  useRequestUpdateCopy,
   useRequests,
   type ResidentRequest,
   type ResidentRequestStatus,
@@ -36,24 +41,22 @@ const MANAGER_STATUSES: ResidentRequestStatus[] = [
   "rejected",
 ];
 
-function requestTitle(
-  request: ResidentRequest,
-  t: ReturnType<typeof useTranslations<"requests">>,
-): string {
-  if (request.subject.trim()) return request.subject;
-  if (request.type === "facility-booking" && request.facility) {
-    return `${t(`types.${request.type}`)} · ${t(`facilities.${request.facility}`)}`;
-  }
-  return t(`types.${request.type}`);
-}
-
 function RequestsContent() {
   const t = useTranslations("requests");
   const locale = useLocale();
+  const user = useUser();
+  const requestCopy = useRequestUpdateCopy();
   const searchParams = useSearchParams();
   const openOnly = searchParams.get("open") === "1";
   const { portfolio } = usePortfolio();
   const { requests, isReady, updateStatus } = useRequests();
+
+  const requestTitle = (request: ResidentRequest) =>
+    requestDisplayTitle(
+      request,
+      (type) => t(`types.${type}`),
+      (facility) => t(`facilities.${facility}`),
+    );
 
   const [statusFilter, setStatusFilter] = useState("");
   const [condoFilter, setCondoFilter] = useState("");
@@ -98,7 +101,7 @@ function RequestsContent() {
         request.unit ?? "",
         request.notes,
         request.subject,
-        requestTitle(request, t),
+        requestTitle(request),
       ]
         .join(" ")
         .toLowerCase();
@@ -116,13 +119,36 @@ function RequestsContent() {
 
   const handleSave = async (request: ResidentRequest) => {
     setBusyId(request.id);
+    const previousStatus = request.status;
     const ok = await updateStatus(request.id, draftStatus, draftNote);
     setBusyId(null);
+    if (!ok) {
+      setFlash({ message: t("detail.saveFailed"), tone: "warning" });
+      return;
+    }
+
+    const shouldNotify =
+      Boolean(user?.email) &&
+      shouldNotifyRequestStatusChange(previousStatus, draftStatus);
+
+    if (!shouldNotify) {
+      setFlash({ message: t("detail.saved"), tone: "success" });
+      setExpandedId(null);
+      return;
+    }
+
+    const copy = requestCopy.forUpdate(
+      { ...request, status: draftStatus, responseNote: draftNote.trim() || null },
+      draftStatus,
+      draftNote,
+      condoName(request.condominiumId),
+    );
+    const notified = deliverRequestStatusUpdate(user!.email, request, copy);
     setFlash({
-      message: ok ? t("detail.saved") : t("detail.saveFailed"),
-      tone: ok ? "success" : "warning",
+      message: notified ? t("detail.savedNotified") : t("detail.notifyFailed"),
+      tone: notified ? "success" : "warning",
     });
-    if (ok) setExpandedId(null);
+    setExpandedId(null);
   };
 
   return (
@@ -236,7 +262,7 @@ function RequestsContent() {
                         </div>
                       </td>
                       <td className="px-4 py-3 text-text-primary">
-                        {requestTitle(request, t)}
+                        {requestTitle(request)}
                       </td>
                       <td className="px-4 py-3 text-text-secondary">
                         {request.unit ?? "—"}

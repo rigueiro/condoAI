@@ -38,7 +38,15 @@
     "save": "Actualizar pedido",
     "saving": "A guardar…",
     "saved": "Pedido actualizado.",
+    "savedNotified": "Pedido actualizado. Pedinte notificado pela caixa de saída.",
+    "notifyFailed": "Pedido actualizado, mas não foi possível enfileirar a notificação na caixa de saída.",
     "saveFailed": "Não foi possível actualizar o pedido."
+  },
+  "email": {
+    "subject": "Actualização do pedido — {status}: {title}",
+    "body": "Caro(a) {name},\n\nO seu pedido «{title}» em {property} (fração {unit}) está agora {status}.\n\nNota do administrador:\n{response}\n\nObrigado.",
+    "noUnit": "n/d",
+    "noResponse": "(sem nota adicional)"
   },
   "types": {
     "sale-statement": "Confirmação de pagamento de quotas",

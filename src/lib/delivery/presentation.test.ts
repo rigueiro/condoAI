@@ -19,6 +19,15 @@ describe("relatedHrefForMessage", () => {
       relatedHrefForMessage({ kind: "collections-digest", relatedIds: [] }),
     ).toBe("/payment-tracking");
   });
+
+  it("links request status updates to open requests", () => {
+    expect(
+      relatedHrefForMessage({
+        kind: "request-status-update",
+        relatedIds: ["req-1", "condo-1"],
+      }),
+    ).toBe("/requests?open=1");
+  });
 });
 
 describe("messageMatchesSearch", () => {

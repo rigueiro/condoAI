@@ -21,5 +21,8 @@ describe("writeActionForDeliveryKind", () => {
     expect(writeActionForDeliveryKind("collections-digest")).toBe(
       "writeCollections",
     );
+    expect(writeActionForDeliveryKind("request-status-update")).toBe(
+      "writeRequests",
+    );
   });
 });
