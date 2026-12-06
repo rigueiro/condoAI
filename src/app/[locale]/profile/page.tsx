@@ -50,7 +50,7 @@ function ProfilePage() {
 
   const handleDeleteAccount = useCallback(async () => {
     await logout();
-    router.replace("/login");
+    router.replace("/");
   }, [logout, router]);
 
   if (isLoading || !user) {

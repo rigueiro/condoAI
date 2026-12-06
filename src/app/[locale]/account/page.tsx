@@ -152,7 +152,7 @@ function AccountPage() {
 
   const handleConfirmDelete = useCallback(async () => {
     await logout();
-    router.replace("/login");
+    router.replace("/");
   }, [logout, router]);
 
   if (isLoading || !user || !isReady) {

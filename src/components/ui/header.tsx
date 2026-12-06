@@ -48,7 +48,7 @@ function Header() {
     try {
       await logout();
     } finally {
-      router.push("/login");
+      router.push("/");
     }
   }, [logout, router]);
 
