@@ -5,6 +5,8 @@ import { EMPTY_COMPLIANCE } from "@/lib/compliance/types";
 import { EMPTY_FINANCE } from "@/lib/finance/types";
 import { EMPTY_OPERATIONS } from "@/lib/operations/types";
 import { EMPTY_PORTFOLIO } from "@/lib/portfolio/types";
+import { formatWorksQuoteSourceId } from "@/lib/documents/works-quote-source";
+import { EMPTY_WORKS } from "@/lib/works/types";
 import { getAssemblies } from "./assemblies";
 import {
   getCompliance,
@@ -16,10 +18,12 @@ import {
   syncComplianceCertificateDocument,
   syncFinanceExpenseDocument,
   syncOperationsContractDocument,
+  syncWorksQuoteDocument,
   upsertDocument,
 } from "./documents";
 import { getFinance, putExpense } from "./finance";
 import { getOperations, putContract } from "./operations";
+import { getWorks } from "./works";
 import { cloneEmptyStore, writeStore } from "./store";
 
 const EMAIL = "docs@example.com";
@@ -123,6 +127,42 @@ function seedWorkspace() {
           recordedAt: "2026-02-10",
         },
       }),
+    ],
+  };
+  store.works[EMAIL] = {
+    ...EMPTY_WORKS,
+    projects: [
+      {
+        id: "proj-1",
+        number: "OB-2026-001",
+        condominiumId: "condo-1",
+        title: "Reparação de fachada",
+        description: "",
+        category: "facade",
+        location: "",
+        status: "quoting",
+        quotes: [
+          {
+            id: "quote-1",
+            vendorId: "vendor-1",
+            amount: 1500,
+            description: "Orçamento A",
+            receivedAt: "2026-04-01",
+            validUntil: "2026-05-01",
+            document: null,
+          },
+        ],
+        awardedQuoteId: null,
+        assemblyId: null,
+        agendaItemId: null,
+        resolutionId: null,
+        resolutionPassed: null,
+        extraordinaryQuotaId: null,
+        vendorId: null,
+        notes: "",
+        createdAt: "2026-04-01T00:00:00.000Z",
+        updatedAt: "2026-04-01T00:00:00.000Z",
+      },
     ],
   };
   writeStore(store);
@@ -321,6 +361,58 @@ describe("assembly minutes document dual-write", () => {
 
     const archived = listManagerDocuments(EMAIL).find(
       (doc) => doc.source === "assemblies" && doc.sourceId === "asm-1",
+    );
+    expect(archived?.file).toBe("data:application/pdf;base64,Yg==");
+  });
+});
+
+describe("works quote document dual-write", () => {
+  beforeEach(() => {
+    seedWorkspace();
+  });
+
+  it("projects missing quote files and dual-writes on archive attach", () => {
+    const sourceId = formatWorksQuoteSourceId("proj-1", "quote-1");
+    const missing = listManagerDocuments(EMAIL).find(
+      (doc) => doc.source === "works" && doc.sourceId === sourceId,
+    );
+    expect(missing?.file).toBeNull();
+
+    upsertDocument(EMAIL, {
+      condominiumId: "condo-1",
+      kind: "works-quote",
+      title: "Reparação de fachada",
+      subtitle: "OB-2026-001",
+      date: "2026-04-01",
+      file: "data:application/pdf;base64,YQ==",
+      source: "works",
+      sourceId,
+      visibility: "manager",
+    });
+
+    const quote = getWorks(EMAIL)
+      .projects.find((row) => row.id === "proj-1")
+      ?.quotes.find((row) => row.id === "quote-1");
+    expect(quote?.document).toBe("data:application/pdf;base64,YQ==");
+
+    const archived = listManagerDocuments(EMAIL).find(
+      (doc) => doc.source === "works" && doc.sourceId === sourceId,
+    );
+    expect(archived?.file).toBe("data:application/pdf;base64,YQ==");
+  });
+
+  it("syncs catalogue when a quote document is saved", () => {
+    const project = getWorks(EMAIL).projects.find((row) => row.id === "proj-1")!;
+    const quote = {
+      ...project.quotes[0],
+      document: "data:application/pdf;base64,Yg==",
+    };
+    syncWorksQuoteDocument(EMAIL, project, quote);
+
+    const archived = listManagerDocuments(EMAIL).find(
+      (doc) =>
+        doc.source === "works" &&
+        doc.sourceId === formatWorksQuoteSourceId("proj-1", "quote-1"),
     );
     expect(archived?.file).toBe("data:application/pdf;base64,Yg==");
   });

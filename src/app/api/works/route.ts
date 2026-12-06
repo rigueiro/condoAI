@@ -14,6 +14,7 @@ import {
   unlinkWorksAssembly,
   updateWorksProject,
 } from "@/lib/server/works";
+import { syncWorksQuoteDocument } from "@/lib/server/documents";
 import { requireManagerAccess } from "@/lib/server/manager-access";
 import { handleRouteError, jsonError, jsonOk } from "@/lib/server/http";
 import type {
@@ -68,18 +69,26 @@ const ACTIONS: Record<
       : null,
   remove: (email, body) =>
     body.id ? deleteWorksProject(email, body.id) : null,
-  addQuote: (email, body) =>
-    body.projectId && body.vendorId
-      ? addWorksQuote(email, {
-          projectId: body.projectId,
-          vendorId: body.vendorId,
-          amount: body.amount ?? 0,
-          description: body.description,
-          receivedAt: body.receivedAt,
-          validUntil: body.validUntil,
-          document: body.document,
-        })
-      : null,
+  addQuote: (email, body) => {
+    if (!body.projectId || !body.vendorId) return null;
+    const state = addWorksQuote(email, {
+      projectId: body.projectId,
+      vendorId: body.vendorId,
+      amount: body.amount ?? 0,
+      description: body.description,
+      receivedAt: body.receivedAt,
+      validUntil: body.validUntil,
+      document: body.document,
+    });
+    if (body.document) {
+      const project = state.projects.find((row) => row.id === body.projectId);
+      const quote = project?.quotes[0];
+      if (project && quote) {
+        syncWorksQuoteDocument(email, project, quote);
+      }
+    }
+    return state;
+  },
   removeQuote: (email, body) =>
     body.projectId && body.quoteId
       ? deleteWorksQuote(email, body.projectId, body.quoteId)

@@ -53,7 +53,7 @@
   },
   "attach": {
     "title": "Attach file to archive",
-    "hint": "Saves the file in the document catalogue for this building. Certificate, maintenance-contract, invoice, and assembly-minutes attaches also update the source record (Compliance / Operations / Finance / Assemblies).",
+    "hint": "Saves the file in the document catalogue for this building. Linked attaches also update the source record (Compliance, Operations, Finance, Assemblies, Works).",
     "validation": "Choose a file to attach.",
     "failed": "Could not attach the file."
   },

@@ -238,6 +238,26 @@ export function removeProject(state: WorksState, id: string): WorksState {
   };
 }
 
+/** Attach or replace a quote PDF without requiring the project to stay open. */
+export function patchQuoteDocument(
+  state: WorksState,
+  projectId: string,
+  quoteId: string,
+  document: string,
+): WorksState {
+  if (!document.trim()) throw new Error("badRequest");
+  const project = requireProject(state, projectId);
+  const quote = project.quotes.find((row) => row.id === quoteId);
+  if (!quote) throw new Error("quoteNotFound");
+  return putProject(state, {
+    ...project,
+    quotes: project.quotes.map((row) =>
+      row.id === quoteId ? { ...row, document } : row,
+    ),
+    updatedAt: nowIso(),
+  });
+}
+
 export function addQuote(
   state: WorksState,
   input: AddWorksQuoteInput,

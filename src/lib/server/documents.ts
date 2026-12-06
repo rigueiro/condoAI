@@ -17,14 +17,19 @@ import {
 } from "@/lib/documents/types";
 import type { PortalDocument, PortalDocumentKind } from "@/lib/memberships/types";
 import type { Assembly } from "@/lib/assemblies/types";
+import type { WorksProject, WorksQuote } from "@/lib/works/types";
 import type { Certificate, Expense, MaintenanceContract } from "@/types";
+import {
+  formatWorksQuoteSourceId,
+  parseWorksQuoteSourceId,
+} from "@/lib/documents/works-quote-source";
 import { getAssemblies, patchAssemblyMinutesFile } from "./assemblies";
 import { getCompliance, putCertificate } from "./compliance";
 import { getFinance, putExpense } from "./finance";
 import { getOperations, putContract } from "./operations";
 import { getPortfolio } from "./portfolio";
 import { readStore, writeStore } from "./store";
-import { getWorks } from "./works";
+import { getWorks, patchWorksQuoteDocument } from "./works";
 
 const PORTAL_KINDS = new Set<PortalDocumentKind>([
   "constitutive-title",
@@ -152,6 +157,27 @@ export function upsertDocument(
     if (!assembly) throw new Error("notFound");
     patchAssemblyMinutesFile(email, assembly.id, input.file);
   }
+  if (
+    input.source === "works" &&
+    input.kind === "works-quote" &&
+    input.sourceId &&
+    input.file
+  ) {
+    const parsed = parseWorksQuoteSourceId(input.sourceId);
+    if (!parsed) throw new Error("badRequest");
+    const project = getWorks(email).projects.find(
+      (row) => row.id === parsed.projectId,
+    );
+    if (!project?.quotes.some((row) => row.id === parsed.quoteId)) {
+      throw new Error("notFound");
+    }
+    patchWorksQuoteDocument(
+      email,
+      parsed.projectId,
+      parsed.quoteId,
+      input.file,
+    );
+  }
   return mutateDocuments(email, (current) =>
     upsertStoredDocument(current, {
       ...input,
@@ -259,6 +285,29 @@ export function syncAssemblyMinutesDocument(
       source: "assemblies",
       sourceId: assembly.id,
       visibility: "portal",
+    }),
+  );
+}
+
+/**
+ * Dual-write a works quote PDF into the documents catalogue.
+ */
+export function syncWorksQuoteDocument(
+  email: string,
+  project: WorksProject,
+  quote: WorksQuote,
+): void {
+  mutateDocuments(email, (current) =>
+    upsertStoredDocument(current, {
+      condominiumId: project.condominiumId,
+      kind: "works-quote",
+      title: project.title,
+      subtitle: project.number,
+      date: String(quote.receivedAt).slice(0, 10),
+      file: quote.document,
+      source: "works",
+      sourceId: formatWorksQuoteSourceId(project.id, quote.id),
+      visibility: "manager",
     }),
   );
 }

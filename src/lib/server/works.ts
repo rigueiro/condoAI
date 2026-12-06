@@ -18,6 +18,7 @@ import {
   createProject,
   linkAssembly,
   normalizeWorks,
+  patchQuoteDocument,
   removeIntervention,
   removeProject,
   removeQuote,
@@ -139,6 +140,17 @@ export function addWorksQuote(
   if (!project) throw new Error("projectNotFound");
   requireVendor(email, input.vendorId, project.condominiumId);
   return mutateWorks(email, (current) => addQuote(current, input));
+}
+
+export function patchWorksQuoteDocument(
+  email: string,
+  projectId: string,
+  quoteId: string,
+  document: string,
+): WorksState {
+  return mutateWorks(email, (current) =>
+    patchQuoteDocument(current, projectId, quoteId, document),
+  );
 }
 
 export function deleteWorksQuote(

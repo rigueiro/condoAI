@@ -8,6 +8,10 @@ import type {
   MaintenanceContract,
 } from "@/types";
 import type { ManagerDocument, ManagerDocumentKind } from "./types";
+import {
+  formatWorksQuoteSourceId,
+  worksProjectIdFromSourceId,
+} from "./works-quote-source";
 
 function isoDate(value: string | Date | null | undefined): string | null {
   if (value == null || value === "") return null;
@@ -169,7 +173,6 @@ export function buildDocumentArchive(input: DocumentArchiveInput): ManagerDocume
   for (const project of worksProjects) {
     if (!matchesCondo(project.condominiumId)) continue;
     for (const quote of project.quotes) {
-      if (!quote.document) continue;
       documents.push(
         doc({
           id: `works-quote-${quote.id}`,
@@ -180,7 +183,7 @@ export function buildDocumentArchive(input: DocumentArchiveInput): ManagerDocume
           date: isoDate(quote.receivedAt),
           file: quote.document,
           source: "works",
-          sourceId: project.id,
+          sourceId: formatWorksQuoteSourceId(project.id, quote.id),
         }),
       );
     }
@@ -211,7 +214,9 @@ export function documentSourceHref(document: ManagerDocument): string {
     case "operations":
       return "/operations";
     case "works":
-      return document.sourceId ? `/works/${document.sourceId}` : "/works";
+      return document.sourceId
+        ? `/works/${worksProjectIdFromSourceId(document.sourceId)}`
+        : "/works";
     case "documents":
       return "/documents";
     default:

@@ -53,7 +53,7 @@
   },
   "attach": {
     "title": "Anexar ficheiro ao arquivo",
-    "hint": "Guarda o ficheiro no catálogo de documentos deste edifício. Anexos de certificado, contrato de manutenção, fatura e acta actualizam também o registo de origem (Conformidade / Operações / Financeiro / Assembleias).",
+    "hint": "Guarda o ficheiro no catálogo de documentos deste edifício. Anexos ligados actualizam também o registo de origem (Conformidade, Operações, Financeiro, Assembleias, Obras).",
     "validation": "Escolha um ficheiro para anexar.",
     "failed": "Não foi possível anexar o ficheiro."
   },
