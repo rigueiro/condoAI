@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Button from "@/components/ui/button";
 import { apiFetch } from "@/lib/api/client";
@@ -39,6 +40,8 @@ export default function PortalOccurrencesPage() {
   const tState = useTranslations("occurrences.states");
   const tCategory = useTranslations("occurrences.categories");
   const tPriority = useTranslations("occurrences.priorities");
+  const searchParams = useSearchParams();
+  const expandId = searchParams.get("expand");
   const { condominiumId, selected } = usePortalCondo();
   const { data, error, loading } = usePortalFetch<OccurrencesResponse>(
     condominiumId
@@ -69,6 +72,13 @@ export default function PortalOccurrencesPage() {
     for (const item of overlay) list = upsertOccurrence(list, item);
     return list;
   }, [data?.occurrences, overlay]);
+
+  useEffect(() => {
+    if (loading || !expandId) return;
+    if (!occurrences.some((row) => row.id === expandId)) return;
+    setExpandedId(expandId);
+    setFormOpen(false);
+  }, [loading, expandId, occurrences]);
 
   const patch = (occurrence: PortalOccurrence) => {
     setOverlay((prev) => upsertOccurrence(prev, occurrence));

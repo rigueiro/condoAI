@@ -63,6 +63,7 @@ export default function PortalRequestsPage() {
   const searchParams = useSearchParams();
   const { condominiumId, selected } = usePortalCondo();
   const typeParam = searchParams.get("type");
+  const expandId = searchParams.get("expand");
   const initialType: ResidentRequestType | null = isResidentRequestType(
     typeParam,
   )
@@ -96,6 +97,13 @@ export default function PortalRequestsPage() {
     for (const item of overlay) list = upsertRequest(list, item);
     return list;
   }, [data?.requests, overlay]);
+
+  useEffect(() => {
+    if (loading || !expandId) return;
+    if (!requests.some((row) => row.id === expandId)) return;
+    setExpandedId(expandId);
+    setFormOpen(false);
+  }, [loading, expandId, requests]);
 
   const patch = (request: PortalRequest) => {
     setOverlay((prev) => upsertRequest(prev, request));
