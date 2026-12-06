@@ -120,6 +120,26 @@
     },
     "loading": "Loading…"
   },
+  "renewals": {
+    "title": "Renewals & deadlines",
+    "subtitle": "Compliance, contracts, and obras that need follow-up.",
+    "open": "Open",
+    "compliance": {
+      "label": "Insurance & certificates",
+      "count": "{count, plural, one {# item due soon} other {# items due soon}}",
+      "withOverdue": "{count, plural, one {# item} other {# items}} · {overdue, plural, one {# overdue} other {# overdue}}"
+    },
+    "contracts": {
+      "label": "Maintenance contracts",
+      "count": "{count, plural, one {# contract ending soon} other {# contracts ending soon}}",
+      "withOverdue": "{count, plural, one {# contract} other {# contracts}} · {overdue, plural, one {# ended} other {# ended}}"
+    },
+    "works": {
+      "label": "Obras pipeline",
+      "count": "{count, plural, one {# project needs attention} other {# projects need attention}}",
+      "withOverdue": "{count, plural, one {# project} other {# projects}} · {overdue, plural, one {# overdue} other {# overdue}}"
+    }
+  },
   "activity": {
     "paymentReceived": "Payment received",
     "paymentOverdue": "Overdue payment"

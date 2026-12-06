@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { Suspense, useCallback, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Header from "@/components/ui/header";
 import Breadcrumb from "@/components/ui/breadcrumb";
@@ -36,11 +37,24 @@ function filterBySearch<T>(
   );
 }
 
-function CompliancePage() {
+function tabFromParam(value: string | null): ComplianceTab {
+  if (
+    value === "attention" ||
+    value === "insurance" ||
+    value === "certificate" ||
+    value === "legal"
+  ) {
+    return value;
+  }
+  return "attention";
+}
+
+function ComplianceContent() {
   const t = useTranslations("compliance");
   const { formatCurrency } = useFormatCurrency();
   const { can } = useManagerCan();
   const canWrite = can("writeCompliance");
+  const searchParams = useSearchParams();
   const { portfolio } = usePortfolio();
   const condominiums = portfolio.condominiums;
   const preferredId = condominiums[0]?.id ?? "";
@@ -62,7 +76,9 @@ function CompliancePage() {
   } = useCompliance();
   const digestCopy = useDigestCopy();
 
-  const [tab, setTab] = useState<ComplianceTab>("attention");
+  const [tab, setTab] = useState<ComplianceTab>(() =>
+    tabFromParam(searchParams.get("tab")),
+  );
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<ComplianceRecord | null>(null);
@@ -195,9 +211,7 @@ function CompliancePage() {
     );
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <div className="mx-auto max-w-7xl px-6 py-8">
+    <div className="mx-auto max-w-7xl px-6 py-8">
           <Breadcrumb />
 
           <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -368,7 +382,6 @@ function CompliancePage() {
               canManage={canManageLegal}
             />
           )}
-      </div>
 
       {modalOpen && (
         <ComplianceModal
@@ -391,6 +404,23 @@ function CompliancePage() {
           onDismiss={dismissFlash}
         />
       )}
+    </div>
+  );
+}
+
+function CompliancePage() {
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-7xl px-6 py-8">
+            <div className="h-40 rounded-lg border border-border-light bg-surface" />
+          </div>
+        }
+      >
+        <ComplianceContent />
+      </Suspense>
     </div>
   );
 }

@@ -97,6 +97,10 @@ describe("buildPortfolioCalendarEvents", () => {
     expect(kinds).toContain("assembly-notice");
     expect(kinds).toContain("quota-due");
 
+    expect(
+      events.find((row) => row.kind === "insurance-renewal")?.href,
+    ).toBe("/compliance?tab=attention");
+
     const notice = events.find((row) => row.kind === "assembly-notice");
     expect(notice?.date).toBe("2026-06-10");
 

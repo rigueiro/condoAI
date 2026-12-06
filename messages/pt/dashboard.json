@@ -120,6 +120,26 @@
     },
     "loading": "A carregar…"
   },
+  "renewals": {
+    "title": "Renovações e prazos",
+    "subtitle": "Compliance, contratos e obras que precisam de seguimento.",
+    "open": "Abrir",
+    "compliance": {
+      "label": "Seguros e certificados",
+      "count": "{count, plural, one {# item a vencer} other {# itens a vencer}}",
+      "withOverdue": "{count, plural, one {# item} other {# itens}} · {overdue, plural, one {# em atraso} other {# em atraso}}"
+    },
+    "contracts": {
+      "label": "Contratos de manutenção",
+      "count": "{count, plural, one {# contrato a terminar} other {# contratos a terminar}}",
+      "withOverdue": "{count, plural, one {# contrato} other {# contratos}} · {overdue, plural, one {# terminado} other {# terminados}}"
+    },
+    "works": {
+      "label": "Pipeline de obras",
+      "count": "{count, plural, one {# projecto a requerer atenção} other {# projectos a requerer atenção}}",
+      "withOverdue": "{count, plural, one {# projecto} other {# projectos}} · {overdue, plural, one {# em atraso} other {# em atraso}}"
+    }
+  },
   "activity": {
     "paymentReceived": "Pagamento recebido",
     "paymentOverdue": "Pagamento em atraso"
