@@ -16,11 +16,11 @@ import {
   type UpsertStoredDocumentInput,
 } from "@/lib/documents/types";
 import type { PortalDocument, PortalDocumentKind } from "@/lib/memberships/types";
-import type { Certificate } from "@/types";
+import type { Certificate, MaintenanceContract } from "@/types";
 import { getAssemblies } from "./assemblies";
 import { getCompliance, putCertificate } from "./compliance";
 import { getFinance } from "./finance";
-import { getOperations } from "./operations";
+import { getOperations, putContract } from "./operations";
 import { getPortfolio } from "./portfolio";
 import { readStore, writeStore } from "./store";
 import { getWorks } from "./works";
@@ -115,6 +115,18 @@ export function upsertDocument(
     if (!certificate) throw new Error("notFound");
     putCertificate(email, { ...certificate, file: input.file });
   }
+  if (
+    input.source === "operations" &&
+    input.kind === "maintenance-contract" &&
+    input.sourceId &&
+    input.file
+  ) {
+    const contract = getOperations(email).contracts.find(
+      (row) => row.id === input.sourceId,
+    );
+    if (!contract) throw new Error("notFound");
+    putContract(email, { ...contract, document: input.file });
+  }
   return mutateDocuments(email, (current) =>
     upsertStoredDocument(current, input),
   );
@@ -147,6 +159,28 @@ export function syncComplianceCertificateDocument(
       source: "compliance",
       sourceId: certificate.id,
       visibility: "portal",
+    }),
+  );
+}
+
+/**
+ * Dual-write a maintenance contract PDF into the documents catalogue when the
+ * operations record changes.
+ */
+export function syncOperationsContractDocument(
+  email: string,
+  contract: MaintenanceContract,
+): void {
+  mutateDocuments(email, (current) =>
+    upsertStoredDocument(current, {
+      condominiumId: contract.condominiumId,
+      kind: "maintenance-contract",
+      title: contract.service,
+      date: String(contract.startDate).slice(0, 10),
+      file: contract.document,
+      source: "operations",
+      sourceId: contract.id,
+      visibility: "manager",
     }),
   );
 }

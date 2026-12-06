@@ -9,6 +9,7 @@ import {
   putEquipment,
   putVendor,
 } from "@/lib/server/operations";
+import { syncOperationsContractDocument } from "@/lib/server/documents";
 import { requireManagerAccess } from "@/lib/server/manager-access";
 import { handleRouteError, jsonError, jsonOk } from "@/lib/server/http";
 import { apiRoute } from "@/lib/server/api-route";
@@ -48,10 +49,14 @@ export const PATCH = apiRoute(async function PATCH(request: Request) {
         return body.id
           ? jsonOk({ state: deleteVendor(workspaceEmail, body.id) })
           : jsonError("badRequest");
-      case "upsertContract":
-        return hasCondoEntity(body.contract) && body.contract.vendorId
-          ? jsonOk({ state: putContract(workspaceEmail, body.contract) })
-          : jsonError("badRequest");
+      case "upsertContract": {
+        if (!hasCondoEntity(body.contract) || !body.contract.vendorId) {
+          return jsonError("badRequest");
+        }
+        const state = putContract(workspaceEmail, body.contract);
+        syncOperationsContractDocument(workspaceEmail, body.contract);
+        return jsonOk({ state });
+      }
       case "removeContract":
         return body.id
           ? jsonOk({ state: deleteContract(workspaceEmail, body.id) })

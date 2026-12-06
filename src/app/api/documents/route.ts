@@ -77,6 +77,13 @@ export const PATCH = apiRoute(async function PATCH(request: Request) {
       ) {
         throw new Error("forbidden");
       }
+      if (
+        body.source === "operations" &&
+        body.kind === "maintenance-contract" &&
+        !ctx.can("writeOperations")
+      ) {
+        throw new Error("forbidden");
+      }
       const visibility: DocumentVisibility | undefined =
         body.visibility && isDocumentVisibility(body.visibility)
           ? body.visibility

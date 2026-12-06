@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { EMPTY_COMPLIANCE } from "@/lib/compliance/types";
+import { EMPTY_OPERATIONS } from "@/lib/operations/types";
 import { EMPTY_PORTFOLIO } from "@/lib/portfolio/types";
 import {
   getCompliance,
@@ -8,8 +9,10 @@ import {
 import {
   listManagerDocuments,
   syncComplianceCertificateDocument,
+  syncOperationsContractDocument,
   upsertDocument,
 } from "./documents";
+import { getOperations, putContract } from "./operations";
 import { cloneEmptyStore, writeStore } from "./store";
 
 const EMAIL = "docs@example.com";
@@ -67,6 +70,21 @@ function seedWorkspace() {
       },
     ],
   };
+  store.operations[EMAIL] = {
+    ...EMPTY_OPERATIONS,
+    contracts: [
+      {
+        id: "contract-1",
+        condominiumId: "condo-1",
+        vendorId: "vendor-1",
+        service: "Elevadores",
+        monthlyValue: 120,
+        startDate: "2026-01-01",
+        endDate: "2026-12-31",
+        document: null,
+      },
+    ],
+  };
   writeStore(store);
 }
 
@@ -116,6 +134,55 @@ describe("certificate document dual-write", () => {
 
     const archived = listManagerDocuments(EMAIL).find(
       (doc) => doc.source === "compliance" && doc.sourceId === "cert-1",
+    );
+    expect(archived?.file).toBe("data:application/pdf;base64,Yg==");
+  });
+});
+
+describe("maintenance contract document dual-write", () => {
+  beforeEach(() => {
+    seedWorkspace();
+  });
+
+  it("writes the operations contract document when attaching from the archive", () => {
+    upsertDocument(EMAIL, {
+      condominiumId: "condo-1",
+      kind: "maintenance-contract",
+      title: "Elevadores",
+      date: "2026-01-01",
+      file: "data:application/pdf;base64,YQ==",
+      source: "operations",
+      sourceId: "contract-1",
+      visibility: "manager",
+    });
+
+    const contract = getOperations(EMAIL).contracts.find(
+      (row) => row.id === "contract-1",
+    );
+    expect(contract?.document).toBe("data:application/pdf;base64,YQ==");
+
+    const archived = listManagerDocuments(EMAIL).find(
+      (doc) => doc.source === "operations" && doc.sourceId === "contract-1",
+    );
+    expect(archived?.file).toBe("data:application/pdf;base64,YQ==");
+  });
+
+  it("syncs catalogue when a contract is saved with a document", () => {
+    const contract = {
+      id: "contract-1",
+      condominiumId: "condo-1",
+      vendorId: "vendor-1",
+      service: "Elevadores",
+      monthlyValue: 120,
+      startDate: "2026-01-01",
+      endDate: "2026-12-31",
+      document: "data:application/pdf;base64,Yg==",
+    };
+    putContract(EMAIL, contract);
+    syncOperationsContractDocument(EMAIL, contract);
+
+    const archived = listManagerDocuments(EMAIL).find(
+      (doc) => doc.source === "operations" && doc.sourceId === "contract-1",
     );
     expect(archived?.file).toBe("data:application/pdf;base64,Yg==");
   });

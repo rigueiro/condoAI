@@ -29,8 +29,8 @@ export function defaultVisibilityForAttach(
 
 /**
  * Attach is allowed for missing domain-linked or free uploads.
- * Core property files use the portfolio modal; certificates reverse dual-write
- * into Compliance on upsert.
+ * Core property files use the portfolio modal; certificates and maintenance
+ * contracts reverse dual-write into Compliance / Operations on upsert.
  */
 export function canAttachArchiveFile(doc: ManagerDocument): boolean {
   if (!isMissingDocumentFile(doc)) return false;
