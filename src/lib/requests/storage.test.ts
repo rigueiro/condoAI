@@ -3,6 +3,7 @@ import { UserRole } from "@/app/types";
 import {
   cancelRequest,
   hasFacilityBookingConflict,
+  updateRequestStatus,
   validateRequestInput,
 } from "./storage";
 import type { RequestsState, ResidentRequest } from "./types";
@@ -132,6 +133,73 @@ describe("hasFacilityBookingConflict", () => {
         timeSlot: null,
       }),
     ).toBe(false);
+  });
+});
+
+describe("updateRequestStatus facility booking conflicts", () => {
+  it("blocks approving when another active booking holds the slot", () => {
+    const state: RequestsState = {
+      requests: [
+        baseRequest({
+          id: "req-a",
+          type: "facility-booking",
+          facility: "pool",
+          requestedDate: "2026-12-20",
+          timeSlot: "10:00-11:00",
+          status: "pending",
+        }),
+        baseRequest({
+          id: "req-b",
+          type: "facility-booking",
+          facility: "pool",
+          requestedDate: "2026-12-20",
+          timeSlot: "10:00-11:00",
+          status: "pending",
+        }),
+      ],
+    };
+    expect(() =>
+      updateRequestStatus(
+        state,
+        "req-a",
+        "approved",
+        null,
+        "2026-12-01T12:00:00.000Z",
+      ),
+    ).toThrow("bookingConflict");
+  });
+
+  it("allows approval after the conflicting booking is rejected", () => {
+    const state: RequestsState = {
+      requests: [
+        baseRequest({
+          id: "req-a",
+          type: "facility-booking",
+          facility: "pool",
+          requestedDate: "2026-12-20",
+          timeSlot: "10:00-11:00",
+          status: "pending",
+        }),
+        baseRequest({
+          id: "req-b",
+          type: "facility-booking",
+          facility: "pool",
+          requestedDate: "2026-12-20",
+          timeSlot: "10:00-11:00",
+          status: "rejected",
+        }),
+      ],
+    };
+    const next = updateRequestStatus(
+      state,
+      "req-a",
+      "approved",
+      null,
+      "2026-12-01T12:00:00.000Z",
+    );
+    expect(next.requests.find((row) => row.id === "req-a")?.status).toBe(
+      "approved",
+    );
   });
 });
 

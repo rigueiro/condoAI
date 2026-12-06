@@ -28,3 +28,4 @@ export { useRequestUpdateCopy } from "./use-request-update-copy";
 export { buildRequestAttentionItems } from "./views";
 export type { RequestAttentionItem } from "./views";
 export { RequestsProvider, useRequests } from "./requests-provider";
+export type { UpdateRequestStatusResult } from "./requests-provider";

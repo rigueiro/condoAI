@@ -18,6 +18,11 @@ const CANCELLABLE_STATUSES = new Set<ResidentRequestStatus>([
   "in-review",
 ]);
 
+const FACILITY_BOOKING_INACTIVE = new Set<ResidentRequestStatus>([
+  "cancelled",
+  "rejected",
+]);
+
 function trimString(value: unknown, maxLen: number): string {
   if (typeof value !== "string") return "";
   return value.trim().slice(0, maxLen);
@@ -136,6 +141,19 @@ export function updateRequestStatus(
   const target = state.requests.find((item) => item.id === id);
   if (!target) throw new Error("requestNotFound");
 
+  if (
+    target.type === "facility-booking" &&
+    !FACILITY_BOOKING_INACTIVE.has(status)
+  ) {
+    assertNoFacilityBookingConflict(state.requests, {
+      condominiumId: target.condominiumId,
+      facility: target.facility,
+      requestedDate: target.requestedDate,
+      timeSlot: target.timeSlot,
+      excludeId: target.id,
+    });
+  }
+
   const note =
     responseNote === undefined
       ? target.responseNote
@@ -169,11 +187,6 @@ export function cancelRequest(
 export function isOpenRequestStatus(status: ResidentRequestStatus): boolean {
   return status === "pending" || status === "in-review";
 }
-
-const FACILITY_BOOKING_INACTIVE = new Set<ResidentRequestStatus>([
-  "cancelled",
-  "rejected",
-]);
 
 function normalizeTimeSlot(value: string | null | undefined): string {
   return (value ?? "").trim().toLowerCase();

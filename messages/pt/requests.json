@@ -40,7 +40,8 @@
     "saved": "Pedido actualizado.",
     "savedNotified": "Pedido actualizado. Pedinte notificado pela caixa de saída.",
     "notifyFailed": "Pedido actualizado, mas não foi possível enfileirar a notificação na caixa de saída.",
-    "saveFailed": "Não foi possível actualizar o pedido."
+    "saveFailed": "Não foi possível actualizar o pedido.",
+    "bookingConflict": "Já existe outra reserva activa para este espaço nesta data e horário. Recuse ou cancele o outro pedido primeiro."
   },
   "email": {
     "subject": "Actualização do pedido — {status}: {title}",

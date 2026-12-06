@@ -40,7 +40,8 @@
     "saved": "Request updated.",
     "savedNotified": "Request updated. Requester notified via outbox.",
     "notifyFailed": "Request updated, but the outbox notification could not be queued.",
-    "saveFailed": "Could not update the request."
+    "saveFailed": "Could not update the request.",
+    "bookingConflict": "Another active booking already holds this facility for that date and time. Reject or cancel the other request first."
   },
   "email": {
     "subject": "Request update — {status}: {title}",

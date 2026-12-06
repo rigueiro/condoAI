@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { useUser } from "@/lib/auth";
-import { apiFetch } from "@/lib/api/client";
+import { ApiError, apiFetch } from "@/lib/api/client";
 import { useDemand, useDemandGate } from "@/lib/demand";
 import {
   EMPTY_REQUESTS,
@@ -19,6 +19,10 @@ import {
   type ResidentRequest,
   type ResidentRequestStatus,
 } from "./types";
+
+export type UpdateRequestStatusResult =
+  | { ok: true }
+  | { ok: false; code?: string };
 
 interface RequestsContextValue {
   demand: () => void;
@@ -28,7 +32,7 @@ interface RequestsContextValue {
     id: string,
     status: ResidentRequestStatus,
     responseNote?: string | null,
-  ) => Promise<boolean>;
+  ) => Promise<UpdateRequestStatusResult>;
   refresh: () => void;
 }
 
@@ -93,7 +97,7 @@ export function RequestsProvider({ children }: { children: ReactNode }) {
       id: string,
       status: ResidentRequestStatus,
       responseNote?: string | null,
-    ) => {
+    ): Promise<UpdateRequestStatusResult> => {
       try {
         const data = await apiFetch<{ state: RequestsState }>("/api/requests", {
           method: "PATCH",
@@ -105,9 +109,12 @@ export function RequestsProvider({ children }: { children: ReactNode }) {
           }),
         });
         setState(data.state);
-        return true;
-      } catch {
-        return false;
+        return { ok: true };
+      } catch (err) {
+        if (err instanceof ApiError) {
+          return { ok: false, code: err.message };
+        }
+        return { ok: false };
       }
     },
     [],

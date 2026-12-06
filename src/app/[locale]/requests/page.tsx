@@ -132,10 +132,16 @@ function RequestsContent() {
   const handleSave = async (request: ResidentRequest) => {
     setBusyId(request.id);
     const previousStatus = request.status;
-    const ok = await updateStatus(request.id, draftStatus, draftNote);
+    const result = await updateStatus(request.id, draftStatus, draftNote);
     setBusyId(null);
-    if (!ok) {
-      setFlash({ message: t("detail.saveFailed"), tone: "warning" });
+    if (!result.ok) {
+      setFlash({
+        message:
+          result.code === "bookingConflict"
+            ? t("detail.bookingConflict")
+            : t("detail.saveFailed"),
+        tone: "warning",
+      });
       return;
     }
 
