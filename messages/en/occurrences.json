@@ -120,7 +120,15 @@
     "editOccurrence": "Edit occurrence",
     "viewProperty": "View property",
     "viewOwner": "View owner",
-    "allOccurrences": "All occurrences"
+    "allOccurrences": "All occurrences",
+    "statusSaved": "Status updated.",
+    "statusSavedNotified": "Status updated. Reporter notified via outbox.",
+    "statusNotifyFailed": "Status updated, but the outbox notification could not be queued."
+  },
+  "email": {
+    "subject": "Occurrence update — {status}: {title}",
+    "body": "Dear {name},\n\nYour occurrence \"{title}\" at {property} (unit {unit}) is now {status}.\n\nThank you.",
+    "noUnit": "n/a"
   },
   "modal": {
     "addTitle": "Add New Occurrence",

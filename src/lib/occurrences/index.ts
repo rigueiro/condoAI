@@ -10,6 +10,9 @@ export {
   canTransitionOccurrence,
   nextOccurrenceStatuses,
 } from "./status";
+export { shouldNotifyOccurrenceStatusChange } from "./presentation";
+export { deliverOccurrenceStatusUpdate } from "./send";
+export { useOccurrenceUpdateCopy } from "./use-occurrence-update-copy";
 export {
   buildOccurrenceAttentionItems,
   isOpenOccurrenceStatus,

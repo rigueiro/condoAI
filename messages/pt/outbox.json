@@ -28,7 +28,8 @@
     "compliance-digest": "Resumo de conformidade",
     "assembly-summons": "Convocatória de assembleia",
     "owner-mailing": "Comunicação a condóminos",
-    "request-status-update": "Actualização de pedido"
+    "request-status-update": "Actualização de pedido",
+    "occurrence-status-update": "Actualização de ocorrência"
   },
   "channels": {
     "email": "Email",

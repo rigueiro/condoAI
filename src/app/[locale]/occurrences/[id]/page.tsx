@@ -7,7 +7,10 @@ import { Link } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth";
 import {
   applyOccurrenceStatus,
+  deliverOccurrenceStatusUpdate,
   nextOccurrenceStatuses,
+  shouldNotifyOccurrenceStatusChange,
+  useOccurrenceUpdateCopy,
   useOccurrences,
 } from "@/lib/occurrences";
 import { useResolveVendorLabel } from "@/lib/operations";
@@ -15,6 +18,7 @@ import Header from "@/components/ui/header";
 import Breadcrumb from "@/components/ui/breadcrumb";
 import Icon from "@/components/icon";
 import Select from "@/components/ui/select";
+import Toast, { type ToastTone } from "@/components/ui/toast";
 import { usePortfolio } from "@/lib/portfolio";
 import NewOccurrenceModal from "../components/new-occurrence-modal";
 import {
@@ -51,6 +55,7 @@ function OccurrenceDetailPage() {
   const { portfolio } = usePortfolio();
   const { condominiums, owners, units } = portfolio;
   const { occurrences, isReady, upsertOccurrence } = useOccurrences();
+  const occurrenceCopy = useOccurrenceUpdateCopy();
   const resolveVendorLabel = useResolveVendorLabel();
   const params = useParams();
   const id = typeof params.id === "string" ? params.id : params.id?.[0];
@@ -61,6 +66,9 @@ function OccurrenceDetailPage() {
   );
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [newComment, setNewComment] = useState("");
+  const [flash, setFlash] = useState<{ message: string; tone: ToastTone } | null>(
+    null,
+  );
 
   const row = useMemo(
     () =>
@@ -111,14 +119,50 @@ function OccurrenceDetailPage() {
 
   const handleStateChange = (status: string) => {
     if (!occurrence) return;
+    const nextStatus = status as Occurrence["status"];
+    const previousStatus = occurrence.status;
     try {
-      upsertOccurrence(
-        applyOccurrenceStatus(
-          occurrence,
-          status as Occurrence["status"],
-          user?.name ?? t("you"),
-        ),
+      const updated = applyOccurrenceStatus(
+        occurrence,
+        nextStatus,
+        user?.name ?? t("you"),
       );
+      if (updated === occurrence) return;
+      upsertOccurrence(updated);
+
+      const owner = occurrence.ownerId
+        ? owners.find((item) => item.id === occurrence.ownerId)
+        : undefined;
+      const recipientEmail = owner?.contacts.email?.trim() ?? "";
+      const shouldNotify =
+        Boolean(user?.email) &&
+        Boolean(recipientEmail) &&
+        shouldNotifyOccurrenceStatusChange(previousStatus, nextStatus);
+
+      if (!shouldNotify) {
+        setFlash({ message: t("statusSaved"), tone: "success" });
+        return;
+      }
+
+      const propertyName =
+        condominiums.find((c) => c.id === occurrence.condominiumId)?.name ??
+        occurrence.condominiumId;
+      const copy = occurrenceCopy.forUpdate(
+        updated,
+        nextStatus,
+        owner?.fullName ?? row?.ownerName ?? t("none"),
+        propertyName,
+      );
+      const notified = deliverOccurrenceStatusUpdate(
+        user!.email,
+        updated,
+        recipientEmail,
+        copy,
+      );
+      setFlash({
+        message: notified ? t("statusSavedNotified") : t("statusNotifyFailed"),
+        tone: notified ? "success" : "warning",
+      });
     } catch {
       /* invalid transition ignored */
     }
@@ -456,6 +500,14 @@ function OccurrenceDetailPage() {
             upsertOccurrence(updated);
             setIsEditModalOpen(false);
           }}
+        />
+      )}
+
+      {flash && (
+        <Toast
+          message={flash.message}
+          tone={flash.tone}
+          onDismiss={() => setFlash(null)}
         />
       )}
     </div>

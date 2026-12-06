@@ -8,6 +8,7 @@ export const DELIVERY_KINDS: DeliveryKind[] = [
   "assembly-summons",
   "owner-mailing",
   "request-status-update",
+  "occurrence-status-update",
 ];
 
 /** Best-effort deep link from kind + relatedIds stored on the outbox row. */
@@ -32,6 +33,8 @@ export function relatedHrefForMessage(
       return "/announcements";
     case "request-status-update":
       return "/requests?open=1";
+    case "occurrence-status-update":
+      return `/occurrences/${id}`;
     case "payment-reminder":
     case "payment-escalation":
       return `/owners-management/${id}`;

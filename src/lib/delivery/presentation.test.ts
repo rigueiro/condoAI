@@ -28,6 +28,15 @@ describe("relatedHrefForMessage", () => {
       }),
     ).toBe("/requests?open=1");
   });
+
+  it("links occurrence status updates to the detail page", () => {
+    expect(
+      relatedHrefForMessage({
+        kind: "occurrence-status-update",
+        relatedIds: ["occ-1", "condo-1"],
+      }),
+    ).toBe("/occurrences/occ-1");
+  });
 });
 
 describe("messageMatchesSearch", () => {

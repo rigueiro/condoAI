@@ -28,7 +28,8 @@
     "compliance-digest": "Compliance digest",
     "assembly-summons": "Assembly summons",
     "owner-mailing": "Owner mailing",
-    "request-status-update": "Request status update"
+    "request-status-update": "Request status update",
+    "occurrence-status-update": "Occurrence status update"
   },
   "channels": {
     "email": "Email",

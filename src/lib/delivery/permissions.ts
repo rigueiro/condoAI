@@ -14,6 +14,8 @@ export function writeActionForDeliveryKind(
       return "writeCompliance";
     case "request-status-update":
       return "writeRequests";
+    case "occurrence-status-update":
+      return "writeOccurrences";
     case "payment-reminder":
     case "payment-escalation":
     case "collections-digest":

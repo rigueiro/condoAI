@@ -120,7 +120,15 @@
     "editOccurrence": "Editar ocorrência",
     "viewProperty": "Ver condomínio",
     "viewOwner": "Ver proprietário",
-    "allOccurrences": "Todas as ocorrências"
+    "allOccurrences": "Todas as ocorrências",
+    "statusSaved": "Estado actualizado.",
+    "statusSavedNotified": "Estado actualizado. Reportante notificado pela caixa de saída.",
+    "statusNotifyFailed": "Estado actualizado, mas não foi possível enfileirar a notificação na caixa de saída."
+  },
+  "email": {
+    "subject": "Actualização da ocorrência — {status}: {title}",
+    "body": "Caro(a) {name},\n\nA sua ocorrência «{title}» em {property} (fração {unit}) está agora {status}.\n\nObrigado.",
+    "noUnit": "n/d"
   },
   "modal": {
     "addTitle": "Adicionar Ocorrência",
