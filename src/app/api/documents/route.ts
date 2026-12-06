@@ -91,6 +91,13 @@ export const PATCH = apiRoute(async function PATCH(request: Request) {
       ) {
         throw new Error("forbidden");
       }
+      if (
+        body.source === "assemblies" &&
+        body.kind === "assembly-minutes" &&
+        !ctx.can("writeAssemblies")
+      ) {
+        throw new Error("forbidden");
+      }
       const visibility: DocumentVisibility | undefined =
         body.visibility && isDocumentVisibility(body.visibility)
           ? body.visibility

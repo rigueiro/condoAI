@@ -14,6 +14,7 @@ import {
   resendAssemblySummons,
   sendAssemblySummons,
 } from "@/lib/server/assemblies";
+import { syncAssemblyMinutesDocument } from "@/lib/server/documents";
 import { syncWorksFromAssembly } from "@/lib/server/works";
 import { resolveSummonsSigner } from "@/lib/server/board";
 import { requireManagerAccess } from "@/lib/server/manager-access";
@@ -61,10 +62,17 @@ export const PATCH = apiRoute(async function PATCH(request: Request) {
     };
 
     switch (body.action) {
-      case "upsert":
-        return body.assembly?.id && body.assembly.condominiumId
-          ? jsonOk({ state: putAssembly(workspaceEmail, body.assembly) })
-          : jsonError("badRequest");
+      case "upsert": {
+        if (!body.assembly?.id || !body.assembly.condominiumId) {
+          return jsonError("badRequest");
+        }
+        const state = putAssembly(workspaceEmail, body.assembly);
+        const assembly = state.assemblies.find(
+          (row) => row.id === body.assembly!.id,
+        );
+        if (assembly) syncAssemblyMinutesDocument(workspaceEmail, assembly);
+        return jsonOk({ state });
+      }
       case "remove":
         return body.id
           ? jsonOk({ state: deleteAssembly(workspaceEmail, body.id) })
@@ -155,7 +163,10 @@ export const PATCH = apiRoute(async function PATCH(request: Request) {
         if (!body.id) return jsonError("badRequest");
         const state = closeAssembly(workspaceEmail, body.id);
         const closed = state.assemblies.find((row) => row.id === body.id);
-        if (closed) syncWorksFromAssembly(workspaceEmail, closed);
+        if (closed) {
+          syncWorksFromAssembly(workspaceEmail, closed);
+          syncAssemblyMinutesDocument(workspaceEmail, closed);
+        }
         return jsonOk({ state });
       }
       default:

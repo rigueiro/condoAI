@@ -16,8 +16,9 @@ import {
   type UpsertStoredDocumentInput,
 } from "@/lib/documents/types";
 import type { PortalDocument, PortalDocumentKind } from "@/lib/memberships/types";
+import type { Assembly } from "@/lib/assemblies/types";
 import type { Certificate, Expense, MaintenanceContract } from "@/types";
-import { getAssemblies } from "./assemblies";
+import { getAssemblies, patchAssemblyMinutesFile } from "./assemblies";
 import { getCompliance, putCertificate } from "./compliance";
 import { getFinance, putExpense } from "./finance";
 import { getOperations, putContract } from "./operations";
@@ -139,8 +140,23 @@ export function upsertDocument(
     if (!expense) throw new Error("notFound");
     putExpense(email, { ...expense, invoice: input.file });
   }
+  if (
+    input.source === "assemblies" &&
+    input.kind === "assembly-minutes" &&
+    input.sourceId &&
+    input.file
+  ) {
+    const assembly = getAssemblies(email).assemblies.find(
+      (row) => row.id === input.sourceId,
+    );
+    if (!assembly) throw new Error("notFound");
+    patchAssemblyMinutesFile(email, assembly.id, input.file);
+  }
   return mutateDocuments(email, (current) =>
-    upsertStoredDocument(current, input),
+    upsertStoredDocument(current, {
+      ...input,
+      textOnly: input.file ? false : input.textOnly,
+    }),
   );
 }
 
@@ -216,6 +232,33 @@ export function syncFinanceExpenseDocument(
       source: "finance",
       sourceId: expense.id,
       visibility: "manager",
+    }),
+  );
+}
+
+/**
+ * Dual-write assembly minutes into the documents catalogue when the
+ * assembly record changes (file and/or narrative).
+ */
+export function syncAssemblyMinutesDocument(
+  email: string,
+  assembly: Assembly,
+): void {
+  const hasFile = Boolean(assembly.minutes.file?.trim());
+  const hasText = Boolean(assembly.minutes.text?.trim());
+  if (!hasFile && !hasText) return;
+  mutateDocuments(email, (current) =>
+    upsertStoredDocument(current, {
+      condominiumId: assembly.condominiumId,
+      kind: "assembly-minutes",
+      title: assembly.title,
+      subtitle: assembly.type,
+      date: String(assembly.scheduledDate).slice(0, 10),
+      file: assembly.minutes.file,
+      textOnly: !hasFile && hasText,
+      source: "assemblies",
+      sourceId: assembly.id,
+      visibility: "portal",
     }),
   );
 }

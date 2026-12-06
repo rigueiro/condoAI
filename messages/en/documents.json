@@ -53,7 +53,7 @@
   },
   "attach": {
     "title": "Attach file to archive",
-    "hint": "Saves the file in the document catalogue for this building. Certificate, maintenance-contract, and invoice attaches also update Compliance / Operations / Finance; other source modules keep their own upload fields until dual-write is extended.",
+    "hint": "Saves the file in the document catalogue for this building. Certificate, maintenance-contract, invoice, and assembly-minutes attaches also update the source record (Compliance / Operations / Finance / Assemblies).",
     "validation": "Choose a file to attach.",
     "failed": "Could not attach the file."
   },

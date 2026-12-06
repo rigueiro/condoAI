@@ -93,6 +93,28 @@ function condoContext(email: string, condominiumId: string) {
 }
 
 /**
+ * Attach or replace the signed minutes PDF without reopening the assembly.
+ * Used by document-archive dual-write (including after close).
+ */
+export function patchAssemblyMinutesFile(
+  email: string,
+  id: string,
+  file: string,
+): AssembliesState {
+  if (!id || !file.trim()) throw new Error("badRequest");
+  return mutate(email, (current) => {
+    const assembly = requireAssembly(current, id);
+    return upsertAssembly(current, {
+      ...assembly,
+      minutes: {
+        ...assembly.minutes,
+        file,
+      },
+    });
+  });
+}
+
+/**
  * Status-locked upsert:
  * - draft: schedule + agenda only
  * - in_session: attendance / votes / minutes (votes need quorum)

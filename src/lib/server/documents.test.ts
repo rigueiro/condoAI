@@ -1,14 +1,18 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { emptyAssembly } from "@/lib/assemblies/storage";
+import { EMPTY_ASSEMBLIES } from "@/lib/assemblies/types";
 import { EMPTY_COMPLIANCE } from "@/lib/compliance/types";
 import { EMPTY_FINANCE } from "@/lib/finance/types";
 import { EMPTY_OPERATIONS } from "@/lib/operations/types";
 import { EMPTY_PORTFOLIO } from "@/lib/portfolio/types";
+import { getAssemblies } from "./assemblies";
 import {
   getCompliance,
   putCertificate,
 } from "./compliance";
 import {
   listManagerDocuments,
+  syncAssemblyMinutesDocument,
   syncComplianceCertificateDocument,
   syncFinanceExpenseDocument,
   syncOperationsContractDocument,
@@ -101,6 +105,24 @@ function seedWorkspace() {
         supplier: "ElevaLda",
         invoice: null,
       },
+    ],
+  };
+  store.assemblies[EMAIL] = {
+    ...EMPTY_ASSEMBLIES,
+    assemblies: [
+      emptyAssembly({
+        id: "asm-1",
+        condominiumId: "condo-1",
+        type: "ordinary",
+        title: "Assembleia ordinária 2026",
+        status: "closed",
+        scheduledDate: "2026-02-10",
+        minutes: {
+          text: "Acta provisória",
+          file: null,
+          recordedAt: "2026-02-10",
+        },
+      }),
     ],
   };
   writeStore(store);
@@ -249,6 +271,56 @@ describe("invoice document dual-write", () => {
 
     const archived = listManagerDocuments(EMAIL).find(
       (doc) => doc.source === "finance" && doc.sourceId === "exp-1",
+    );
+    expect(archived?.file).toBe("data:application/pdf;base64,Yg==");
+  });
+});
+
+describe("assembly minutes document dual-write", () => {
+  beforeEach(() => {
+    seedWorkspace();
+  });
+
+  it("writes the minutes file on a closed assembly when attaching from the archive", () => {
+    upsertDocument(EMAIL, {
+      condominiumId: "condo-1",
+      kind: "assembly-minutes",
+      title: "Assembleia ordinária 2026",
+      subtitle: "ordinary",
+      date: "2026-02-10",
+      file: "data:application/pdf;base64,YQ==",
+      source: "assemblies",
+      sourceId: "asm-1",
+      visibility: "portal",
+    });
+
+    const assembly = getAssemblies(EMAIL).assemblies.find(
+      (row) => row.id === "asm-1",
+    );
+    expect(assembly?.minutes.file).toBe("data:application/pdf;base64,YQ==");
+
+    const archived = listManagerDocuments(EMAIL).find(
+      (doc) => doc.source === "assemblies" && doc.sourceId === "asm-1",
+    );
+    expect(archived?.file).toBe("data:application/pdf;base64,YQ==");
+    expect(archived?.textOnly).toBe(false);
+  });
+
+  it("syncs catalogue when minutes are recorded", () => {
+    const assembly = getAssemblies(EMAIL).assemblies.find(
+      (row) => row.id === "asm-1",
+    )!;
+    const withFile = {
+      ...assembly,
+      minutes: {
+        ...assembly.minutes,
+        file: "data:application/pdf;base64,Yg==",
+      },
+    };
+    syncAssemblyMinutesDocument(EMAIL, withFile);
+
+    const archived = listManagerDocuments(EMAIL).find(
+      (doc) => doc.source === "assemblies" && doc.sourceId === "asm-1",
     );
     expect(archived?.file).toBe("data:application/pdf;base64,Yg==");
   });
