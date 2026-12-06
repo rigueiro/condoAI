@@ -195,6 +195,7 @@ function PaymentHistoryTable({
       Check: "FileText",
       Cash: "Coins",
       Online: "Globe",
+      "Online Payment": "Globe",
     };
     return methodIcons[method] || "CreditCard";
   };

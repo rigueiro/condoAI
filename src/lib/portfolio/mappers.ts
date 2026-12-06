@@ -100,7 +100,10 @@ export type CollectionSummaryData = {
 };
 
 function feeRange(min: number, max: number): string {
-  return `€${Math.round(min)} - €${Math.round(max)}`;
+  // Seeded portfolios are EUR; keep a stable euro range for condo cards.
+  const low = Math.round(min);
+  const high = Math.round(max);
+  return `€${low} - €${high}`;
 }
 
 /** Known area codes are translated by the caller (`propertiesManagement.modal.commonAreasList`); custom ones pass through. */

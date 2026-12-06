@@ -97,7 +97,9 @@
     "thisMonth": "Este mês",
     "paymentsCount": "{count} pagamentos",
     "tooltipAmount": "Valor",
-    "tooltipPayments": "Pagamentos"
+    "tooltipPayments": "Pagamentos",
+    "emptyMethods": "Ainda não há recibos registados.",
+    "emptyStatus": "Ainda não há quotas emitidas."
   },
   "paymentFilters": {
     "searchPlaceholder": "Pesquisar por proprietário, condomínio ou fração...",

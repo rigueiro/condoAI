@@ -97,6 +97,7 @@ function PaymentTrackingContent() {
   const {
     payments: paymentHistory,
     quotas,
+    receipts,
     overdueItems,
     remindedIds,
     contactAttempts,
@@ -705,10 +706,7 @@ function PaymentTrackingContent() {
             </div>
 
             <div className="xl:col-span-4">
-              <CollectionAnalytics
-                collectionData={collectionData}
-                paymentHistory={filteredPayments}
-              />
+              <CollectionAnalytics quotas={quotas} receipts={receipts} />
             </div>
           </div>
         </div>

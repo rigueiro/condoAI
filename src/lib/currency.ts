@@ -1,8 +1,13 @@
+/**
+ * CondoAI amounts are always euros (Portuguese condominium money).
+ * The UI locale only changes number formatting, never the currency code.
+ */
 export function getCurrencyConfig(locale: string) {
-  if (locale === "pt") {
-    return { numberLocale: "pt-PT", currency: "EUR" as const, symbol: "€" };
-  }
-  return { numberLocale: "en-US", currency: "USD" as const, symbol: "$" };
+  return {
+    numberLocale: locale === "pt" ? "pt-PT" : "en-US",
+    currency: "EUR" as const,
+    symbol: "€",
+  };
 }
 
 export function formatCurrency(
@@ -20,22 +25,18 @@ export function formatCurrency(
   }).format(amount);
 }
 
-export function getCurrencySymbol(locale: string) {
-  return getCurrencyConfig(locale).symbol;
+export function getCurrencySymbol(_locale: string) {
+  return "€";
 }
 
-/** Converts mock strings like "$450 - $750" to locale currency when on pt */
+/** Converts mock strings like "$450 - $750" to euro amounts for either locale. */
 export function formatPriceString(text: string, locale: string) {
-  if (!text.includes("$")) {
+  if (!text.includes("$") && !text.includes("€")) {
     return text;
   }
 
-  if (locale !== "pt") {
-    return text;
-  }
-
-  return text.replace(/\$([\d,]+)/g, (_, numStr) => {
-    const amount = Number(numStr.replace(/,/g, ""));
+  return text.replace(/[€$]([\d,]+(?:\.\d+)?)/g, (_, numStr) => {
+    const amount = Number(String(numStr).replace(/,/g, ""));
     return formatCurrency(amount, locale);
   });
 }

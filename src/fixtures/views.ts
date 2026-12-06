@@ -84,7 +84,7 @@ export function toPaymentView(
     propertyId: display?.condominiumId,
     unit: display?.unitLabel ?? "",
     amount: quota.amount,
-    paymentMethod: "Transferência bancária",
+    paymentMethod: "Bank Transfer",
     status: QUOTA_TO_PAYMENT_STATUS[quota.status],
     receiptNumber: `RCP-${quota.monthYear.replace("-", "")}-${quota.id.toUpperCase()}`,
     timestamp: `${date}T10:30:00Z`,

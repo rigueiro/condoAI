@@ -97,7 +97,9 @@
     "thisMonth": "This Month",
     "paymentsCount": "{count} payments",
     "tooltipAmount": "Amount",
-    "tooltipPayments": "Payments"
+    "tooltipPayments": "Payments",
+    "emptyMethods": "No receipts recorded yet.",
+    "emptyStatus": "No quotas issued yet."
   },
   "paymentFilters": {
     "searchPlaceholder": "Search by owner, property, or unit...",

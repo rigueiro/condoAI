@@ -122,7 +122,7 @@ function PreferencesSection() {
             </p>
           </div>
           <span className="text-sm text-text-secondary sm:min-w-[180px] sm:text-right">
-            {locale === "pt" ? "EUR (€)" : "USD ($)"}
+            EUR (€)
           </span>
         </div>
       )}
