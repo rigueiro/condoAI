@@ -27,5 +27,8 @@ describe("writeActionForDeliveryKind", () => {
     expect(writeActionForDeliveryKind("occurrence-status-update")).toBe(
       "writeOccurrences",
     );
+    expect(writeActionForDeliveryKind("occurrence-comment")).toBe(
+      "writeOccurrences",
+    );
   });
 });

@@ -37,6 +37,15 @@ describe("relatedHrefForMessage", () => {
       }),
     ).toBe("/occurrences/occ-1");
   });
+
+  it("links occurrence comments to the detail page", () => {
+    expect(
+      relatedHrefForMessage({
+        kind: "occurrence-comment",
+        relatedIds: ["occ-1", "condo-1"],
+      }),
+    ).toBe("/occurrences/occ-1");
+  });
 });
 
 describe("messageMatchesSearch", () => {

@@ -29,7 +29,8 @@
     "assembly-summons": "Convocatória de assembleia",
     "owner-mailing": "Comunicação a condóminos",
     "request-status-update": "Actualização de pedido",
-    "occurrence-status-update": "Actualização de ocorrência"
+    "occurrence-status-update": "Actualização de ocorrência",
+    "occurrence-comment": "Comentário de ocorrência"
   },
   "channels": {
     "email": "Email",

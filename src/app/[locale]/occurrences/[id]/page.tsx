@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth";
 import {
   applyOccurrenceStatus,
+  deliverOccurrenceComment,
   deliverOccurrenceStatusUpdate,
   nextOccurrenceStatuses,
   shouldNotifyOccurrenceStatusChange,
@@ -204,17 +205,49 @@ function OccurrenceDetailPage() {
   const handleAddComment = () => {
     const message = newComment.trim();
     if (!message) return;
+    const author = user?.name ?? t("you");
     const comment: OccurrenceComment = {
       id: crypto.randomUUID(),
-      author: user?.name ?? t("you"),
+      author,
       message,
       createdAt: formatOccurrenceDate(new Date()),
     };
-    upsertOccurrence({
+    const updated = {
       ...occurrence,
       comments: [...occurrence.comments, comment],
-    });
+    };
+    upsertOccurrence(updated);
     setNewComment("");
+
+    const owner = occurrence.ownerId
+      ? owners.find((item) => item.id === occurrence.ownerId)
+      : undefined;
+    const recipientEmail = owner?.contacts.email?.trim() ?? "";
+    if (!user?.email || !recipientEmail) {
+      setFlash({ message: t("commentSaved"), tone: "success" });
+      return;
+    }
+
+    const propertyName =
+      condominiums.find((c) => c.id === occurrence.condominiumId)?.name ??
+      occurrence.condominiumId;
+    const copy = occurrenceCopy.forComment(
+      updated,
+      owner?.fullName ?? row.ownerName ?? t("none"),
+      propertyName,
+      author,
+      message,
+    );
+    const notified = deliverOccurrenceComment(
+      user.email,
+      updated,
+      recipientEmail,
+      copy,
+    );
+    setFlash({
+      message: notified ? t("commentSavedNotified") : t("commentNotifyFailed"),
+      tone: notified ? "success" : "warning",
+    });
   };
 
   return (

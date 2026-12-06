@@ -123,11 +123,16 @@
     "allOccurrences": "Todas as ocorrências",
     "statusSaved": "Estado actualizado.",
     "statusSavedNotified": "Estado actualizado. Reportante notificado pela caixa de saída.",
-    "statusNotifyFailed": "Estado actualizado, mas não foi possível enfileirar a notificação na caixa de saída."
+    "statusNotifyFailed": "Estado actualizado, mas não foi possível enfileirar a notificação na caixa de saída.",
+    "commentSaved": "Comentário publicado.",
+    "commentSavedNotified": "Comentário publicado. Reportante notificado pela caixa de saída.",
+    "commentNotifyFailed": "Comentário publicado, mas não foi possível enfileirar a notificação na caixa de saída."
   },
   "email": {
     "subject": "Actualização da ocorrência — {status}: {title}",
     "body": "Caro(a) {name},\n\nA sua ocorrência «{title}» em {property} (fração {unit}) está agora {status}.\n\nObrigado.",
+    "commentSubject": "Nova actualização na sua ocorrência: {title}",
+    "commentBody": "Caro(a) {name},\n\n{author} deixou uma actualização na sua ocorrência «{title}» em {property} (fração {unit}):\n\n{comment}\n\nObrigado.",
     "noUnit": "n/d"
   },
   "modal": {

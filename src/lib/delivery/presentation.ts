@@ -9,6 +9,7 @@ export const DELIVERY_KINDS: DeliveryKind[] = [
   "owner-mailing",
   "request-status-update",
   "occurrence-status-update",
+  "occurrence-comment",
 ];
 
 /** Best-effort deep link from kind + relatedIds stored on the outbox row. */
@@ -34,6 +35,7 @@ export function relatedHrefForMessage(
     case "request-status-update":
       return `/requests?expand=${encodeURIComponent(id)}`;
     case "occurrence-status-update":
+    case "occurrence-comment":
       return `/occurrences/${id}`;
     case "payment-reminder":
     case "payment-escalation":

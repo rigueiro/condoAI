@@ -123,11 +123,16 @@
     "allOccurrences": "All occurrences",
     "statusSaved": "Status updated.",
     "statusSavedNotified": "Status updated. Reporter notified via outbox.",
-    "statusNotifyFailed": "Status updated, but the outbox notification could not be queued."
+    "statusNotifyFailed": "Status updated, but the outbox notification could not be queued.",
+    "commentSaved": "Comment posted.",
+    "commentSavedNotified": "Comment posted. Reporter notified via outbox.",
+    "commentNotifyFailed": "Comment posted, but the outbox notification could not be queued."
   },
   "email": {
     "subject": "Occurrence update — {status}: {title}",
     "body": "Dear {name},\n\nYour occurrence \"{title}\" at {property} (unit {unit}) is now {status}.\n\nThank you.",
+    "commentSubject": "New update on your occurrence: {title}",
+    "commentBody": "Dear {name},\n\n{author} left an update on your occurrence \"{title}\" at {property} (unit {unit}):\n\n{comment}\n\nThank you.",
     "noUnit": "n/a"
   },
   "modal": {

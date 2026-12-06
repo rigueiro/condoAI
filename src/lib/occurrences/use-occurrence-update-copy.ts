@@ -28,5 +28,24 @@ export function useOccurrenceUpdateCopy() {
         }),
       };
     },
+    forComment: (
+      occurrence: Occurrence,
+      ownerName: string,
+      propertyName: string,
+      author: string,
+      comment: string,
+    ) => ({
+      subject: t("email.commentSubject", {
+        title: occurrence.title,
+      }),
+      body: t("email.commentBody", {
+        name: ownerName,
+        title: occurrence.title,
+        property: propertyName,
+        unit: occurrence.unit?.trim() || t("email.noUnit"),
+        author,
+        comment,
+      }),
+    }),
   };
 }
