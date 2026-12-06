@@ -57,7 +57,7 @@
   },
   "email": {
     "subject": "Actualização do pedido — {status}: {title}",
-    "body": "Caro(a) {name},\n\nO seu pedido «{title}» em {property} (fração {unit}) está agora {status}.\n\nNota do administrador:\n{response}\n\nObrigado.",
+    "body": "Caro(a) {name},\n\nO seu pedido «{title}» em {property} (fração {unit}) está agora {status}.\n\nNota do administrador:\n{response}\n\nVer no portal do condómino: {link}\n\nObrigado.",
     "noUnit": "n/d",
     "noResponse": "(sem nota adicional)"
   },

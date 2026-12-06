@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { portalRelatedHrefForMessage } from "@/lib/delivery";
 import type { Occurrence, OccurrenceStatus } from "@/types";
 
 export function useOccurrenceUpdateCopy() {
@@ -14,6 +15,11 @@ export function useOccurrenceUpdateCopy() {
       propertyName: string,
     ) => {
       const statusLabel = t(`states.${status}`);
+      const link =
+        portalRelatedHrefForMessage({
+          kind: "occurrence-status-update",
+          relatedIds: [occurrence.id, occurrence.condominiumId],
+        }) ?? "";
       return {
         subject: t("email.subject", {
           status: statusLabel,
@@ -25,6 +31,7 @@ export function useOccurrenceUpdateCopy() {
           status: statusLabel,
           property: propertyName,
           unit: occurrence.unit?.trim() || t("email.noUnit"),
+          link,
         }),
       };
     },
@@ -34,18 +41,26 @@ export function useOccurrenceUpdateCopy() {
       propertyName: string,
       author: string,
       comment: string,
-    ) => ({
-      subject: t("email.commentSubject", {
-        title: occurrence.title,
-      }),
-      body: t("email.commentBody", {
-        name: ownerName,
-        title: occurrence.title,
-        property: propertyName,
-        unit: occurrence.unit?.trim() || t("email.noUnit"),
-        author,
-        comment,
-      }),
-    }),
+    ) => {
+      const link =
+        portalRelatedHrefForMessage({
+          kind: "occurrence-comment",
+          relatedIds: [occurrence.id, occurrence.condominiumId],
+        }) ?? "";
+      return {
+        subject: t("email.commentSubject", {
+          title: occurrence.title,
+        }),
+        body: t("email.commentBody", {
+          name: ownerName,
+          title: occurrence.title,
+          property: propertyName,
+          unit: occurrence.unit?.trim() || t("email.noUnit"),
+          author,
+          comment,
+          link,
+        }),
+      };
+    },
   };
 }

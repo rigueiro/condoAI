@@ -9,5 +9,6 @@ export { writeActionForDeliveryKind } from "./permissions";
 export {
   DELIVERY_KINDS,
   messageMatchesSearch,
+  portalRelatedHrefForMessage,
   relatedHrefForMessage,
 } from "./presentation";

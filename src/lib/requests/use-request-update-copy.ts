@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { portalRelatedHrefForMessage } from "@/lib/delivery";
 import type { ResidentRequest, ResidentRequestStatus } from "./types";
 import { requestDisplayTitle } from "./presentation";
 
@@ -21,6 +22,11 @@ export function useRequestUpdateCopy() {
       );
       const statusLabel = t(`statuses.${status}`);
       const note = responseNote.trim();
+      const link =
+        portalRelatedHrefForMessage({
+          kind: "request-status-update",
+          relatedIds: [request.id, request.condominiumId],
+        }) ?? "";
       return {
         subject: t("email.subject", {
           status: statusLabel,
@@ -33,6 +39,7 @@ export function useRequestUpdateCopy() {
           property: propertyName,
           unit: request.unit?.trim() || t("email.noUnit"),
           response: note || t("email.noResponse"),
+          link,
         }),
       };
     },

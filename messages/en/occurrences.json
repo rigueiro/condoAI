@@ -142,9 +142,9 @@
   },
   "email": {
     "subject": "Occurrence update — {status}: {title}",
-    "body": "Dear {name},\n\nYour occurrence \"{title}\" at {property} (unit {unit}) is now {status}.\n\nThank you.",
+    "body": "Dear {name},\n\nYour occurrence \"{title}\" at {property} (unit {unit}) is now {status}.\n\nView in the resident portal: {link}\n\nThank you.",
     "commentSubject": "New update on your occurrence: {title}",
-    "commentBody": "Dear {name},\n\n{author} left an update on your occurrence \"{title}\" at {property} (unit {unit}):\n\n{comment}\n\nThank you.",
+    "commentBody": "Dear {name},\n\n{author} left an update on your occurrence \"{title}\" at {property} (unit {unit}):\n\n{comment}\n\nView in the resident portal: {link}\n\nThank you.",
     "noUnit": "n/a"
   },
   "modal": {

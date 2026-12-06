@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { messageMatchesSearch, relatedHrefForMessage } from "./presentation";
+import {
+  messageMatchesSearch,
+  portalRelatedHrefForMessage,
+  relatedHrefForMessage,
+} from "./presentation";
 
 describe("relatedHrefForMessage", () => {
   it("links assembly summons to the assembly detail", () => {
@@ -45,6 +49,47 @@ describe("relatedHrefForMessage", () => {
         relatedIds: ["occ-1", "condo-1"],
       }),
     ).toBe("/occurrences/occ-1");
+  });
+});
+
+describe("portalRelatedHrefForMessage", () => {
+  it("links request status updates to the portal row", () => {
+    expect(
+      portalRelatedHrefForMessage({
+        kind: "request-status-update",
+        relatedIds: ["req-1", "condo-1"],
+      }),
+    ).toBe("/portal/requests?condo=condo-1&expand=req-1");
+  });
+
+  it("links occurrence status and comments to the portal row", () => {
+    expect(
+      portalRelatedHrefForMessage({
+        kind: "occurrence-status-update",
+        relatedIds: ["occ-1", "condo-1"],
+      }),
+    ).toBe("/portal/occurrences?condo=condo-1&expand=occ-1");
+    expect(
+      portalRelatedHrefForMessage({
+        kind: "occurrence-comment",
+        relatedIds: ["occ-1", "condo-1"],
+      }),
+    ).toBe("/portal/occurrences?condo=condo-1&expand=occ-1");
+  });
+
+  it("returns null without condominium id or for other kinds", () => {
+    expect(
+      portalRelatedHrefForMessage({
+        kind: "request-status-update",
+        relatedIds: ["req-1"],
+      }),
+    ).toBeNull();
+    expect(
+      portalRelatedHrefForMessage({
+        kind: "payment-reminder",
+        relatedIds: ["owner-1", "condo-1"],
+      }),
+    ).toBeNull();
   });
 });
 

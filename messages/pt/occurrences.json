@@ -142,9 +142,9 @@
   },
   "email": {
     "subject": "Actualização da ocorrência — {status}: {title}",
-    "body": "Caro(a) {name},\n\nA sua ocorrência «{title}» em {property} (fração {unit}) está agora {status}.\n\nObrigado.",
+    "body": "Caro(a) {name},\n\nA sua ocorrência «{title}» em {property} (fração {unit}) está agora {status}.\n\nVer no portal do condómino: {link}\n\nObrigado.",
     "commentSubject": "Nova actualização na sua ocorrência: {title}",
-    "commentBody": "Caro(a) {name},\n\n{author} deixou uma actualização na sua ocorrência «{title}» em {property} (fração {unit}):\n\n{comment}\n\nObrigado.",
+    "commentBody": "Caro(a) {name},\n\n{author} deixou uma actualização na sua ocorrência «{title}» em {property} (fração {unit}):\n\n{comment}\n\nVer no portal do condómino: {link}\n\nObrigado.",
     "noUnit": "n/d"
   },
   "modal": {

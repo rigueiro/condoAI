@@ -57,7 +57,7 @@
   },
   "email": {
     "subject": "Request update — {status}: {title}",
-    "body": "Dear {name},\n\nYour request \"{title}\" at {property} (unit {unit}) is now {status}.\n\nManager note:\n{response}\n\nThank you.",
+    "body": "Dear {name},\n\nYour request \"{title}\" at {property} (unit {unit}) is now {status}.\n\nManager note:\n{response}\n\nView in the resident portal: {link}\n\nThank you.",
     "noUnit": "n/a",
     "noResponse": "(no additional note)"
   },
