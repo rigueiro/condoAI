@@ -2,9 +2,10 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Building2, Menu, Moon, Sun, X } from "lucide-react";
+import { Menu, Moon, Sun, X } from "lucide-react";
 import LocaleSwitcher from "@/components/locale-switcher";
 import AuthActions from "@/components/landing/auth-actions";
+import BrandMark from "@/components/ui/brand-mark";
 import { useTheme } from "@/lib/theme";
 
 const NAV_LINKS = [
@@ -13,7 +14,7 @@ const NAV_LINKS = [
 ] as const;
 
 const iconBtn =
-  "inline-flex size-11 items-center justify-center rounded-full text-lp-header-fg transition-colors duration-200 hover:bg-lp-header-hover";
+  "inline-flex size-11 items-center justify-center rounded-full text-lp-ink transition-colors duration-200 hover:bg-lp-blue-soft";
 
 function ThemeToggle() {
   const t = useTranslations("home.nav");
@@ -64,18 +65,9 @@ export default function LandingHeader({
       <div className="lp-header mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-3xl px-3 py-2 sm:px-4">
         <a
           href="#top"
-          className="flex items-center gap-2.5 rounded-full py-1 pr-3 pl-1"
+          className="flex items-center rounded-full py-1 pr-3 pl-1 transition-opacity hover:opacity-90"
         >
-          <span className="relative flex size-9 items-center justify-center rounded-xl bg-lp-header-fg/15 text-lp-header-fg ring-1 ring-lp-header-fg/30">
-            <Building2 aria-hidden size={18} />
-            <span
-              aria-hidden
-              className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-lp-cyan ring-2 ring-lp-header-bg"
-            />
-          </span>
-          <span className="font-lp-serif text-xl font-semibold tracking-tight text-lp-header-fg">
-            {t("brand")}
-          </span>
+          <BrandMark label={t("brand")} />
         </a>
 
         <nav
@@ -86,7 +78,7 @@ export default function LandingHeader({
             <a
               key={link.key}
               href={link.href}
-              className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-lp-header-muted transition-colors duration-200 hover:bg-lp-header-hover hover:text-lp-header-fg"
+              className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-lp-muted transition-colors duration-200 hover:bg-lp-blue-soft hover:text-lp-ink"
             >
               {t(`nav.${link.key}`)}
             </a>

@@ -256,15 +256,15 @@ html[data-theme="dark"] {
   --lp-shadow-lg: 0 2px 4px rgba(30, 44, 40, 0.03),
     0 40px 90px -30px rgba(26, 122, 114, 0.24);
 
-  /* Solid header bar: softer brand teal in light mode. */
-  --lp-header-bg: #1a7a72;
-  --lp-header-fg: #ffffff;
-  --lp-header-muted: #f4f9f8;
-  --lp-header-hover: #14665f;
-  --lp-header-ring: #ffffff;
-  --lp-header-btn-bg: #ffffff;
-  --lp-header-btn-fg: #14665f;
-  --lp-header-btn-hover: #f4f9f8;
+  /* Frosted header: light surface so the brand teal tile reads clearly. */
+  --lp-header-bg: rgba(255, 255, 255, 0.82);
+  --lp-header-fg: #1e2c28;
+  --lp-header-muted: #515c57;
+  --lp-header-hover: #e4f1ee;
+  --lp-header-ring: #14665f;
+  --lp-header-btn-bg: #1a7a72;
+  --lp-header-btn-fg: #ffffff;
+  --lp-header-btn-hover: #14665f;
 
   /* Closing panel: deep teal in both modes. */
   --lp-panel-from: #14665f;
@@ -275,13 +275,18 @@ html[data-theme="dark"] {
   --lp-cta-fg: #0f4d48;
   --lp-cta-hover: #f4f9f8;
 
-  /* Re-point shared app tokens so reused controls (e.g. the language
-     select) blend into the landing palette. */
+  /* Re-point shared app tokens so reused controls (e.g. BrandMark, the
+     language select) use the brand teal lockup on the landing palette. */
   --color-surface: var(--lp-surface-solid);
   --color-text-primary: var(--lp-ink);
   --color-text-secondary: var(--lp-muted);
   --color-border-medium: var(--lp-line-strong);
-  --color-primary: var(--lp-ring);
+  --color-primary: var(--lp-btn-bg);
+  --color-primary-50: var(--lp-bg-alt);
+  --color-primary-100: var(--lp-blue-soft);
+  --color-primary-500: var(--lp-blue);
+  --color-primary-700: var(--lp-blue-text);
+  --color-accent-500: var(--lp-cyan);
 }
 
 [data-theme="dark"] .landing-page {
@@ -309,7 +314,7 @@ html[data-theme="dark"] {
     0 40px 90px -30px rgba(0, 0, 0, 0.8);
   --lp-panel-from: #115e59;
   --lp-panel-to: #042f2e;
-  --lp-header-bg: #1e293b;
+  --lp-header-bg: rgba(30, 41, 59, 0.88);
   --lp-header-fg: #f1f5f9;
   --lp-header-muted: #94a3b8;
   --lp-header-hover: rgba(255, 255, 255, 0.08);
@@ -378,11 +383,14 @@ html[data-theme="dark"] {
     border-color: var(--lp-line-strong);
     box-shadow: var(--lp-shadow-lg);
   }
-  /* Opaque header bar (no glass); remaps focus ring for the blue bar. */
+  /* Frosted header so the teal BrandMark tile stays visible. */
   .landing-page .lp-header {
     --lp-ring: var(--lp-header-ring);
     background: var(--lp-header-bg);
+    border: 1px solid var(--lp-line);
     box-shadow: var(--lp-shadow-sm);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
   }
   .landing-page .lp-panel {
     --lp-ring: var(--lp-panel-cyan);
@@ -443,12 +451,14 @@ html[data-theme="dark"] {
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .landing-page .lp-glass {
+  .landing-page .lp-glass,
+  .landing-page .lp-header {
     background: var(--lp-surface-solid);
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .landing-page .lp-glass {
+  .landing-page .lp-glass,
+  .landing-page .lp-header {
     background: var(--lp-surface-solid);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

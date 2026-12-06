@@ -12,14 +12,11 @@ type Variant = "nav" | "menu" | "hero" | "cta" | "footer";
 // All interactive targets are >= 44px tall (WCAG 2.5.8 / touch comfort).
 const btnBase =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold whitespace-nowrap transition-colors duration-200 disabled:cursor-wait disabled:opacity-60";
-const primaryBtn = `${btnBase} bg-lp-btn-bg text-lp-btn-fg shadow-[0_8px_20px_-8px_rgba(37,99,235,0.55)] hover:bg-lp-btn-hover`;
+const primaryBtn = `${btnBase} bg-lp-btn-bg text-lp-btn-fg shadow-[0_8px_20px_-8px_rgba(26,122,114,0.45)] hover:bg-lp-btn-hover`;
 const secondaryBtn = `${btnBase} border border-lp-line-strong bg-lp-surface text-lp-ink backdrop-blur hover:bg-lp-blue-soft`;
 const ghostBtn = `${btnBase} text-lp-ink hover:bg-lp-blue-soft`;
 const ctaPrimaryBtn = `${btnBase} bg-lp-cta-bg text-lp-cta-fg hover:bg-lp-cta-hover`;
 const ctaSecondaryBtn = `${btnBase} border border-lp-cta-bg/40 text-lp-cta-bg hover:bg-lp-cta-bg/10`;
-// Buttons that sit on the solid header bar (blue in light, slate in dark).
-const headerPrimaryBtn = `${btnBase} bg-lp-header-btn-bg text-lp-header-btn-fg hover:bg-lp-header-btn-hover`;
-const headerGhostBtn = `${btnBase} text-lp-header-fg hover:bg-lp-header-hover`;
 const footerLink =
   "inline-flex min-h-11 items-center text-sm font-medium text-lp-muted underline-offset-4 transition-colors hover:text-lp-ink hover:underline";
 
@@ -76,12 +73,12 @@ export default function AuthActions({
   const playground = usePlayground();
 
   if (variant === "nav" || variant === "menu") {
-    // `menu` is the stacked, full-width layout used in the mobile drawer,
-    // which sits on a normal surface; `nav` sits on the solid header bar.
+    // `menu` is the stacked, full-width layout used in the mobile drawer;
+    // `nav` sits on the frosted header with the same brand buttons.
     const stacked = variant === "menu";
     const size = stacked ? "min-h-12 w-full text-base" : "";
-    const primary = stacked ? primaryBtn : headerPrimaryBtn;
-    const login = stacked ? secondaryBtn : headerGhostBtn;
+    const primary = primaryBtn;
+    const login = stacked ? secondaryBtn : ghostBtn;
     const wrap = (children: React.ReactNode) =>
       stacked ? <div className="flex flex-col gap-2">{children}</div> : children;
 

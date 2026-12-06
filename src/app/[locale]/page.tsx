@@ -18,6 +18,7 @@ import {
 import AuthActions from "@/components/landing/auth-actions";
 import LandingHeader from "@/components/landing/landing-header";
 import ProductPreview from "@/components/landing/product-preview";
+import BrandMark from "@/components/ui/brand-mark";
 import { Link } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth";
 
@@ -262,16 +263,11 @@ export default function HomePage() {
         <div
           className={`${SECTION} flex flex-col items-center justify-between gap-6 py-10 text-center md:flex-row md:text-left`}
         >
-          <div className="flex items-center gap-3">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-lp-btn-bg text-lp-btn-fg">
-              <Building2 aria-hidden size={16} />
-            </span>
-            <div>
-              <p className="font-lp-serif text-lg leading-tight font-semibold">
-                {t("brand")}
-              </p>
-              <p className="text-sm text-lp-muted">{t("footer.tagline")}</p>
-            </div>
+          <div className="flex flex-col items-center gap-1 md:items-start">
+            <BrandMark label={t("brand")} />
+            <p className="text-sm text-lp-muted md:pl-12">
+              {t("footer.tagline")}
+            </p>
           </div>
           <div className="flex items-center gap-5">
             <AuthActions variant="footer" showDashboard={showDashboard} />

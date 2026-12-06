@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Building, Building2, LayoutDashboard, Wallet } from "lucide-react";
+import { Building, LayoutDashboard, Wallet } from "lucide-react";
+import BrandMark from "@/components/ui/brand-mark";
 
 const PREVIEW_NAV = [
   { key: "navDashboard", icon: LayoutDashboard, active: true },
@@ -42,13 +43,8 @@ export default function ProductPreview() {
 
           <div className="grid grid-cols-[8.5rem_1fr] sm:grid-cols-[11rem_1fr]">
             <aside className="border-r border-lp-line bg-lp-bg-alt/60 px-3 py-4 sm:px-4 sm:py-5">
-              <div className="mb-6 flex items-center gap-2">
-                <span className="flex size-8 items-center justify-center rounded-xl bg-lp-btn-bg text-lp-btn-fg">
-                  <Building2 aria-hidden size={15} />
-                </span>
-                <span className="font-lp-serif text-base font-semibold text-lp-ink">
-                  CondoAI
-                </span>
+              <div className="mb-6">
+                <BrandMark label="CondoAI" />
               </div>
               <nav className="space-y-1 text-xs sm:text-sm">
                 {PREVIEW_NAV.map((item) => (
