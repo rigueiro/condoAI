@@ -9,9 +9,14 @@ import Icon from "@/components/icon";
 import { downloadCsv } from "@/lib/export-csv";
 import { useRouter } from "@/i18n/navigation";
 import { usePortfolio } from "@/lib/portfolio";
-import { isOpenOccurrenceStatus, useOccurrences } from "@/lib/occurrences";
+import {
+  buildOccurrenceAttentionItems,
+  isOpenOccurrenceStatus,
+  useOccurrences,
+} from "@/lib/occurrences";
 import { useResolveVendorLabel } from "@/lib/operations";
 
+import AttentionPanel from "./components/attention-panel";
 import NewOccurrenceModal from "./components/new-occurrence-modal";
 import OccurrenceStatistics from "./components/occurrence-statistics";
 import OccurrenceFilters, {
@@ -26,6 +31,14 @@ import {
   type Occurrence,
   type OccurrenceRow,
 } from "./types";
+
+type OccurrencesTab = "attention" | "all";
+
+function tabFromParam(value: string | null, openOnly: boolean): OccurrencesTab {
+  if (value === "attention" || value === "all") return value;
+  if (openOnly) return "attention";
+  return "attention";
+}
 
 function OccurrencesPage() {
   return (
@@ -68,6 +81,9 @@ function OccurrencesContent() {
   } = useOccurrences();
   const resolveVendorLabel = useResolveVendorLabel();
 
+  const [tab, setTab] = useState<OccurrencesTab>(() =>
+    tabFromParam(searchParams.get("tab"), openOnly),
+  );
   const [selectedOccurrences, setSelectedOccurrences] = useState<string[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingOccurrence, setEditingOccurrence] = useState<Occurrence | null>(
@@ -96,6 +112,16 @@ function OccurrencesContent() {
     () => toOccurrenceRows(occurrences, condominiums, owners),
     [occurrences, condominiums, owners],
   );
+
+  const attentionItems = useMemo(
+    () => buildOccurrenceAttentionItems(occurrences, condominiums),
+    [occurrences, condominiums],
+  );
+
+  const tabs: { key: OccurrencesTab; count: number }[] = [
+    { key: "attention", count: attentionItems.length },
+    { key: "all", count: occurrenceRows.length },
+  ];
 
   const filteredRows = useMemo(() => {
     const q = filters.search.trim().toLowerCase();
@@ -228,37 +254,61 @@ function OccurrencesContent() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          <div className="lg:col-span-1">
-            <OccurrenceStatistics rows={occurrenceRows} />
-          </div>
-
-          <div className="lg:col-span-3 space-y-6">
-            <OccurrenceFilters
-              filters={filters}
-              onFiltersChange={setFilters}
-            />
-
-            {selectedOccurrences.length > 0 && (
-              <BulkOperations
-                selectedCount={selectedOccurrences.length}
-                onClearSelection={() => setSelectedOccurrences([])}
-                onMarkResolved={handleBulkMarkResolved}
-                onExportSelected={handleBulkExport}
-                onDeleteSelected={handleBulkDelete}
-              />
-            )}
-
-            <OccurrenceTable
-              rows={filteredRows}
-              selectedOccurrences={selectedOccurrences}
-              onOccurrenceSelect={handleOccurrenceSelect}
-              onSelectAll={handleSelectAll}
-              onEditOccurrence={handleEditOccurrence}
-              onDeleteOccurrence={handleDeleteOccurrence}
-            />
-          </div>
+        <div className="mb-4 flex flex-wrap gap-1 border-b border-border-light">
+          {tabs.map(({ key, count }) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTab(key)}
+              className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-smooth ${
+                tab === key
+                  ? "border-primary text-primary"
+                  : "border-transparent text-text-secondary hover:text-text-primary"
+              }`}
+            >
+              {t(`tabs.${key}`)}
+              <span className="ml-1.5 text-xs text-text-secondary">
+                ({count})
+              </span>
+            </button>
+          ))}
         </div>
+
+        {tab === "attention" ? (
+          <AttentionPanel items={attentionItems} />
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <div className="lg:col-span-1">
+              <OccurrenceStatistics rows={occurrenceRows} />
+            </div>
+
+            <div className="lg:col-span-3 space-y-6">
+              <OccurrenceFilters
+                filters={filters}
+                onFiltersChange={setFilters}
+              />
+
+              {selectedOccurrences.length > 0 && (
+                <BulkOperations
+                  selectedCount={selectedOccurrences.length}
+                  onClearSelection={() => setSelectedOccurrences([])}
+                  onMarkResolved={handleBulkMarkResolved}
+                  onExportSelected={handleBulkExport}
+                  onDeleteSelected={handleBulkDelete}
+                />
+              )}
+
+              <OccurrenceTable
+                rows={filteredRows}
+                selectedOccurrences={selectedOccurrences}
+                onOccurrenceSelect={handleOccurrenceSelect}
+                onSelectAll={handleSelectAll}
+                onEditOccurrence={handleEditOccurrence}
+                onDeleteOccurrence={handleDeleteOccurrence}
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       {isModalOpen && (

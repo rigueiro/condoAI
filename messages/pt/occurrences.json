@@ -4,6 +4,18 @@
   "addOccurrence": "Adicionar Ocorrência",
   "confirmDelete": "Tem a certeza de que pretende eliminar esta ocorrência? Esta ação não pode ser anulada.",
   "confirmDeleteSelected": "Tem a certeza de que pretende eliminar as ocorrências selecionadas? Esta ação não pode ser anulada.",
+  "tabs": {
+    "attention": "Atenção",
+    "all": "Todas"
+  },
+  "attention": {
+    "title": "Ocorrências que precisam de triagem",
+    "subtitle": "Relatórios abertos à espera de resposta do gestor, urgentes primeiro.",
+    "empty": "Não há ocorrências abertas a precisar de atenção neste momento.",
+    "urgent": "Urgente / alta",
+    "open": "Aberta",
+    "view": "Abrir ocorrência"
+  },
   "states": {
     "Open": "Aberta",
     "Acknowledged": "Confirmada",

@@ -42,7 +42,7 @@ function OperationsInbox() {
     if (can("readOccurrences")) {
       next.push({
         key: "occurrences",
-        href: "/occurrences?open=1",
+        href: "/occurrences?tab=attention",
         count: occurrenceItems.length,
         urgent: occurrenceItems.filter((item) => item.urgency === "overdue")
           .length,

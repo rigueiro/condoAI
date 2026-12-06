@@ -4,6 +4,18 @@
   "addOccurrence": "Add Occurrence",
   "confirmDelete": "Are you sure you want to delete this occurrence? This action cannot be undone.",
   "confirmDeleteSelected": "Are you sure you want to delete the selected occurrences? This action cannot be undone.",
+  "tabs": {
+    "attention": "Attention",
+    "all": "All"
+  },
+  "attention": {
+    "title": "Occurrences that need triage",
+    "subtitle": "Open reports waiting for a manager response, urgent first.",
+    "empty": "No open occurrences need attention right now.",
+    "urgent": "Urgent / high",
+    "open": "Open",
+    "view": "Open occurrence"
+  },
   "states": {
     "Open": "Open",
     "Acknowledged": "Acknowledged",
