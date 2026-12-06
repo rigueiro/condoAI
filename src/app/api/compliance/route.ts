@@ -9,6 +9,7 @@ import {
   putCertificate,
   putPolicy,
 } from "@/lib/server/compliance";
+import { syncComplianceCertificateDocument } from "@/lib/server/documents";
 import {
   listLegalProcesses,
   openLegalProcess,
@@ -86,10 +87,12 @@ export const PATCH = apiRoute(async function PATCH(request: Request) {
         return body.id
           ? jsonOk({ state: markPolicyRenewed(workspaceEmail, body.id) })
           : jsonError("badRequest");
-      case "upsertCertificate":
-        return hasCondoEntity(body.certificate)
-          ? jsonOk({ state: putCertificate(workspaceEmail, body.certificate) })
-          : jsonError("badRequest");
+      case "upsertCertificate": {
+        if (!hasCondoEntity(body.certificate)) return jsonError("badRequest");
+        const state = putCertificate(workspaceEmail, body.certificate);
+        syncComplianceCertificateDocument(workspaceEmail, body.certificate);
+        return jsonOk({ state });
+      }
       case "removeCertificate":
         return body.id
           ? jsonOk({ state: deleteCertificate(workspaceEmail, body.id) })

@@ -70,6 +70,13 @@ export const PATCH = apiRoute(async function PATCH(request: Request) {
       ) {
         return jsonError("badRequest");
       }
+      if (
+        body.source === "compliance" &&
+        body.kind === "certificate" &&
+        !ctx.can("writeCompliance")
+      ) {
+        throw new Error("forbidden");
+      }
       const visibility: DocumentVisibility | undefined =
         body.visibility && isDocumentVisibility(body.visibility)
           ? body.visibility

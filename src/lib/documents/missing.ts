@@ -27,7 +27,11 @@ export function defaultVisibilityForAttach(
   return PORTAL_ATTACH_KINDS.has(kind) ? "portal" : "manager";
 }
 
-/** Attach overlays the catalogue for domain-linked rows (not core property dual-write). */
+/**
+ * Attach is allowed for missing domain-linked or free uploads.
+ * Core property files use the portfolio modal; certificates reverse dual-write
+ * into Compliance on upsert.
+ */
 export function canAttachArchiveFile(doc: ManagerDocument): boolean {
   if (!isMissingDocumentFile(doc)) return false;
   if (doc.source === "property") return false;

@@ -16,8 +16,9 @@ import {
   type UpsertStoredDocumentInput,
 } from "@/lib/documents/types";
 import type { PortalDocument, PortalDocumentKind } from "@/lib/memberships/types";
+import type { Certificate } from "@/types";
 import { getAssemblies } from "./assemblies";
-import { getCompliance } from "./compliance";
+import { getCompliance, putCertificate } from "./compliance";
 import { getFinance } from "./finance";
 import { getOperations } from "./operations";
 import { getPortfolio } from "./portfolio";
@@ -102,6 +103,18 @@ export function upsertDocument(
   if (!portfolio.condominiums.some((condo) => condo.id === input.condominiumId)) {
     throw new Error("condominiumNotFound");
   }
+  if (
+    input.source === "compliance" &&
+    input.kind === "certificate" &&
+    input.sourceId &&
+    input.file
+  ) {
+    const certificate = getCompliance(email).certificates.find(
+      (row) => row.id === input.sourceId,
+    );
+    if (!certificate) throw new Error("notFound");
+    putCertificate(email, { ...certificate, file: input.file });
+  }
   return mutateDocuments(email, (current) =>
     upsertStoredDocument(current, input),
   );
@@ -114,6 +127,28 @@ export function deleteDocument(email: string, id: string): DocumentsState {
     throw new Error("documentLinked");
   }
   return mutateDocuments(email, (current) => removeStoredDocument(current, id));
+}
+
+/**
+ * Dual-write a compliance certificate into the documents catalogue when the
+ * certificate record changes.
+ */
+export function syncComplianceCertificateDocument(
+  email: string,
+  certificate: Certificate,
+): void {
+  mutateDocuments(email, (current) =>
+    upsertStoredDocument(current, {
+      condominiumId: certificate.condominiumId,
+      kind: "certificate",
+      title: certificate.type,
+      date: String(certificate.validity).slice(0, 10),
+      file: certificate.file,
+      source: "compliance",
+      sourceId: certificate.id,
+      visibility: "portal",
+    }),
+  );
 }
 
 /**
