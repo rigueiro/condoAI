@@ -16,10 +16,10 @@ export type DashboardMetric = {
 };
 
 const TONE_ICON_BG: Record<MetricTone, string> = {
-  default: "bg-primary-50",
-  success: "bg-success-50",
-  warning: "bg-warning-50",
-  error: "bg-error-50",
+  default: "bg-primary-100",
+  success: "bg-success-100",
+  warning: "bg-warning-100",
+  error: "bg-error-100",
 };
 
 const TONE_ICON_COLOR: Record<MetricTone, string> = {
@@ -34,6 +34,13 @@ const TONE_HINT: Record<MetricTone, string> = {
   success: "text-success",
   warning: "text-warning",
   error: "text-error",
+};
+
+const TONE_EDGE: Record<MetricTone, string> = {
+  default: "border-l-primary",
+  success: "border-l-success",
+  warning: "border-l-warning",
+  error: "border-l-error",
 };
 
 function MetricCard({ metric, loading }: { metric: DashboardMetric; loading: boolean }) {
@@ -62,14 +69,13 @@ function MetricCard({ metric, loading }: { metric: DashboardMetric; loading: boo
     </>
   );
 
-  const className =
-    "rounded-2xl border border-border-light bg-surface p-5 shadow-card transition-smooth";
+  const className = `rounded-2xl border border-border-light border-l-4 bg-surface p-5 shadow-card transition-smooth ${TONE_EDGE[metric.tone]}`;
 
   if (metric.href) {
     return (
       <Link
         href={metric.href}
-        className={`${className} block hover:border-primary-200 hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
+        className={`${className} block hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
       >
         {body}
       </Link>

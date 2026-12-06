@@ -75,21 +75,24 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       circle: "rounded-full aspect-square",
     };
 
-    // Variant classes. Filled variants use white text on the AA-checked
-    // status/primary fills; neutral variants use the primary text token.
+    // Variant classes. Filled variants use white text on AA-checked fills;
+    // status fills stay muted so solid buttons are less fatiguing in light mode.
     const variantClasses = {
       primary: "bg-primary text-white shadow-sm hover:bg-primary-700",
       secondary:
         "bg-secondary-100 text-text-primary hover:bg-secondary-200 disabled:opacity-50",
-      success: "bg-success text-white shadow-sm hover:opacity-90 disabled:opacity-50",
-      danger: "bg-error text-white shadow-sm hover:opacity-90 disabled:opacity-50",
-      warning: "bg-warning text-white shadow-sm hover:opacity-90 disabled:opacity-50",
-      info: "bg-accent text-white shadow-sm hover:opacity-90 disabled:opacity-50",
+      success:
+        "bg-success text-white shadow-sm hover:opacity-90 disabled:opacity-50",
+      danger:
+        "bg-error text-white shadow-sm hover:opacity-90 disabled:opacity-50",
+      warning:
+        "bg-warning text-white shadow-sm hover:opacity-90 disabled:opacity-50",
+      info: "bg-primary-700 text-white shadow-sm hover:opacity-90 disabled:opacity-50",
       ghost:
         "bg-transparent text-text-primary hover:bg-secondary-100 active:bg-secondary-200",
       link: "bg-transparent text-primary underline hover:text-primary-700 p-0",
       outline:
-        "bg-transparent border border-primary text-primary hover:bg-primary-50",
+        "bg-transparent border border-border-medium text-primary hover:border-primary hover:bg-primary-50",
       text: "bg-transparent text-text-primary hover:bg-secondary-100 active:bg-secondary-200",
     };
 

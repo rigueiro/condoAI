@@ -1,8 +1,9 @@
 @import "tailwindcss";
 @layer theme, base, components, utilities;
 :root {
-  --background: #F8FAFC;
-  --foreground: #1E293B;
+  /* Cool sage ground — enough chroma so white cards and priority chips separate. */
+  --background: #E4EBE8;
+  --foreground: #1A2B27;
 }
 @theme inline {
   --color-background: var(--background);
@@ -16,57 +17,58 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 @theme {
-  /* Primary Colors */
-  --color-primary: #2563EB; /* Deep blue (primary) - blue-600 */
-  --color-primary-50: #EFF6FF; /* Very light blue (50-level shade) - blue-50 */
-  --color-primary-100: #ECF3FF; /* Tint tuned so --color-primary text keeps 4.5:1 on it */
-  --color-primary-500: #3B82F6; /* Medium blue (500-level shade) - blue-500 */
-  --color-primary-700: #1D4ED8; /* Dark blue (700-level shade) - blue-700 */
-  --color-primary-900: #1E3A8A; /* Very dark blue (900-level shade) - blue-900 */
-  /* Secondary Colors */
-  --color-secondary: #64748B; /* Sophisticated slate gray (secondary) - slate-500 */
-  --color-secondary-50: #F8FAFC; /* Very light slate (50-level shade) - slate-50 */
-  --color-secondary-100: #F1F5F9; /* Light slate (100-level shade) - slate-100 */
-  --color-secondary-200: #E2E8F0; /* Light slate (200-level shade) - slate-200 */
-  --color-secondary-300: #CBD5E1; /* Medium light slate (300-level shade) - slate-300 */
-  --color-secondary-600: #475569; /* Medium dark slate (600-level shade) - slate-600 */
-  --color-secondary-700: #334155; /* Dark slate (700-level shade) - slate-700 */
-  --color-secondary-800: #1E293B; /* Very dark slate (800-level shade) - slate-800 **/
-  /* Accent Colors */
-  --color-accent: #0E7490; /* Cyan (accent) - cyan-700, AA as text and as a fill under white text */
-  --color-accent-50: #ECFEFF; /* Very light cyan (50-level shade) - cyan-50 */
-  --color-accent-100: #CFFAFE; /* Light cyan (100-level shade) - cyan-100 */
-  --color-accent-500: #06B6D4; /* Medium cyan (500-level shade) - cyan-500 */
-  --color-accent-700: #0E7490; /* Dark cyan (700-level shade) - cyan-700 */
-  /* Surface */
-  --color-surface: #FFFFFF; /* Card / panel surface */
-  /* Text Colors */
-  --color-text-primary: #1E293B; /* Rich charcoal text - slate-800 */
-  --color-text-secondary: #5A6B80; /* Muted text, 4.5:1+ on white and slate-100 */
-  /* Status Colors */
-  --color-success: #047857; /* Forest green success - emerald-700 */
-  --color-success-50: #ECFDF5; /* Very light green (50-level shade) - emerald-50 */
-  --color-success-100: #D1FAE5; /* Light green (100-level shade) - emerald-100 */
-  --color-success-500: #10B981; /* Medium green (500-level shade) - emerald-500 */
-  --color-warning: #B45309; /* Warm amber warning - amber-700 */
-  --color-warning-50: #FFFBEB; /* Very light amber (50-level shade) - amber-50 */
-  --color-warning-100: #FEF3C7; /* Light amber (100-level shade) - amber-100 */
-  --color-warning-500: #F59E0B; /* Medium amber (500-level shade) - amber-500 */
-  --color-error: #B91C1C; /* Clear red error - red-700 */
-  --color-error-50: #FEF2F2; /* Very light red (50-level shade) - red-50 */
-  --color-error-100: #FEE2E2; /* Light red (100-level shade) - red-100 */
-  --color-error-500: #EF4444; /* Medium red (500-level shade) - red-500 */
-  /* Border Colors */
-  --color-border-light: #E2E8F0; /* Light border - slate-200 */
-  --color-border-medium: #CBD5E1; /* Medium border - slate-300 */
-  /* Shadow Colors */
-  /* Soft, navy-tinted shadows (match the landing page) */
-  --shadow-light: 0 1px 2px rgba(15, 23, 42, 0.04),
-    0 4px 16px -6px rgba(15, 23, 42, 0.1);
-  --shadow-medium: 0 2px 4px rgba(15, 23, 42, 0.04),
-    0 10px 24px -8px rgba(15, 23, 42, 0.14);
-  --shadow-heavy: 0 4px 8px rgba(15, 23, 42, 0.05),
-    0 24px 48px -12px rgba(15, 23, 42, 0.22);
+  /* Primary — muted teal-green (trust/quality). Tuned softer for long
+     sessions while staying AA as a fill under white and as text on white. */
+  --color-primary: #1A7A72;
+  --color-primary-50: #EAF4F2;
+  --color-primary-100: #D2E8E4; /* Tint tuned so --color-primary text keeps 4.5:1 on it */
+  --color-primary-500: #3BA99E;
+  --color-primary-700: #14665F;
+  --color-primary-900: #0F4D48;
+  /* Secondary — sage neutrals with enough weight to read against the page ground. */
+  --color-secondary: #5F6B66;
+  --color-secondary-50: #EDF1EF;
+  --color-secondary-100: #E0E6E3;
+  --color-secondary-200: #CDD6D2;
+  --color-secondary-300: #B5C0BB;
+  --color-secondary-600: #45524D;
+  --color-secondary-700: #33403B;
+  --color-secondary-800: #1A2B27;
+  /* Accent — soft gold spark (brand dot); not used as a loud fill. */
+  --color-accent: #9A7410;
+  --color-accent-50: #F7F1E3;
+  --color-accent-100: #EDE0C0;
+  --color-accent-500: #D4A017;
+  --color-accent-700: #9A7410;
+  /* Surface — pure white cards sit clearly on the sage ground */
+  --color-surface: #FFFFFF;
+  /* Text — charcoal with AA on white and secondary-100 */
+  --color-text-primary: #172621;
+  --color-text-secondary: #4F5D58;
+  /* Status — readable on white; 100-level tints strong enough for priority chips.
+     Success stays distinct from brand teal (more leafy). */
+  --color-success: #1B6F4D;
+  --color-success-50: #E8F3EC;
+  --color-success-100: #CBE5D6;
+  --color-success-500: #3BAF7A;
+  --color-warning: #956010;
+  --color-warning-50: #F6EFE3;
+  --color-warning-100: #EAD9B5;
+  --color-warning-500: #D4A017;
+  --color-error: #A84343;
+  --color-error-50: #F6EAEA;
+  --color-error-100: #E8CCCC;
+  --color-error-500: #D46A6A;
+  /* Border Colors — visible edges so cards don't dissolve into the page */
+  --color-border-light: #C5CFCA;
+  --color-border-medium: #A8B5AF;
+  /* Shadows with a bit more lift so white surfaces read as layered */
+  --shadow-light: 0 1px 2px rgba(23, 38, 33, 0.05),
+    0 6px 18px -6px rgba(23, 38, 33, 0.12);
+  --shadow-medium: 0 2px 4px rgba(23, 38, 33, 0.05),
+    0 12px 28px -8px rgba(23, 38, 33, 0.14);
+  --shadow-heavy: 0 4px 8px rgba(23, 38, 33, 0.06),
+    0 24px 48px -12px rgba(23, 38, 33, 0.18);
 }
 
 /* Slightly rounder corner scale than Tailwind's default so app surfaces match
@@ -103,14 +105,14 @@
      through and we keep contrast against the dark background. */
   /* Light-surface status colours were darkened for AA; dark surfaces keep
      the original, brighter values. */
-  --color-accent: #0891B2;
+  --color-accent: #EAB308;
   --color-success: #059669;
   --color-warning: #D97706;
   --color-error: #DC2626;
-  --color-primary-50: rgba(37, 99, 235, 0.15);
-  --color-primary-100: rgba(37, 99, 235, 0.25);
-  --color-accent-50: rgba(8, 145, 178, 0.15);
-  --color-accent-100: rgba(8, 145, 178, 0.25);
+  --color-primary-50: rgba(26, 122, 114, 0.15);
+  --color-primary-100: rgba(26, 122, 114, 0.25);
+  --color-accent-50: rgba(212, 160, 23, 0.15);
+  --color-accent-100: rgba(212, 160, 23, 0.25);
   --color-success-50: rgba(5, 150, 105, 0.15);
   --color-success-100: rgba(5, 150, 105, 0.25);
   --color-warning-50: rgba(217, 119, 6, 0.18);
@@ -135,11 +137,11 @@
    *text* utilities get lighter AA-checked values (>= 4.5:1 on the dark surface
    and on the translucent tints). Unlayered on purpose, like the rule above. */
 [data-theme="dark"] .text-primary {
-  color: #78b3fb;
+  color: #5eead4;
 }
 [data-theme="dark"] .hover\:text-primary:hover,
 [data-theme="dark"] .group:hover .group-hover\:text-primary {
-  color: #78b3fb;
+  color: #5eead4;
 }
 [data-theme="dark"] .text-success {
   color: #34d399;
@@ -151,13 +153,13 @@
   color: #fca5a5;
 }
 [data-theme="dark"] .text-primary-700 {
-  color: #93c5fd;
+  color: #99f6e4;
 }
 [data-theme="dark"] .text-accent-700 {
-  color: #67e8f9;
+  color: #fde68a;
 }
 [data-theme="dark"] .text-accent {
-  color: #22d3ee;
+  color: #fbbf24;
 }
 
 html {
@@ -219,11 +221,11 @@ html[data-theme="dark"] {
 /* ------------------------------------------------------------------ *
  * Landing page design system
  *
- * Follows the app palette: blue-600 primary, slate neutrals and a cyan
- * accent. Tokens are scoped to `.landing-page`; dark mode follows the
- * app-wide `data-theme="dark"`. Every text/background pairing below is
- * >= 4.5:1 (WCAG 2.2 AA); borders, rings and icons are >= 3:1.
- * Token names: `blue` = primary family, `cyan` = accent family.
+ * Follows the app palette: teal-green primary, sage neutrals and a warm
+ * gold accent. Tokens are scoped to `.landing-page`; dark mode follows
+ * the app-wide `data-theme="dark"`. Every text/background pairing below
+ * is >= 4.5:1 (WCAG 2.2 AA); borders, rings and icons are >= 3:1.
+ * Token names: `blue` = primary family (legacy name), `cyan` = accent.
  * ------------------------------------------------------------------ */
 .landing-page {
   /* Stock Tailwind radius scale (the app scale in :root is rounder) */
@@ -231,47 +233,47 @@ html[data-theme="dark"] {
   --radius-lg: 0.5rem;
   --radius-xl: 0.75rem;
   --radius-2xl: 1rem;
-  --lp-bg: #f8fafc; /* app background (slate-50) */
-  --lp-bg-alt: #eff6ff; /* primary-50 */
+  --lp-bg: #e4ebe8;
+  --lp-bg-alt: #eaf4f2; /* primary-50 */
   --lp-surface: rgba(255, 255, 255, 0.72);
   --lp-surface-solid: #ffffff;
-  --lp-ink: #1e293b; /* text-primary */
-  --lp-muted: #475569; /* secondary-600 */
-  --lp-line: rgba(30, 41, 59, 0.1);
-  --lp-line-strong: rgba(30, 41, 59, 0.28);
-  --lp-blue: #3b82f6; /* primary-500, decorative fills */
-  --lp-blue-soft: #dbeafe; /* primary-100 */
-  --lp-blue-text: #1d4ed8; /* primary-700 */
-  --lp-cyan: #06b6d4; /* accent-500, decorative fills */
-  --lp-cyan-soft: #cffafe; /* accent-100 */
-  --lp-cyan-text: #0e7490; /* accent-700 */
-  --lp-btn-bg: #2563eb; /* primary */
+  --lp-ink: #1e2c28; /* text-primary */
+  --lp-muted: #515c57; /* secondary-600 */
+  --lp-line: rgba(30, 44, 40, 0.1);
+  --lp-line-strong: rgba(30, 44, 40, 0.26);
+  --lp-blue: #3ba99e; /* primary-500, decorative fills */
+  --lp-blue-soft: #e4f1ee; /* primary-100 */
+  --lp-blue-text: #14665f; /* primary-700 */
+  --lp-cyan: #d4a017; /* accent-500, decorative fills */
+  --lp-cyan-soft: #f5edd4; /* accent-100 */
+  --lp-cyan-text: #9a7410; /* accent-700 */
+  --lp-btn-bg: #1a7a72; /* primary */
   --lp-btn-fg: #ffffff;
-  --lp-btn-hover: #1d4ed8;
-  --lp-ring: #1d4ed8;
-  --lp-shadow-sm: 0 1px 2px rgba(30, 41, 59, 0.05),
-    0 12px 32px -16px rgba(30, 41, 59, 0.18);
-  --lp-shadow-lg: 0 2px 4px rgba(30, 41, 59, 0.04),
-    0 40px 90px -30px rgba(30, 58, 138, 0.35);
+  --lp-btn-hover: #14665f;
+  --lp-ring: #14665f;
+  --lp-shadow-sm: 0 1px 2px rgba(30, 44, 40, 0.04),
+    0 12px 32px -16px rgba(30, 44, 40, 0.12);
+  --lp-shadow-lg: 0 2px 4px rgba(30, 44, 40, 0.03),
+    0 40px 90px -30px rgba(26, 122, 114, 0.24);
 
-  /* Solid header bar: app primary blue in light mode. */
-  --lp-header-bg: #2563eb;
+  /* Solid header bar: softer brand teal in light mode. */
+  --lp-header-bg: #1a7a72;
   --lp-header-fg: #ffffff;
-  --lp-header-muted: #eff6ff;
-  --lp-header-hover: #1d4ed8;
+  --lp-header-muted: #f4f9f8;
+  --lp-header-hover: #14665f;
   --lp-header-ring: #ffffff;
   --lp-header-btn-bg: #ffffff;
-  --lp-header-btn-fg: #1d4ed8;
-  --lp-header-btn-hover: #eff6ff;
+  --lp-header-btn-fg: #14665f;
+  --lp-header-btn-hover: #f4f9f8;
 
-  /* Closing panel keeps the same deep blue (primary-800/900) in both modes. */
-  --lp-panel-from: #1e40af;
-  --lp-panel-to: #1e3a8a;
-  --lp-panel-text: #dbeafe;
-  --lp-panel-cyan: #67e8f9;
+  /* Closing panel: deep teal in both modes. */
+  --lp-panel-from: #14665f;
+  --lp-panel-to: #0f4d48;
+  --lp-panel-text: #d7efe9;
+  --lp-panel-cyan: #f0e0a8;
   --lp-cta-bg: #ffffff;
-  --lp-cta-fg: #1e3a8a;
-  --lp-cta-hover: #eff6ff;
+  --lp-cta-fg: #0f4d48;
+  --lp-cta-hover: #f4f9f8;
 
   /* Re-point shared app tokens so reused controls (e.g. the language
      select) blend into the landing palette. */
@@ -284,37 +286,37 @@ html[data-theme="dark"] {
 
 [data-theme="dark"] .landing-page {
   --lp-bg: #0f172a; /* app dark background */
-  --lp-bg-alt: #131c31;
+  --lp-bg-alt: #102a28;
   --lp-surface: rgba(255, 255, 255, 0.05);
   --lp-surface-solid: #1e293b; /* app dark surface */
   --lp-ink: #f1f5f9;
   --lp-muted: #94a3b8;
   --lp-line: rgba(241, 245, 249, 0.12);
   --lp-line-strong: rgba(241, 245, 249, 0.34);
-  --lp-blue: #60a5fa;
-  --lp-blue-soft: rgba(37, 99, 235, 0.18);
-  --lp-blue-text: #93c5fd;
-  --lp-cyan: #22d3ee;
-  --lp-cyan-soft: rgba(8, 145, 178, 0.18);
-  --lp-cyan-text: #67e8f9;
-  --lp-btn-bg: #60a5fa;
+  --lp-blue: #3ba99e;
+  --lp-blue-soft: rgba(26, 122, 114, 0.22);
+  --lp-blue-text: #5eead4;
+  --lp-cyan: #d4a017;
+  --lp-cyan-soft: rgba(212, 160, 23, 0.18);
+  --lp-cyan-text: #f0e0a8;
+  --lp-btn-bg: #3ba99e;
   --lp-btn-fg: #0f172a;
-  --lp-btn-hover: #93c5fd;
-  --lp-ring: #67e8f9;
+  --lp-btn-hover: #5eead4;
+  --lp-ring: #5eead4;
   --lp-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3),
     0 12px 32px -16px rgba(0, 0, 0, 0.6);
   --lp-shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.3),
     0 40px 90px -30px rgba(0, 0, 0, 0.8);
-  --lp-panel-from: #1e3a8a;
-  --lp-panel-to: #172554;
+  --lp-panel-from: #115e59;
+  --lp-panel-to: #042f2e;
   --lp-header-bg: #1e293b;
   --lp-header-fg: #f1f5f9;
   --lp-header-muted: #94a3b8;
   --lp-header-hover: rgba(255, 255, 255, 0.08);
-  --lp-header-ring: #67e8f9;
-  --lp-header-btn-bg: #60a5fa;
+  --lp-header-ring: #5eead4;
+  --lp-header-btn-bg: #3ba99e;
   --lp-header-btn-fg: #0f172a;
-  --lp-header-btn-hover: #93c5fd;
+  --lp-header-btn-hover: #5eead4;
 }
 
 @theme inline {

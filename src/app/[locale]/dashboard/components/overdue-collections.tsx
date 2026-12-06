@@ -319,7 +319,7 @@ function OverdueCollections({
                         </p>
                       )}
                     </div>
-                    <div className="inline-flex items-center space-x-1 px-2 py-1 rounded-full text-xs font-medium border bg-error-50 text-error-700 border-error-200 shrink-0">
+                    <div className="inline-flex items-center space-x-1 rounded-full bg-error-50 px-2 py-1 text-xs font-medium text-error shrink-0">
                       <Icon name="AlertTriangle" size={12} />
                       <span>{t("status.overdue")}</span>
                     </div>
@@ -370,7 +370,7 @@ function OverdueCollections({
                           type="button"
                           disabled={sending || isSending}
                           onClick={() => void handleEscalate([item.id])}
-                          className="flex items-center justify-center space-x-1 px-3 py-1.5 bg-warning-500 text-white rounded-lg hover:opacity-90 transition-smooth text-xs font-medium disabled:opacity-60 disabled:cursor-not-allowed"
+                          className="flex items-center justify-center space-x-1 rounded-lg bg-warning px-3 py-1.5 text-xs font-medium text-white transition-smooth hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           {sending ? (
                             <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />

@@ -7,12 +7,13 @@ export type StatusTone =
   | "primary"
   | "neutral";
 
+/** 100-level tint + status text so priority chips stay readable on white cards. */
 const TONE_CLASS: Record<StatusTone, string> = {
   success: "bg-success-100 text-success",
   warning: "bg-warning-100 text-warning",
   error: "bg-error-100 text-error",
   primary: "bg-primary-100 text-primary",
-  neutral: "bg-secondary-100 text-text-primary",
+  neutral: "bg-secondary-100 text-secondary-700",
 };
 
 type Props = {

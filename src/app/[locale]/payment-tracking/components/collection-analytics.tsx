@@ -77,7 +77,7 @@ function CollectionAnalytics({
       }, {}) || {};
 
     const colors: Record<string, string> = {
-      "Bank Transfer": "#2563EB",
+      "Bank Transfer": "#1A7A72",
       "Credit Card": "#059669",
       Check: "#D97706",
       Cash: "#DC2626",

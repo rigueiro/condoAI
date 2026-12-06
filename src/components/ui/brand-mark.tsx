@@ -13,7 +13,7 @@ const TILE = {
   lg: { tile: "size-14 rounded-2xl", icon: 28, text: "text-2xl" },
 } as const;
 
-/** Brand lockup shared with the landing header: blue tile, cyan dot, serif wordmark. */
+/** Brand lockup shared with the landing header: teal tile, gold dot, serif wordmark. */
 export default function BrandMark({
   label,
   size = "md",

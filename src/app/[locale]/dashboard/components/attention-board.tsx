@@ -43,6 +43,34 @@ function urgencyTone(
   return "primary";
 }
 
+function urgencyRowClass(
+  urgency: DashboardAttentionItem["urgency"],
+): string {
+  if (urgency === "overdue") {
+    return "border-l-4 border-l-error bg-error-50/70 hover:bg-error-50";
+  }
+  if (urgency === "due-soon") {
+    return "border-l-4 border-l-warning bg-warning-50/60 hover:bg-warning-50";
+  }
+  return "border-l-4 border-l-primary-100 hover:bg-primary-50";
+}
+
+function urgencyIconWrap(
+  urgency: DashboardAttentionItem["urgency"],
+): string {
+  if (urgency === "overdue") return "bg-error-100";
+  if (urgency === "due-soon") return "bg-warning-100";
+  return "bg-primary-100";
+}
+
+function urgencyIconColor(
+  urgency: DashboardAttentionItem["urgency"],
+): string {
+  if (urgency === "overdue") return "var(--color-error)";
+  if (urgency === "due-soon") return "var(--color-warning)";
+  return "var(--color-primary)";
+}
+
 function itemDetail(
   item: DashboardAttentionItem,
   t: ReturnType<typeof useTranslations<"dashboard.attention">>,
@@ -171,7 +199,7 @@ export default function AttentionBoard({
             <p className="mt-1 text-xs text-text-secondary">{t("emptyBody")}</p>
           </div>
         ) : (
-          <ul className="divide-y divide-border-light">
+          <ul className="space-y-1.5">
             {rows.map((item) => {
               const condoKey = item.condominiumId ?? item.condominiumName ?? "";
               const overdueCount = item.condominiumId
@@ -202,13 +230,15 @@ export default function AttentionBoard({
                 <li key={item.id}>
                   <Link
                     href={item.href}
-                    className="group flex items-start gap-3 rounded-xl px-3 py-3 transition-smooth hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className={`group flex items-start gap-3 rounded-xl px-3 py-3 transition-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${urgencyRowClass(item.urgency)}`}
                   >
-                    <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary-100 group-hover:bg-surface">
+                    <div
+                      className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${urgencyIconWrap(item.urgency)}`}
+                    >
                       <Icon
                         name={CATEGORY_ICON[item.category]}
                         size={18}
-                        color="var(--color-text-secondary)"
+                        color={urgencyIconColor(item.urgency)}
                       />
                     </div>
                     <div className="min-w-0 flex-1">

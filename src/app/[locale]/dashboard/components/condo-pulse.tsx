@@ -43,11 +43,17 @@ export default function CondoPulseGrid({
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {pulses.map((pulse) => {
             const needsAction = pulse.attentionCount > 0;
+            const hasOverdue = pulse.overdueCount > 0;
+            const cardTone = hasOverdue
+              ? "border-error-100 bg-error-50/40 hover:bg-error-50"
+              : needsAction
+                ? "border-warning-100 bg-warning-50/40 hover:bg-warning-50"
+                : "border-border-light bg-surface hover:border-primary-200 hover:bg-primary-50";
             return (
               <li key={pulse.condominiumId}>
                 <Link
                   href={buildingWorkspaceHref(pulse.condominiumId)}
-                  className="group flex h-full flex-col rounded-xl border border-border-light p-4 transition-smooth hover:border-primary-200 hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className={`group flex h-full flex-col rounded-xl border p-4 shadow-sm transition-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${cardTone}`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -58,7 +64,11 @@ export default function CondoPulseGrid({
                         {t("units", { count: pulse.unitCount })}
                       </p>
                     </div>
-                    <StatusBadge tone={needsAction ? "warning" : "success"}>
+                    <StatusBadge
+                      tone={
+                        hasOverdue ? "error" : needsAction ? "warning" : "success"
+                      }
+                    >
                       {needsAction
                         ? t("needsAction", { count: pulse.attentionCount })
                         : t("clear")}
