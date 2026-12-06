@@ -1,12 +1,22 @@
 {
   "title": "Painel",
-  "welcome": "Bem-vindo, {name}. Aqui está uma análise dos seus condomínios.",
-  "welcomeAnonymous": "Aqui está uma análise dos seus condomínios.",
+  "welcome": "Bem-vindo, {name}. Foque no que precisa da sua acção nos vários condomínios.",
+  "welcomeAnonymous": "Foque no que precisa da sua acção nos vários condomínios.",
+  "hero": {
+    "attentionBanner": "{count, plural, one {# item precisa da sua atenção} other {# itens precisam da sua atenção}}"
+  },
   "stats": {
+    "needsAttention": "Precisa de atenção",
+    "attentionHint": "{count, plural, one {# item em aberto} other {# itens em aberto}}",
+    "attentionClear": "Nada pendente",
     "totalProperties": "Total de Condomínios",
     "totalUnits": "Total de Frações",
     "collectionRate": "Taxa de cobrança",
     "outstandingPayments": "Pagamentos em atraso",
+    "openOperations": "Operações em aberto",
+    "operationsHint": "{occurrences, plural, one {# ocorrência} other {# ocorrências}} · {requests, plural, one {# pedido} other {# pedidos}}",
+    "operationsClear": "Caixa limpa",
+    "portfolioSummary": "{properties, plural, one {# condomínio} other {# condomínios}} · {units, plural, one {# fração} other {# frações}}",
     "unitsRegistered": "{count, plural, one {# registada} other {# registadas}}",
     "noPaymentsYet": "Sem pagamentos ainda",
     "noOutstanding": "Sem atrasos",
@@ -15,8 +25,76 @@
     "belowTarget": "Abaixo da meta de {target}%",
     "ownersCount": "{count, plural, one {# proprietário} other {# proprietários}}"
   },
+  "attention": {
+    "title": "Precisa da sua atenção",
+    "subtitle": "Trabalho priorizado em cobranças, operações e governação.",
+    "count": "{count, plural, one {# item} other {# itens}}",
+    "allClearBadge": "Em dia",
+    "filtersLabel": "Filtrar por área",
+    "loading": "A carregar…",
+    "emptyTitle": "Nada precisa de acção",
+    "emptyBody": "A carteira está em dia. Novos itens aparecem aqui quando vencerem.",
+    "moreHidden": "{count, plural, one {# item adicional oculto — use os filtros para afinar} other {# itens adicionais ocultos — use os filtros para afinar}}",
+    "open": "Abrir",
+    "collectionsDetail": "{count, plural, one {# quota em atraso} other {# quotas em atraso}} · {amount}",
+    "financeYear": "Orçamento {year}",
+    "assemblyDate": "Agendada {date}",
+    "urgency": {
+      "overdue": "Em atraso",
+      "due-soon": "A vencer",
+      "info": "Próxima"
+    },
+    "category": {
+      "collections": "Cobranças",
+      "finance": "Orçamentos",
+      "assemblies": "Assembleias",
+      "board": "Administração",
+      "compliance": "Conformidade",
+      "contracts": "Contratos",
+      "works": "Obras",
+      "occurrences": "Ocorrências",
+      "requests": "Pedidos"
+    },
+    "filters": {
+      "all": "Tudo ({count})",
+      "collections": "Cobranças ({count})",
+      "finance": "Orçamentos ({count})",
+      "assemblies": "Assembleias ({count})",
+      "board": "Administração ({count})",
+      "compliance": "Conformidade ({count})",
+      "contracts": "Contratos ({count})",
+      "works": "Obras ({count})",
+      "occurrences": "Ocorrências ({count})",
+      "requests": "Pedidos ({count})"
+    }
+  },
+  "condoPulse": {
+    "title": "Por condomínio",
+    "subtitle": "Veja quais edifícios precisam de seguimento primeiro.",
+    "viewAll": "Todos os condomínios",
+    "loading": "A carregar…",
+    "units": "{count, plural, one {# fração} other {# frações}}",
+    "needsAction": "{count, plural, one {# item} other {# itens}}",
+    "clear": "Em dia",
+    "overdue": "{count} em atraso · {amount}",
+    "noOverdue": "Sem quotas em atraso",
+    "open": "Abrir edifício",
+    "moreCategories": "+{count}",
+    "category": {
+      "collections": "Cobranças",
+      "finance": "Orçamentos",
+      "assemblies": "Assembleias",
+      "board": "Administração",
+      "compliance": "Conformidade",
+      "contracts": "Contratos",
+      "works": "Obras",
+      "occurrences": "Ocorrências",
+      "requests": "Pedidos"
+    }
+  },
   "charts": {
-    "collectionTrends": "Tendências Mensais de Cobrança",
+    "collectionTrends": "Tendências de cobrança",
+    "collectionTrendsHint": "Cobrado versus facturado nos últimos seis meses.",
     "collected": "Cobrado",
     "target": "Meta",
     "collectionTrendsAria": "Gráfico de tendências mensais de cobrança",
@@ -39,16 +117,17 @@
     "empty": "Ainda não há pagamentos nem quotas em atraso."
   },
   "quickActions": {
-    "title": "Acções",
-    "addProperty": "Adicionar Propriedade",
+    "title": "Atalhos",
+    "addProperty": "Adicionar condomínio",
     "addPropertyDesc": "Registe novo condomínio",
-    "addOwner": "Adicionar Proprietário",
+    "addOwner": "Adicionar proprietário",
     "addOwnerDesc": "Registe proprietário de fração",
-    "addPayment": "Adicionar Pagamento",
+    "addPayment": "Registar pagamento",
     "addPaymentDesc": "Registe o pagamento de quotas",
-    "generateReport": "Gerar Relatório Financeiro",
+    "openCalendar": "Calendário",
+    "generateReport": "Relatórios",
     "generateReportDesc": "Crie relatórios financeiros",
-    "manageOwners": "Gerir Proprietários"
+    "manageOwners": "Gerir proprietários"
   },
   "emptyImport": {
     "title": "Importe proprietários e frações a seguir",
@@ -62,6 +141,7 @@
     "viewAll": "Ver todos",
     "unitProperty": "Fração {unit} • {property}",
     "summaryCount": "{count} em atraso",
+    "moreOverdue": "{count, plural, one {Ver # quota em atraso adicional} other {Ver # quotas em atraso adicionais}}",
     "status": {
       "overdue": "Em atraso"
     },

@@ -9,9 +9,6 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
 } from "recharts";
 
 export function CollectionTrendsChart({
@@ -48,42 +45,6 @@ export function CollectionTrendsChart({
           radius={[4, 4, 0, 0]}
         />
       </BarChart>
-    </ResponsiveContainer>
-  );
-}
-
-export function PropertyDistributionChart({
-  data,
-  tooltipLabel,
-}: {
-  data: { name: string; value: number; color: string }[];
-  tooltipLabel: string;
-}) {
-  return (
-    <ResponsiveContainer width="100%" height="100%">
-      <PieChart>
-        <Pie
-          data={data}
-          cx="50%"
-          cy="50%"
-          innerRadius={60}
-          outerRadius={100}
-          paddingAngle={5}
-          dataKey="value"
-        >
-          {data.map((entry, index) => (
-            <Cell key={`cell-${index}`} fill={entry.color} />
-          ))}
-        </Pie>
-        <Tooltip
-          formatter={(value) => [value, tooltipLabel]}
-          contentStyle={{
-            backgroundColor: "var(--color-surface)",
-            border: "1px solid var(--color-border-light)",
-            borderRadius: "8px",
-          }}
-        />
-      </PieChart>
     </ResponsiveContainer>
   );
 }

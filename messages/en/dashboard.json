@@ -1,12 +1,22 @@
 {
   "title": "Dashboard",
-  "welcome": "Welcome, {name}. Here is an overview of your condominiums.",
-  "welcomeAnonymous": "Here is an overview of your condominiums.",
+  "welcome": "Welcome, {name}. Focus on what needs your action across the portfolio.",
+  "welcomeAnonymous": "Focus on what needs your action across the portfolio.",
+  "hero": {
+    "attentionBanner": "{count, plural, one {# item needs your attention} other {# items need your attention}}"
+  },
   "stats": {
+    "needsAttention": "Needs attention",
+    "attentionHint": "{count, plural, one {# open item} other {# open items}}",
+    "attentionClear": "Nothing pending",
     "totalProperties": "Total Properties",
     "totalUnits": "Total Units",
     "collectionRate": "Collection Rate",
     "outstandingPayments": "Overdue Payments",
+    "openOperations": "Open operations",
+    "operationsHint": "{occurrences, plural, one {# occurrence} other {# occurrences}} · {requests, plural, one {# request} other {# requests}}",
+    "operationsClear": "Inbox clear",
+    "portfolioSummary": "{properties, plural, one {# condominium} other {# condominiums}} · {units, plural, one {# unit} other {# units}}",
     "unitsRegistered": "{count} registered",
     "noPaymentsYet": "No payments yet",
     "noOutstanding": "None overdue",
@@ -15,8 +25,76 @@
     "belowTarget": "Below {target}% target",
     "ownersCount": "{count, plural, one {# owner} other {# owners}}"
   },
+  "attention": {
+    "title": "Needs your attention",
+    "subtitle": "Prioritised work across collections, operations, and governance.",
+    "count": "{count, plural, one {# item} other {# items}}",
+    "allClearBadge": "All clear",
+    "filtersLabel": "Filter by area",
+    "loading": "Loading…",
+    "emptyTitle": "Nothing needs action",
+    "emptyBody": "Your portfolio is clear. New items will appear here as they come due.",
+    "moreHidden": "{count, plural, one {# more item not shown — use filters to narrow} other {# more items not shown — use filters to narrow}}",
+    "open": "Open",
+    "collectionsDetail": "{count, plural, one {# overdue quota} other {# overdue quotas}} · {amount}",
+    "financeYear": "Budget {year}",
+    "assemblyDate": "Scheduled {date}",
+    "urgency": {
+      "overdue": "Overdue",
+      "due-soon": "Due soon",
+      "info": "Upcoming"
+    },
+    "category": {
+      "collections": "Collections",
+      "finance": "Budgets",
+      "assemblies": "Assemblies",
+      "board": "Board",
+      "compliance": "Compliance",
+      "contracts": "Contracts",
+      "works": "Works",
+      "occurrences": "Occurrences",
+      "requests": "Requests"
+    },
+    "filters": {
+      "all": "All ({count})",
+      "collections": "Collections ({count})",
+      "finance": "Budgets ({count})",
+      "assemblies": "Assemblies ({count})",
+      "board": "Board ({count})",
+      "compliance": "Compliance ({count})",
+      "contracts": "Contracts ({count})",
+      "works": "Works ({count})",
+      "occurrences": "Occurrences ({count})",
+      "requests": "Requests ({count})"
+    }
+  },
+  "condoPulse": {
+    "title": "By condominium",
+    "subtitle": "See which buildings need follow-up first.",
+    "viewAll": "All properties",
+    "loading": "Loading…",
+    "units": "{count, plural, one {# unit} other {# units}}",
+    "needsAction": "{count, plural, one {# item} other {# items}}",
+    "clear": "Clear",
+    "overdue": "{count} overdue · {amount}",
+    "noOverdue": "No overdue quotas",
+    "open": "Open building",
+    "moreCategories": "+{count}",
+    "category": {
+      "collections": "Collections",
+      "finance": "Budgets",
+      "assemblies": "Assemblies",
+      "board": "Board",
+      "compliance": "Compliance",
+      "contracts": "Contracts",
+      "works": "Works",
+      "occurrences": "Occurrences",
+      "requests": "Requests"
+    }
+  },
   "charts": {
-    "collectionTrends": "Monthly Collection Trends",
+    "collectionTrends": "Collection trends",
+    "collectionTrendsHint": "Collected versus billed over the last six months.",
     "collected": "Collected",
     "target": "Target",
     "collectionTrendsAria": "Monthly Collection Trends Chart",
@@ -39,20 +117,21 @@
     "empty": "No payments or overdue quotas yet."
   },
   "quickActions": {
-    "title": "Quick Actions",
-    "addProperty": "Add Property",
+    "title": "Shortcuts",
+    "addProperty": "Add property",
     "addPropertyDesc": "Register a new condominium",
-    "addOwner": "Add Owner",
+    "addOwner": "Add owner",
     "addOwnerDesc": "Register a unit owner",
-    "addPayment": "Record Payment",
+    "addPayment": "Record payment",
     "addPaymentDesc": "Record fee payment",
-    "generateReport": "Generate Financial Report",
+    "openCalendar": "Calendar",
+    "generateReport": "Reports",
     "generateReportDesc": "Create financial reports",
-    "manageOwners": "Manage Owners"
+    "manageOwners": "Manage owners"
   },
   "emptyImport": {
-    "title": "Import owners and frações next",
-    "body": "Your condomínio is ready. Add owners from the owners page or re-run onboarding import later.",
+    "title": "Import owners and units next",
+    "body": "Your condominium is ready. Add owners from the owners page or re-run onboarding import later.",
     "properties": "View properties",
     "owners": "Manage owners"
   },
@@ -62,6 +141,7 @@
     "viewAll": "View all",
     "unitProperty": "Unit {unit} • {property}",
     "summaryCount": "{count} overdue",
+    "moreOverdue": "{count, plural, one {View # more overdue quota} other {View # more overdue quotas}}",
     "status": {
       "overdue": "Overdue"
     },
@@ -122,7 +202,7 @@
   },
   "renewals": {
     "title": "Renewals & deadlines",
-    "subtitle": "Compliance, contracts, and obras that need follow-up.",
+    "subtitle": "Compliance, contracts, and works that need follow-up.",
     "open": "Open",
     "compliance": {
       "label": "Insurance & certificates",
@@ -135,17 +215,17 @@
       "withOverdue": "{count, plural, one {# contract} other {# contracts}} · {overdue, plural, one {# ended} other {# ended}}"
     },
     "works": {
-      "label": "Obras pipeline",
+      "label": "Works pipeline",
       "count": "{count, plural, one {# project needs attention} other {# projects need attention}}",
       "withOverdue": "{count, plural, one {# project} other {# projects}} · {overdue, plural, one {# overdue} other {# overdue}}"
     }
   },
   "operationsInbox": {
     "title": "Operations inbox",
-    "subtitle": "Open ocorrências and resident requests that need triage.",
+    "subtitle": "Open occurrences and resident requests that need triage.",
     "open": "Open",
     "occurrences": {
-      "label": "Ocorrências",
+      "label": "Occurrences",
       "count": "{count, plural, one {# open occurrence} other {# open occurrences}}",
       "withUrgent": "{count, plural, one {# open} other {# open}} · {urgent, plural, one {# high/urgent} other {# high/urgent}}"
     },

@@ -98,6 +98,9 @@ function OverdueCollections({
 
   const totalOutstanding = items.reduce((sum, item) => sum + item.amount, 0);
   const isSending = sendingIds.size > 0;
+  /** Keep the chase list scannable; the full set lives on payment tracking. */
+  const visibleItems = items.slice(0, 5);
+  const hiddenOverdue = Math.max(0, items.length - visibleItems.length);
 
   const flashForResult = (
     result: SendResult,
@@ -273,7 +276,7 @@ function OverdueCollections({
           </div>
         ) : (
           <div className="space-y-3">
-            {items.map((item) => {
+            {visibleItems.map((item) => {
               const overdueDays = overdueDayCount(item.dueDate);
               const attempt = attemptById.get(item.id);
               const reminded = Boolean(attempt);
@@ -403,6 +406,14 @@ function OverdueCollections({
                 </div>
               );
             })}
+            {hiddenOverdue > 0 && (
+              <Link
+                href="/payment-tracking?focus=overdue"
+                className="block rounded-lg border border-dashed border-border-medium px-4 py-3 text-center text-sm font-medium text-primary transition-smooth hover:border-primary-200 hover:bg-primary-50"
+              >
+                {t("moreOverdue", { count: hiddenOverdue })}
+              </Link>
+            )}
           </div>
         )}
 
