@@ -4,6 +4,18 @@
   "loading": "A carregar pedidos…",
   "empty": "Ainda não há pedidos.",
   "emptyFiltered": "Nenhum pedido corresponde a estes filtros.",
+  "tabs": {
+    "attention": "Atenção",
+    "inbox": "Caixa de entrada"
+  },
+  "attention": {
+    "title": "Pedidos que precisam de triagem",
+    "subtitle": "Pedidos abertos do portal à espera de resposta do administrador.",
+    "empty": "Não há pedidos abertos a precisar de atenção.",
+    "pending": "Pendente",
+    "inReview": "Em análise",
+    "open": "Abrir pedido"
+  },
   "filters": {
     "allStatuses": "Todos os estados",
     "allProperties": "Todos os condomínios",

@@ -38,5 +38,6 @@ describe("buildRequestAttentionItems", () => {
 
     expect(items.map((row) => row.id)).toEqual(["r3", "r1"]);
     expect(items[0]?.urgency).toBe("overdue");
+    expect(items[0]?.href).toBe("/requests?tab=inbox&expand=r3");
   });
 });

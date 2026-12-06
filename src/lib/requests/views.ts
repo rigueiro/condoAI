@@ -28,7 +28,7 @@ export function buildRequestAttentionItems(
       title: row.subject.trim() || row.type,
       status: row.status,
       requesterName: row.requesterName,
-      href: `/requests?open=1`,
+      href: `/requests?tab=inbox&expand=${encodeURIComponent(row.id)}`,
       urgency: row.status === "pending" ? ("overdue" as const) : ("due-soon" as const),
     }))
     .sort((a, b) => {

@@ -26,7 +26,7 @@ describe("relatedHrefForMessage", () => {
         kind: "request-status-update",
         relatedIds: ["req-1", "condo-1"],
       }),
-    ).toBe("/requests?expand=req-1");
+    ).toBe("/requests?tab=inbox&expand=req-1");
   });
 
   it("links occurrence status updates to the detail page", () => {

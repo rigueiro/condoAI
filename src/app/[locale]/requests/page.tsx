@@ -13,6 +13,7 @@ import { useUser } from "@/lib/auth";
 import { formatIsoDate } from "@/lib/collections/dates";
 import { usePortfolio } from "@/lib/portfolio";
 import {
+  buildRequestAttentionItems,
   deliverRequestStatusUpdate,
   isOpenRequestStatus,
   requestDisplayTitle,
@@ -23,6 +24,9 @@ import {
   type ResidentRequest,
   type ResidentRequestStatus,
 } from "@/lib/requests";
+import AttentionPanel from "./components/attention-panel";
+
+type RequestsTab = "attention" | "inbox";
 
 const STATUS_TONE: Record<ResidentRequestStatus, StatusTone> = {
   pending: "warning",
@@ -40,6 +44,11 @@ const MANAGER_STATUSES: ResidentRequestStatus[] = [
   "completed",
   "rejected",
 ];
+
+function tabFromParam(value: string | null): RequestsTab {
+  if (value === "inbox" || value === "attention") return value;
+  return "attention";
+}
 
 function RequestsContent() {
   const t = useTranslations("requests");
@@ -59,6 +68,11 @@ function RequestsContent() {
       (facility) => t(`facilities.${facility}`),
     );
 
+  const [tab, setTab] = useState<RequestsTab>(() => {
+    if (searchParams.get("expand")) return "inbox";
+    if (openOnly) return "inbox";
+    return tabFromParam(searchParams.get("tab"));
+  });
   const [statusFilter, setStatusFilter] = useState("");
   const [condoFilter, setCondoFilter] = useState("");
   const [search, setSearch] = useState("");
@@ -74,6 +88,7 @@ function RequestsContent() {
     if (!isReady || !expandId) return;
     const request = requests.find((row) => row.id === expandId);
     if (!request) return;
+    setTab("inbox");
     setExpandedId(request.id);
     setDraftStatus(
       request.status === "cancelled" ? "in-review" : request.status,
@@ -88,6 +103,11 @@ function RequestsContent() {
     return (id: string) => map.get(id) ?? id;
   }, [portfolio.condominiums]);
 
+  const attentionItems = useMemo(
+    () => buildRequestAttentionItems(requests, portfolio.condominiums),
+    [portfolio.condominiums, requests],
+  );
+
   const stats = useMemo(() => {
     let open = 0;
     let pending = 0;
@@ -100,6 +120,10 @@ function RequestsContent() {
     return { open, pending, inReview, total: requests.length };
   }, [requests]);
 
+  const tabs: { key: RequestsTab; count: number }[] = [
+    { key: "attention", count: attentionItems.length },
+    { key: "inbox", count: stats.total },
+  ];
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return requests.filter((request) => {
@@ -190,9 +214,13 @@ function RequestsContent() {
             ["inReview", stats.inReview],
             ["total", stats.total],
           ].map(([key, value]) => (
-            <div
+            <button
               key={key}
-              className="rounded-xl border border-border-light bg-surface px-4 py-3"
+              type="button"
+              onClick={() =>
+                setTab(key === "total" ? "inbox" : "attention")
+              }
+              className="rounded-xl border border-border-light bg-surface px-4 py-3 text-left transition-smooth hover:border-border-medium"
             >
               <p className="text-xs uppercase tracking-wide text-text-secondary">
                 {t(`stats.${key}`)}
@@ -200,10 +228,40 @@ function RequestsContent() {
               <p className="mt-1 text-2xl font-semibold tabular-nums text-text-primary">
                 {value}
               </p>
-            </div>
+            </button>
           ))}
         </div>
 
+        <div className="mb-4 flex flex-wrap gap-1 border-b border-border-light">
+          {tabs.map(({ key, count }) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTab(key)}
+              className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-smooth ${
+                tab === key
+                  ? "border-primary text-primary"
+                  : "border-transparent text-text-secondary hover:text-text-primary"
+              }`}
+            >
+              {t(`tabs.${key}`)}
+              <span className="ml-1.5 text-xs text-text-secondary">
+                ({count})
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {tab === "attention" ? (
+          !isReady ? (
+            <div className="rounded-xl border border-border-light bg-surface px-4 py-10 text-center text-sm text-text-secondary">
+              {t("loading")}
+            </div>
+          ) : (
+            <AttentionPanel items={attentionItems} />
+          )
+        ) : (
+          <>
         <div className="mb-4 flex flex-col gap-3 sm:flex-row">
           <input
             type="search"
@@ -405,6 +463,8 @@ function RequestsContent() {
               );
             })}
           </div>
+        )}
+          </>
         )}
       </main>
 

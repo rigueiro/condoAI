@@ -4,6 +4,18 @@
   "loading": "Loading requests…",
   "empty": "No requests yet.",
   "emptyFiltered": "No requests match these filters.",
+  "tabs": {
+    "attention": "Attention",
+    "inbox": "Inbox"
+  },
+  "attention": {
+    "title": "Requests that need triage",
+    "subtitle": "Open portal requests waiting for a manager response.",
+    "empty": "No open requests need attention right now.",
+    "pending": "Pending",
+    "inReview": "In review",
+    "open": "Open request"
+  },
   "filters": {
     "allStatuses": "All statuses",
     "allProperties": "All condominiums",

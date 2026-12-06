@@ -52,7 +52,7 @@ function OperationsInbox() {
     if (can("readRequests")) {
       next.push({
         key: "requests",
-        href: "/requests?open=1",
+        href: "/requests?tab=attention",
         count: requestItems.length,
         urgent: requestItems.filter((item) => item.status === "pending")
           .length,
