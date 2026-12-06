@@ -20,7 +20,8 @@
   },
   "filters": {
     "allProperties": "All condominiums",
-    "search": "Search by title, supplier, or building…"
+    "search": "Search by title, supplier, or building…",
+    "missing": "Missing file"
   },
   "kinds": {
     "constitutive-title": "Constitutive title",
@@ -45,9 +46,16 @@
     "textOnly": "Text only",
     "viewFile": "View {type}",
     "upload": "Upload file",
+    "attach": "Attach file",
     "manage": "Open source record",
     "delete": "Delete upload",
     "confirmDelete": "Delete this uploaded document? This cannot be undone."
+  },
+  "attach": {
+    "title": "Attach file to archive",
+    "hint": "Saves the file in the document catalogue for this building. Source modules keep their own upload fields until dual-write is extended.",
+    "validation": "Choose a file to attach.",
+    "failed": "Could not attach the file."
   },
   "modal": {
     "editTitle": "Upload {kind}",
@@ -73,6 +81,7 @@
   },
   "flash": {
     "saved": "Document saved.",
+    "attached": "File attached to the archive.",
     "deleted": "Document deleted."
   }
 }

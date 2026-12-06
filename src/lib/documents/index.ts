@@ -28,4 +28,10 @@ export {
   upsertStoredDocument,
   removeStoredDocument,
 } from "./storage";
+export {
+  canAttachArchiveFile,
+  countMissingDocumentFiles,
+  defaultVisibilityForAttach,
+  isMissingDocumentFile,
+} from "./missing";
 export { DocumentsProvider, useDocuments } from "./documents-provider";

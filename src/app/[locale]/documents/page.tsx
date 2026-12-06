@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { Suspense, useCallback, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Header from "@/components/ui/header";
 import Breadcrumb from "@/components/ui/breadcrumb";
@@ -16,9 +17,12 @@ import { useOperations } from "@/lib/operations";
 import { useWorks } from "@/lib/works";
 import {
   buildDocumentArchive,
+  canAttachArchiveFile,
+  countMissingDocumentFiles,
   DOCUMENT_TAB_KEYS,
   documentSourceHref,
   isCorePropertyDocument,
+  isMissingDocumentFile,
   mergeDocumentArchive,
   useDocuments,
   type DocumentsTab,
@@ -29,6 +33,7 @@ import {
   openComplianceDocument,
 } from "@/lib/compliance/files";
 import { useDocumentSubtitle } from "@/lib/documents/use-document-subtitle";
+import AttachDocumentModal from "./components/attach-document-modal";
 import CoreDocumentModal from "./components/core-document-modal";
 import UploadDocumentModal from "./components/upload-document-modal";
 import { useManagerCan } from "@/lib/team";
@@ -44,8 +49,9 @@ function filterBySearch<T>(
   );
 }
 
-function DocumentsPage() {
+function DocumentsContent() {
   const t = useTranslations("documents");
+  const searchParams = useSearchParams();
   const subtitleLabel = useDocumentSubtitle();
   const { portfolio, upsertCondominium } = usePortfolio();
   const { policies, certificates } = useCompliance();
@@ -62,10 +68,14 @@ function DocumentsPage() {
   const [condoFilter, setCondoFilter] = useState<string>("");
   const [tab, setTab] = useState<DocumentsTab>("all");
   const [search, setSearch] = useState("");
+  const [missingOnly, setMissingOnly] = useState(
+    () => searchParams.get("missing") === "1",
+  );
   const [coreEdit, setCoreEdit] = useState<{
     condominiumId: string;
     kind: "constitutive-title" | "internal-regulations";
   } | null>(null);
+  const [attachDoc, setAttachDoc] = useState<ManagerDocument | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
 
@@ -115,14 +125,25 @@ function DocumentsPage() {
   const filtered = useMemo(() => {
     const byTab =
       tab === "all" ? archive : archive.filter((doc) => doc.kind === tab);
-    return filterBySearch(byTab, searchLower, (doc) => {
+    const byMissing = missingOnly
+      ? byTab.filter(isMissingDocumentFile)
+      : byTab;
+    return filterBySearch(byMissing, searchLower, (doc) => {
       const condoName =
         condoNameById.get(doc.condominiumId) ?? doc.condominiumId;
       return `${doc.title} ${doc.subtitle ?? ""} ${subtitleLabel(doc) ?? ""} ${condoName} ${t(`kinds.${doc.kind}`)}`;
     });
-  }, [archive, condoNameById, searchLower, tab, t, subtitleLabel]);
+  }, [
+    archive,
+    condoNameById,
+    missingOnly,
+    searchLower,
+    tab,
+    t,
+    subtitleLabel,
+  ]);
 
-  const { tabs, withFileCount } = useMemo(() => {
+  const { tabs, withFileCount, missingCount } = useMemo(() => {
     const counts = new Map<DocumentsTab, number>([["all", archive.length]]);
     let files = 0;
     for (const doc of archive) {
@@ -131,6 +152,7 @@ function DocumentsPage() {
     }
     return {
       withFileCount: files,
+      missingCount: countMissingDocumentFiles(archive),
       tabs: DOCUMENT_TAB_KEYS.map((key) => ({
         key,
         count: counts.get(key) ?? 0,
@@ -192,6 +214,16 @@ function DocumentsPage() {
           <Icon name="Upload" size={16} />
         </button>
       )}
+      {canWriteDocs && canAttachArchiveFile(doc) && (
+        <button
+          type="button"
+          className="rounded-lg p-2 text-text-secondary hover:bg-secondary-50 hover:text-text-primary"
+          title={t("table.attach")}
+          onClick={() => setAttachDoc(doc)}
+        >
+          <Icon name="Paperclip" size={16} />
+        </button>
+      )}
       {doc.source === "documents" && canWriteDocs && (
         <button
           type="button"
@@ -221,9 +253,7 @@ function DocumentsPage() {
   );
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <div className="mx-auto max-w-7xl px-6 py-8">
+    <div className="mx-auto max-w-7xl px-6 py-8">
         <Breadcrumb />
 
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -249,17 +279,37 @@ function DocumentsPage() {
 
         <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
           {[
-            { label: t("stats.total"), value: archive.length, icon: "FolderOpen" },
-            { label: t("stats.withFile"), value: withFileCount, icon: "Paperclip" },
             {
+              key: "total" as const,
+              label: t("stats.total"),
+              value: archive.length,
+              icon: "FolderOpen",
+              onClick: () => setMissingOnly(false),
+            },
+            {
+              key: "withFile" as const,
+              label: t("stats.withFile"),
+              value: withFileCount,
+              icon: "Paperclip",
+              onClick: () => setMissingOnly(false),
+            },
+            {
+              key: "missing" as const,
               label: t("stats.missing"),
-              value: archive.length - withFileCount,
+              value: missingCount,
               icon: "AlertTriangle",
+              onClick: () => setMissingOnly(true),
             },
           ].map((stat) => (
-            <div
-              key={stat.label}
-              className="rounded-xl border border-border-light bg-surface px-4 py-3"
+            <button
+              key={stat.key}
+              type="button"
+              onClick={stat.onClick}
+              className={`rounded-xl border bg-surface px-4 py-3 text-left transition-smooth ${
+                stat.key === "missing" && missingOnly
+                  ? "border-primary"
+                  : "border-border-light hover:border-border-medium"
+              }`}
             >
               <div className="flex items-center gap-2 text-text-secondary">
                 <Icon name={stat.icon} size={16} />
@@ -270,11 +320,11 @@ function DocumentsPage() {
               <p className="mt-2 text-2xl font-semibold text-text-primary">
                 {stat.value}
               </p>
-            </div>
+            </button>
           ))}
         </div>
 
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative min-w-0 flex-1">
             <Icon
               name="Search"
@@ -302,6 +352,17 @@ function DocumentsPage() {
               </option>
             ))}
           </select>
+          <button
+            type="button"
+            onClick={() => setMissingOnly((value) => !value)}
+            className={`rounded-lg border px-3 py-2 text-sm font-medium transition-smooth ${
+              missingOnly
+                ? "border-primary bg-primary-50 text-primary"
+                : "border-border-medium bg-surface text-text-secondary hover:text-text-primary"
+            }`}
+          >
+            {t("filters.missing")}
+          </button>
         </div>
 
         <div className="mb-4 flex flex-wrap gap-1 border-b border-border-light">
@@ -384,7 +445,6 @@ function DocumentsPage() {
             </tbody>
           </table>
         </div>
-      </div>
 
       {editingCondo && coreEdit && (
         <CoreDocumentModal
@@ -408,9 +468,39 @@ function DocumentsPage() {
         />
       )}
 
+      {attachDoc && (
+        <AttachDocumentModal
+          document={attachDoc}
+          condominiumName={nameOf(attachDoc.condominiumId)}
+          onClose={() => setAttachDoc(null)}
+          onSave={async (input) => {
+            const ok = await upsert(input);
+            if (ok) setFlash(t("flash.attached"));
+            return ok;
+          }}
+        />
+      )}
+
       {flash && (
         <Toast message={flash} tone="success" onDismiss={dismissFlash} />
       )}
+    </div>
+  );
+}
+
+function DocumentsPage() {
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-7xl px-6 py-8">
+            <div className="h-40 rounded-lg border border-border-light bg-surface" />
+          </div>
+        }
+      >
+        <DocumentsContent />
+      </Suspense>
     </div>
   );
 }

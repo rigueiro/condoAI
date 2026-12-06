@@ -20,7 +20,8 @@
   },
   "filters": {
     "allProperties": "Todos os condomínios",
-    "search": "Pesquisar por título, fornecedor ou edifício…"
+    "search": "Pesquisar por título, fornecedor ou edifício…",
+    "missing": "Sem ficheiro"
   },
   "kinds": {
     "constitutive-title": "Título constitutivo",
@@ -45,9 +46,16 @@
     "textOnly": "Só texto",
     "viewFile": "Ver {type}",
     "upload": "Carregar ficheiro",
+    "attach": "Anexar ficheiro",
     "manage": "Abrir registo de origem",
     "delete": "Eliminar carregamento",
     "confirmDelete": "Eliminar este documento carregado? Esta acção não pode ser anulada."
+  },
+  "attach": {
+    "title": "Anexar ficheiro ao arquivo",
+    "hint": "Guarda o ficheiro no catálogo de documentos deste edifício. Os módulos de origem mantêm os seus próprios campos de upload até o dual-write ser alargado.",
+    "validation": "Escolha um ficheiro para anexar.",
+    "failed": "Não foi possível anexar o ficheiro."
   },
   "modal": {
     "editTitle": "Carregar {kind}",
@@ -73,6 +81,7 @@
   },
   "flash": {
     "saved": "Documento guardado.",
+    "attached": "Ficheiro anexado ao arquivo.",
     "deleted": "Documento eliminado."
   }
 }
