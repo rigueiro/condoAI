@@ -571,7 +571,8 @@ const otherQuotaPayments: QuotaPayment[] = [
  * overdue (disputed), pays only part of November, and December is issued.
  * She has also paid part of the roof extraordinary quota, a key copy, and
  * not the hall booking; a hall deposit was refunded. Core billed owners 3/6
- * are paid through November; density owners on condo 1 are mostly current.
+ * are paid through November. Density fillers on condo 1 carry Oct–Nov
+ * arrears (every other owner) so the building reads as collection-late.
  */
 function jardinsDaAmoreiraQuotas(): QuotaPayment[] {
   const owners = [
@@ -649,15 +650,26 @@ function densityOwnerQuotas(): QuotaPayment[] {
         .map((unit) => unit.condominiumId),
     );
     // Condo 3 = sparse (only two months). Others = Jul–Nov paid, Dec pending.
+    // Jardins (condo 1): every other density owner is overdue for Oct–Nov so
+    // the building stays behind on collection for the portal exercise reading
+    // (Ana alone is too small against the filler roster).
     const sparse = condoIds.has("3") && !condoIds.has("1") && !condoIds.has("2");
+    const jardinsArrears =
+      condoIds.has("1") && Number(owner.id) % 2 === 0;
     const months = sparse
       ? ["2026-11", "2026-12"]
       : ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"];
     for (const monthYear of months) {
       const isDecember = monthYear === "2026-12";
       const isSparsePending = sparse && monthYear === "2026-12";
-      const status =
-        isDecember || isSparsePending ? ("pending" as const) : ("paid" as const);
+      const isJardinsOverdue =
+        jardinsArrears &&
+        (monthYear === "2026-10" || monthYear === "2026-11");
+      const status = isDecember || isSparsePending
+        ? ("pending" as const)
+        : isJardinsOverdue
+          ? ("overdue" as const)
+          : ("paid" as const);
       rows.push({
         id: `q-den-${owner.id}-${monthYear}`,
         ownerId: owner.id,
