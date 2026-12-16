@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import Icon from "@/components/icon";
 import Button from "@/components/ui/button";
@@ -147,8 +147,7 @@ function CertificateDocument({
   );
 }
 
-function DebtCertificateModal({
-  isOpen,
+function DebtCertificateModalForm({
   ownerId,
   ownerName,
   condominiumId,
@@ -157,33 +156,22 @@ function DebtCertificateModal({
   receipts,
   onClose,
   onIssue,
-}: Props) {
+}: Omit<Props, "isOpen">) {
   const t = useTranslations("currentAccount.certificate");
   const locale = useLocale();
   const { formatCurrency } = useFormatCurrency();
   const { openLegalProcess, canManageLegal } = useCompliance();
-  const [asOfDate, setAsOfDate] = useState(todayKey());
+  const [asOfDate, setAsOfDate] = useState(todayKey);
   const [view, setView] = useState<CertificateView | null>(null);
   const [saving, setSaving] = useState(false);
   const [legalStarted, setLegalStarted] = useState(false);
   const [startingLegal, setStartingLegal] = useState(false);
   const print = usePrintDocument(Boolean(view));
 
-  useEffect(() => {
-    if (!isOpen) return;
-    setAsOfDate(todayKey());
-    setView(null);
-    setSaving(false);
-    setLegalStarted(false);
-    setStartingLegal(false);
-  }, [isOpen]);
-
   const preview = useMemo(
     () => previewDebt(ownerId, quotas, charges, receipts, asOfDate),
     [ownerId, quotas, charges, receipts, asOfDate],
   );
-
-  if (!isOpen) return null;
 
   const handleIssue = async (event: FormEvent) => {
     event.preventDefault();
@@ -324,6 +312,12 @@ function DebtCertificateModal({
       </div>
     </div>
   );
+}
+
+/** Renders nothing while closed, so the form state resets each time it opens. */
+function DebtCertificateModal(props: Props) {
+  if (!props.isOpen) return null;
+  return <DebtCertificateModalForm {...props} />;
 }
 
 export default DebtCertificateModal;

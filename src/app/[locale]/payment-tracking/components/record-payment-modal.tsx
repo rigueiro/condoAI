@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
 import Icon from "@/components/icon";
@@ -37,20 +37,45 @@ type LineDraft = {
   apply: string;
 };
 
-function RecordPaymentModal({
-  isOpen,
+function buildAutoLines(
+  openDebits: AllocationInput[],
+  amount: string,
+): LineDraft[] {
+  const payment = parseFloat(amount);
+  let remaining = Number.isFinite(payment) && payment > 0 ? payment : 0;
+  return openDebits.map((debit, index) => {
+    const openAmount = Number(debit.amount) || 0;
+    const take =
+      remaining > 0 ? roundCurrency(Math.min(remaining, openAmount)) : 0;
+    remaining = roundCurrency(remaining - take);
+    return {
+      key: `${debit.target}-${debit.quotaId ?? debit.chargeId ?? index}`,
+      target: debit.target,
+      quotaId: debit.quotaId,
+      chargeId: debit.chargeId,
+      label: debit.label ?? "",
+      openAmount,
+      apply: take > 0 ? String(take) : "",
+    };
+  });
+}
+
+function RecordPaymentModalForm({
   onClose,
   onSubmit,
   initialValues,
-}: RecordPaymentModalProps) {
+}: Omit<RecordPaymentModalProps, "isOpen">) {
   const [formData, setFormData] = useState({
-    ownerId: "",
-    amount: "",
+    ownerId: initialValues?.ownerId ?? "",
+    amount:
+      initialValues?.amount != null && initialValues.amount !== ""
+        ? String(initialValues.amount)
+        : "",
     paymentMethod: "Bank Transfer",
-    notes: "",
+    notes: initialValues?.notes ?? "",
     paymentDate: new Date().toISOString().split("T")[0],
   });
-  const [lines, setLines] = useState<LineDraft[]>([]);
+  const [manualLines, setManualLines] = useState<LineDraft[]>([]);
   const [touchedAllocations, setTouchedAllocations] = useState(false);
 
   const t = useTranslations("paymentTracking.recordPaymentModal");
@@ -86,61 +111,35 @@ function RecordPaymentModal({
     [formData.ownerId, openDebitsForOwner],
   );
 
-  useEffect(() => {
-    if (isOpen) {
-      setFormData({
-        ownerId: initialValues?.ownerId ?? "",
-        amount:
-          initialValues?.amount != null && initialValues.amount !== ""
-            ? String(initialValues.amount)
-            : "",
-        paymentMethod: "Bank Transfer",
-        notes: initialValues?.notes ?? "",
-        paymentDate: new Date().toISOString().split("T")[0],
-      });
-      setLines([]);
-      setTouchedAllocations(false);
-      setErrors({});
-    }
-  }, [isOpen, initialValues]);
+  const autoLines = useMemo(
+    () =>
+      formData.ownerId
+        ? buildAutoLines(openDebits, formData.amount)
+        : [],
+    [formData.ownerId, formData.amount, openDebits],
+  );
 
-  useEffect(() => {
-    if (!formData.ownerId) {
-      setLines([]);
-      return;
-    }
-    const payment = parseFloat(formData.amount);
-    let remaining = Number.isFinite(payment) && payment > 0 ? payment : 0;
-    const next: LineDraft[] = openDebits.map((debit, index) => {
-      const openAmount = Number(debit.amount) || 0;
-      const take =
-        !touchedAllocations && remaining > 0
-          ? roundCurrency(Math.min(remaining, openAmount))
-          : 0;
-      if (!touchedAllocations) remaining = roundCurrency(remaining - take);
-      return {
-        key: `${debit.target}-${debit.quotaId ?? debit.chargeId ?? index}`,
-        target: debit.target,
-        quotaId: debit.quotaId,
-        chargeId: debit.chargeId,
-        label: debit.label ?? "",
-        openAmount,
-        apply: take > 0 ? String(take) : "",
-      };
-    });
-    if (!touchedAllocations) setLines(next);
-    else {
-      setLines((prev) => {
-        const byKey = new Map(prev.map((line) => [line.key, line]));
-        return next.map((line) => {
-          const existing = byKey.get(line.key);
-          return existing
-            ? { ...line, apply: existing.apply }
-            : line;
-        });
-      });
-    }
-  }, [formData.ownerId, formData.amount, openDebits, touchedAllocations]);
+  const debitsKey = openDebits
+    .map(
+      (debit, index) =>
+        `${debit.target}-${debit.quotaId ?? debit.chargeId ?? index}-${debit.amount}`,
+    )
+    .join("|");
+  const [prevDebitsKey, setPrevDebitsKey] = useState(debitsKey);
+  if (touchedAllocations && debitsKey !== prevDebitsKey) {
+    setPrevDebitsKey(debitsKey);
+    const byKey = new Map(manualLines.map((line) => [line.key, line]));
+    setManualLines(
+      autoLines.map((line) => {
+        const existing = byKey.get(line.key);
+        return existing ? { ...line, apply: existing.apply } : line;
+      }),
+    );
+  } else if (!touchedAllocations && debitsKey !== prevDebitsKey) {
+    setPrevDebitsKey(debitsKey);
+  }
+
+  const lines = touchedAllocations ? manualLines : autoLines;
 
   const allocatedTotal = useMemo(
     () =>
@@ -165,10 +164,13 @@ function RecordPaymentModal({
   };
 
   const handleApplyChange = (key: string, value: string) => {
+    setManualLines((prev) => {
+      const base = touchedAllocations ? prev : autoLines;
+      return base.map((line) =>
+        line.key === key ? { ...line, apply: value } : line,
+      );
+    });
     setTouchedAllocations(true);
-    setLines((prev) =>
-      prev.map((line) => (line.key === key ? { ...line, apply: value } : line)),
-    );
     if (errors.allocations) {
       setErrors((prev) => ({ ...prev, allocations: "" }));
     }
@@ -262,8 +264,6 @@ function RecordPaymentModal({
       onClose();
     }
   };
-
-  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-1001 p-4">
@@ -497,6 +497,12 @@ function RecordPaymentModal({
       </div>
     </div>
   );
+}
+
+/** Renders nothing while closed, so the form state resets each time it opens. */
+function RecordPaymentModal(props: RecordPaymentModalProps) {
+  if (!props.isOpen) return null;
+  return <RecordPaymentModalForm {...props} />;
 }
 
 export default RecordPaymentModal;

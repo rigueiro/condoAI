@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import Icon from "@/components/icon";
 import Button from "@/components/ui/button";
@@ -44,11 +44,13 @@ function PersonalInfoForm({ user, onSave }: PersonalInfoFormProps) {
   const [form, setForm] = useState<FormState>(initial);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [isSaving, setIsSaving] = useState(false);
+  const [prevInitial, setPrevInitial] = useState(initial);
 
-  useEffect(() => {
+  if (initial !== prevInitial) {
+    setPrevInitial(initial);
     setForm(initial);
     setErrors({});
-  }, [initial]);
+  }
 
   const isDirty = useMemo(
     () =>

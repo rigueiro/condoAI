@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import Header from "@/components/ui/header";
@@ -61,12 +61,15 @@ function RequestsContent() {
   const { portfolio } = usePortfolio();
   const { requests, isReady, updateStatus } = useRequests();
 
-  const requestTitle = (request: ResidentRequest) =>
-    requestDisplayTitle(
-      request,
-      (type) => t(`types.${type}`),
-      (facility) => t(`facilities.${facility}`),
-    );
+  const requestTitle = useCallback(
+    (request: ResidentRequest) =>
+      requestDisplayTitle(
+        request,
+        (type) => t(`types.${type}`),
+        (facility) => t(`facilities.${facility}`),
+      ),
+    [t],
+  );
 
   const [tab, setTab] = useState<RequestsTab>(() => {
     if (searchParams.get("expand")) return "inbox";
@@ -83,18 +86,22 @@ function RequestsContent() {
   const [flash, setFlash] = useState<{ message: string; tone: ToastTone } | null>(
     null,
   );
+  const [appliedExpand, setAppliedExpand] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!isReady || !expandId) return;
+  if (!expandId && appliedExpand !== null) {
+    setAppliedExpand(null);
+  } else if (isReady && expandId && expandId !== appliedExpand) {
     const request = requests.find((row) => row.id === expandId);
-    if (!request) return;
-    setTab("inbox");
-    setExpandedId(request.id);
-    setDraftStatus(
-      request.status === "cancelled" ? "in-review" : request.status,
-    );
-    setDraftNote(request.responseNote ?? "");
-  }, [isReady, expandId, requests]);
+    if (request) {
+      setAppliedExpand(expandId);
+      setTab("inbox");
+      setExpandedId(request.id);
+      setDraftStatus(
+        request.status === "cancelled" ? "in-review" : request.status,
+      );
+      setDraftNote(request.responseNote ?? "");
+    }
+  }
 
   const condoName = useMemo(() => {
     const map = new Map(
@@ -143,7 +150,7 @@ function RequestsContent() {
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [requests, statusFilter, condoFilter, search, t, openOnly]);
+  }, [requests, statusFilter, condoFilter, search, requestTitle, openOnly]);
 
   const openRow = (request: ResidentRequest) => {
     setExpandedId(request.id);

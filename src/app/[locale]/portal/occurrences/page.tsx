@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Button from "@/components/ui/button";
@@ -58,14 +58,18 @@ export default function PortalOccurrencesPage() {
   const [commentDraft, setCommentDraft] = useState("");
   const [commentBusy, setCommentBusy] = useState(false);
   const [commentError, setCommentError] = useState<string | null>(null);
+  const [condoKey, setCondoKey] = useState(condominiumId);
+  const [appliedExpand, setAppliedExpand] = useState<string | null>(null);
 
-  useEffect(() => {
+  if (condominiumId !== condoKey) {
+    setCondoKey(condominiumId);
     setOverlay([]);
     setExpandedId(null);
     setFormOpen(false);
     setCommentDraft("");
     setCommentError(null);
-  }, [condominiumId]);
+    setAppliedExpand(null);
+  }
 
   const occurrences = useMemo(() => {
     let list = data?.occurrences ?? [];
@@ -73,12 +77,18 @@ export default function PortalOccurrencesPage() {
     return list;
   }, [data?.occurrences, overlay]);
 
-  useEffect(() => {
-    if (loading || !expandId) return;
-    if (!occurrences.some((row) => row.id === expandId)) return;
+  if (!expandId && appliedExpand !== null) {
+    setAppliedExpand(null);
+  } else if (
+    !loading &&
+    expandId &&
+    expandId !== appliedExpand &&
+    occurrences.some((row) => row.id === expandId)
+  ) {
+    setAppliedExpand(expandId);
     setExpandedId(expandId);
     setFormOpen(false);
-  }, [loading, expandId, occurrences]);
+  }
 
   const patch = (occurrence: PortalOccurrence) => {
     setOverlay((prev) => upsertOccurrence(prev, occurrence));

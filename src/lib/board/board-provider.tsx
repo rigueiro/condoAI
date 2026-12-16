@@ -47,17 +47,21 @@ export function BoardProvider({ children }: { children: ReactNode }) {
     setState(EMPTY_BOARD);
   }
 
+  // Portal-only accounts cannot call manager /api/board.
+  const portalKey =
+    email && accessReady && demanded && mode === "portal"
+      ? `${email}:${refreshNonce}`
+      : null;
+  if (portalKey !== null && loadedKey !== portalKey) {
+    setState(EMPTY_BOARD);
+    setLoadedKey(portalKey);
+  }
+
   useEffect(() => {
     if (!email || !accessReady || !demanded) return;
+    if (mode === "portal") return;
     const key = `${email}:${refreshNonce}`;
     if (loadedKey === key) return;
-
-    // Portal-only accounts cannot call manager /api/board.
-    if (mode === "portal") {
-      setState(EMPTY_BOARD);
-      setLoadedKey(key);
-      return;
-    }
 
     if (inFlightRef.current === key) return;
     inFlightRef.current = key;

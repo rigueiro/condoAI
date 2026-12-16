@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import Button from "@/components/ui/button";
@@ -84,13 +84,18 @@ export default function PortalRequestsPage() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [cancelBusyId, setCancelBusyId] = useState<string | null>(null);
   const [cancelError, setCancelError] = useState<string | null>(null);
+  const resetKey = `${condominiumId}:${initialType ?? ""}:${canCreate}`;
+  const [seenResetKey, setSeenResetKey] = useState(resetKey);
+  const [appliedExpand, setAppliedExpand] = useState<string | null>(null);
 
-  useEffect(() => {
+  if (resetKey !== seenResetKey) {
+    setSeenResetKey(resetKey);
     setOverlay([]);
     setExpandedId(null);
     setCancelError(null);
     setFormOpen(Boolean(initialType) && canCreate);
-  }, [condominiumId, initialType, canCreate]);
+    setAppliedExpand(null);
+  }
 
   const requests = useMemo(() => {
     let list = data?.requests ?? [];
@@ -98,12 +103,18 @@ export default function PortalRequestsPage() {
     return list;
   }, [data?.requests, overlay]);
 
-  useEffect(() => {
-    if (loading || !expandId) return;
-    if (!requests.some((row) => row.id === expandId)) return;
+  if (!expandId && appliedExpand !== null) {
+    setAppliedExpand(null);
+  } else if (
+    !loading &&
+    expandId &&
+    expandId !== appliedExpand &&
+    requests.some((row) => row.id === expandId)
+  ) {
+    setAppliedExpand(expandId);
     setExpandedId(expandId);
     setFormOpen(false);
-  }, [loading, expandId, requests]);
+  }
 
   const patch = (request: PortalRequest) => {
     setOverlay((prev) => upsertRequest(prev, request));

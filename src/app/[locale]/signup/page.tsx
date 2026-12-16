@@ -74,20 +74,22 @@ function Signup() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const hasInvites = invites.length > 0;
+  const previewEmail = formData.email.trim();
+  const previewEmailValid = isValidEmail(previewEmail);
+
+  if (!previewEmailValid) {
+    if (invites.length > 0) setInvites([]);
+    if (!intentTouched && intent !== "professional") setIntent("professional");
+  }
 
   useEffect(() => {
-    const email = formData.email.trim();
-    if (!isValidEmail(email)) {
-      setInvites([]);
-      if (!intentTouched) setIntent("professional");
-      return;
-    }
+    if (!previewEmailValid) return;
     let cancelled = false;
     const timer = window.setTimeout(() => {
       void (async () => {
         try {
           const data = await apiFetch<{ invites: InvitePreview[] }>(
-            `/api/auth/signup-preview?email=${encodeURIComponent(email)}`,
+            `/api/auth/signup-preview?email=${encodeURIComponent(previewEmail)}`,
           );
           if (cancelled) return;
           setInvites(data.invites);
@@ -103,7 +105,7 @@ function Signup() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [formData.email, intentTouched]);
+  }, [previewEmail, previewEmailValid, intentTouched]);
 
   const clearFieldError = (name: string) => {
     if (errors[name as keyof Errors]) {

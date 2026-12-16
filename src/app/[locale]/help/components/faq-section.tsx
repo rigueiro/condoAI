@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import Icon from "@/components/icon";
 
@@ -10,12 +10,14 @@ interface FaqSectionProps {
 
 function FaqSection({ items }: FaqSectionProps) {
   const t = useTranslations("help.faq.items");
-  const [openId, setOpenId] = useState<string | null>(items[0]?.id ?? null);
   const itemKey = items.map((item) => item.id).join(",");
+  const [openId, setOpenId] = useState<string | null>(items[0]?.id ?? null);
+  const [prevItemKey, setPrevItemKey] = useState(itemKey);
 
-  useEffect(() => {
+  if (itemKey !== prevItemKey) {
+    setPrevItemKey(itemKey);
     setOpenId(itemKey ? itemKey.split(",")[0] : null);
-  }, [itemKey]);
+  }
 
   if (items.length === 0) {
     return null;

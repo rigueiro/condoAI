@@ -117,11 +117,15 @@ function OnboardingPage() {
     router,
   ]);
 
-  useEffect(() => {
-    if (typeof portfolio.onboardingStep === "number") {
-      setStep(portfolio.onboardingStep);
-    }
-  }, [portfolio.onboardingStep]);
+  const onboardingStep = portfolio.onboardingStep;
+  const [seenOnboardingStep, setSeenOnboardingStep] = useState(onboardingStep);
+  if (
+    typeof onboardingStep === "number" &&
+    onboardingStep !== seenOnboardingStep
+  ) {
+    setSeenOnboardingStep(onboardingStep);
+    setStep(onboardingStep);
+  }
 
   const stepLabels = useMemo(
     () => [

@@ -26,28 +26,31 @@ function OutboxPage() {
   const email = user?.email ?? null;
 
   const [messages, setMessages] = useState<OutboundMessage[]>([]);
-  const [ready, setReady] = useState(false);
+  const [loadedEmail, setLoadedEmail] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [kindFilter, setKindFilter] = useState<string>("");
   const [selected, setSelected] = useState<OutboundMessage | null>(null);
 
+  if (!email && loadedEmail !== null) {
+    setMessages([]);
+    setLoadedEmail(null);
+  }
+
+  const ready = !email || loadedEmail === email;
+
   useEffect(() => {
-    if (!email) {
-      setMessages([]);
-      setReady(true);
-      return;
-    }
+    if (!email) return;
+    if (loadedEmail === email) return;
     let cancelled = false;
-    setReady(false);
     void hydrateOutbox(email).then((rows) => {
       if (cancelled) return;
       setMessages(rows);
-      setReady(true);
+      setLoadedEmail(email);
     });
     return () => {
       cancelled = true;
     };
-  }, [email]);
+  }, [email, loadedEmail]);
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();

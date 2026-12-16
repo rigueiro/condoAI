@@ -48,6 +48,7 @@ function MonthlyQuotaModal({
   const condo = condominiums.find((item) => item.id === condominiumId);
   const year = yearFromMonthYear(monthYear);
   const budget = pickApprovedBudget(budgets, condominiumId, year);
+  const totalPermillage = condo?.totalPermillage || 1000;
 
   const ownerNameById = useMemo(() => {
     const map = new Map<string, string>();
@@ -55,29 +56,29 @@ function MonthlyQuotaModal({
     return map;
   }, [owners]);
 
-  const preview = useMemo(
-    () =>
-      previewOrdinaryMonth({
-        units,
-        condominiumId,
-        totalPermillage: condo?.totalPermillage || 1000,
-        budget,
-      }),
-    [budget, condominiumId, condo?.totalPermillage, units],
-  );
+  const preview = previewOrdinaryMonth({
+    units,
+    condominiumId,
+    totalPermillage,
+    budget,
+  });
 
-  const alreadyIssued = useMemo(() => {
-    const issued = new Set(
-      quotas
-        .filter(
-          (quota) =>
-            quota.monthYear === monthYear &&
-            isOrdinaryRunId(quota.id, condominiumId),
-        )
-        .map((quota) => quota.ownerId),
-    );
-    return preview.rows.filter((row) => issued.has(row.ownerId)).length;
-  }, [condominiumId, monthYear, preview.rows, quotas]);
+  const issuedOwnerIds = useMemo(() => {
+    const issued = new Set<string>();
+    for (const quota of quotas) {
+      if (
+        quota.monthYear === monthYear &&
+        isOrdinaryRunId(quota.id, condominiumId)
+      ) {
+        issued.add(quota.ownerId);
+      }
+    }
+    return issued;
+  }, [condominiumId, monthYear, quotas]);
+
+  const alreadyIssued = preview.rows.filter((row) =>
+    issuedOwnerIds.has(row.ownerId),
+  ).length;
 
   const allIssued =
     preview.rows.length > 0 && alreadyIssued === preview.rows.length;

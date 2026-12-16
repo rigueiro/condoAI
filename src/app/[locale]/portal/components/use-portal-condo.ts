@@ -45,35 +45,38 @@ export function usePortalFetch<T>(path: string | null): {
 } {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(Boolean(path));
+  const [loadedPath, setLoadedPath] = useState<string | null>(null);
+
+  if (!path && loadedPath !== null) {
+    setData(null);
+    setError(null);
+    setLoadedPath(null);
+  }
+
+  const loading = Boolean(path) && loadedPath !== path;
 
   useEffect(() => {
-    if (!path) {
-      setData(null);
-      setError(null);
-      setLoading(false);
-      return;
-    }
+    if (!path) return;
+    if (loadedPath === path) return;
     let cancelled = false;
-    setLoading(true);
-    setError(null);
     (async () => {
       try {
         const next = await apiFetch<T>(path);
-        if (!cancelled) setData(next);
+        if (cancelled) return;
+        setData(next);
+        setError(null);
+        setLoadedPath(path);
       } catch (err) {
-        if (!cancelled) {
-          setData(null);
-          setError(err instanceof Error ? err.message : "requestFailed");
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
+        if (cancelled) return;
+        setData(null);
+        setError(err instanceof Error ? err.message : "requestFailed");
+        setLoadedPath(path);
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [path]);
+  }, [path, loadedPath]);
 
   return { data, error, loading };
 }

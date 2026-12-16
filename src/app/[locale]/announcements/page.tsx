@@ -31,31 +31,45 @@ export default function AnnouncementsPage() {
   );
 
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const [refreshNonce, setRefreshNonce] = useState(0);
   const [modalOpen, setModalOpen] = useState(false);
 
-  const load = useCallback(async () => {
-    if (!condominiumId) {
-      setAnnouncements([]);
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    try {
-      const data = await apiFetch<AnnouncementsResponse>(
-        `/api/announcements?condominiumId=${encodeURIComponent(condominiumId)}`,
-      );
-      setAnnouncements(data.announcements);
-    } catch {
-      setAnnouncements([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [condominiumId]);
+  const loadKey = condominiumId ? `${condominiumId}:${refreshNonce}` : null;
+
+  if (!loadKey && loadedKey !== null) {
+    setAnnouncements([]);
+    setLoadedKey(null);
+  }
+
+  const loading = loadKey !== null && loadedKey !== loadKey;
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (!loadKey || !condominiumId) return;
+    if (loadedKey === loadKey) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await apiFetch<AnnouncementsResponse>(
+          `/api/announcements?condominiumId=${encodeURIComponent(condominiumId)}`,
+        );
+        if (cancelled) return;
+        setAnnouncements(data.announcements);
+        setLoadedKey(loadKey);
+      } catch {
+        if (cancelled) return;
+        setAnnouncements([]);
+        setLoadedKey(loadKey);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [condominiumId, loadKey, loadedKey]);
+
+  const load = useCallback(() => {
+    setRefreshNonce((n) => n + 1);
+  }, []);
 
   return (
     <div className="min-h-screen bg-background">

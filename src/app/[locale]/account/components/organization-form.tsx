@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import Icon from "@/components/icon";
 import Button from "@/components/ui/button";
@@ -41,11 +41,13 @@ function OrganizationForm({
   const [form, setForm] = useState<Organization>(organization);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [isSaving, setIsSaving] = useState(false);
+  const [prevOrganization, setPrevOrganization] = useState(organization);
 
-  useEffect(() => {
+  if (organization !== prevOrganization) {
+    setPrevOrganization(organization);
     setForm(organization);
     setErrors({});
-  }, [organization]);
+  }
 
   const isDirty = useMemo(
     () => JSON.stringify(form) !== JSON.stringify(organization),

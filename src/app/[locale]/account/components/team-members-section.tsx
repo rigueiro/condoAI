@@ -47,7 +47,10 @@ interface InviteModalProps {
   onSubmit: (input: { email: string; role: TeamRole }) => Promise<void> | void;
 }
 
-function InviteModal({ open, onClose, onSubmit }: InviteModalProps) {
+function InviteModalForm({
+  onClose,
+  onSubmit,
+}: Omit<InviteModalProps, "open">) {
   const t = useTranslations("account.team.inviteModal");
   const tRoles = useTranslations("account.team.roles");
   const tVal = useTranslations("account.team.inviteModal.validation");
@@ -55,17 +58,6 @@ function InviteModal({ open, onClose, onSubmit }: InviteModalProps) {
   const [role, setRole] = useState<TeamRole>("manager");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  React.useEffect(() => {
-    if (!open) {
-      setEmail("");
-      setRole("manager");
-      setError(null);
-      setIsSubmitting(false);
-    }
-  }, [open]);
-
-  if (!open) return null;
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -175,6 +167,12 @@ function InviteModal({ open, onClose, onSubmit }: InviteModalProps) {
       </div>
     </div>
   );
+}
+
+/** Renders nothing while closed, so the form state resets each time it opens. */
+function InviteModal({ open, onClose, onSubmit }: InviteModalProps) {
+  if (!open) return null;
+  return <InviteModalForm onClose={onClose} onSubmit={onSubmit} />;
 }
 
 function TeamMembersSection({

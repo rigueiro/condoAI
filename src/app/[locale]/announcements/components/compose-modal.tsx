@@ -70,7 +70,7 @@ export default function ComposeModal({
     } finally {
       setSending(false);
     }
-  }, [audience, body, condominiumId, onClose, onSent, subject, t, user?.email]);
+  }, [audience, body, condominiumId, onClose, onSent, subject, t, user]);
 
   return (
     <div className="fixed inset-0 z-2000 flex items-center justify-center bg-black/40 p-4">
